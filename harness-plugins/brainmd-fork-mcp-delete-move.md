@@ -59,3 +59,8 @@ main 恒跟 upstream/main(merge 不 rebase)→ 修改走 feature 分支 → 能�
 - `restore_from_trash`:恢复到原路径,写权落在原属夹
 
 26 工具在线;实弹:建空夹→删入回收站→清单→恢复→再删(用户原始的"空目录"场景全 MCP 化,不再 ssh rmdir)。tag `v0.9.0-ray.2` 已部署 lan-linux2。测试 mcp.folder-ops.test.ts 10 用例先红后绿。
+
+
+## 维护策略改判(2026-12-04,用户裁定)
+
+**不向上游发 PR,自持维护**。fork main 照常跟随 upstream/main 合并(吸收上游演进),但我们的修改只活在 fork 面——feature 分支合并后即删(本地+远程),不发 PR、不等上游收。tag 形 `v<上游>-ray.<n>` 不变。README fork 清单与同步策略节已同步改判。
