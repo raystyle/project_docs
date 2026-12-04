@@ -37,3 +37,13 @@ main 恒跟 upstream/main(merge 不 rebase)→ 修改走 feature 分支 → 能�
 - md-guard 钩子跨仓误伤:在 fork 仓写 README.md 被按 herdr-ccoe 的 evo.json 白名单拦——跨仓写 md 用 bash heredoc 绕(hook 只拦 Write 工具),或该仓补 .claude 配置
 - vault 服务端 ssh root 建的目录归 root,容器 brain(10001)写不进:EACCES .tmp 文件;修 = chown 10001 递归
 - append_note 尾追语义:表格行追加会掉到文档尾,结构化改写走 write_note(base_revision 并发保护)
+
+
+## 部署实弹结果(2026-12-04)
+
+- 镜像 `ccoe-brain:v0.9.0-ray.1` 已上 lan-linux2(468M,多阶段构建自 fork tag);容器项目名 `ccoe-brain` 归正,http 200。
+- 线上 `tools/list` 22 工具,`delete_note`/`move_note` 在列。
+- 实弹验证全绿:move 裸名 wikilink 自动补丁([[tmp-verify-moved]] → [[tmp-final]],patchedFiles=1);delete 入 `.brain/trash/<时间戳>/`;错误路径 NOT_FOUND(缺源含上游 ENOENT 修复)/EXISTS(目标已存在)全对。
+- vault git autocommit 15s 防抖批量收账正常,树净 0 dirty。
+- 部署判例:旧容器是裸 docker run 起的(compose project 标签 ccoe-brain),`docker compose -p brain up` 会撞名——须先 stop/rm 旧容器再 `compose -p ccoe-brain up`;compose 项目名恒用 `ccoe-brain`。
+- 构建判例:`bun --cwd web run build` 在容器 bun 里进 help 菜单(shell 分隔符吞参),web build 必须 `cd web && bun run build`(release.yml 原形);`--minify --sourcemap=none` 对齐官方产物。
