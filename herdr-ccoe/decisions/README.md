@@ -1,11 +1,11 @@
 ---
-title: 决策索引(ADR-0001..0017)
+title: 决策索引(ADR-0001..0018)
 tags: [decision, index]
 ---
 
 # 决策索引
 
-编号连续真源:decision-0001..0017(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
+编号连续真源:decision-0001..0018(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
 
 | # | 日期 | 标题 | 关联 |
 |---|------|------|------|
@@ -25,6 +25,7 @@ tags: [decision, index]
 | [0015](decision-0015.md) | 2026-12-03 | OpenObserve 运维接管进 ccoe | [[decision-0012]] |
 | [0016](decision-0016.md) | 2026-12-04 | 三服务凭据分发统一标准 | [[decision-0006]] [[decision-0009]] [[decision-0013]] |
 | [0017](decision-0017.md) | 2026-12-04 | grant 命令与 request-access skill | [[decision-0016]] |
+| [0018](decision-0018.md) | 2026-12-04 | brain.md fork 二开:delete_note/move_note MCP 工具 | |
 
 ## 主题线
 
@@ -32,5 +33,4 @@ tags: [decision, index]
 - **开发体系治理**:0005 → 0007 → 0008 → 0009 → 0010 → 0011
 - **金库与凭据**:0006 → 0016 → 0017
 - **服务运维**:0012 → 0013 → 0015
-
-| [0018](decision-0018.md) | 2026-12-04 | brain.md fork 二开:delete_note/move_note MCP 工具 | [[decision-0001]] |
+- **知识库与二开**:0018
