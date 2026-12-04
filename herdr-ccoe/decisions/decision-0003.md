@@ -1,5 +1,5 @@
 ---
-adr: ADR-0003
+adr: ADR-0003 → [[decision-0003]]
 title: prim 原语层放开重构(消费方可断,按优化空间重塑)
 status: accepted
 date: 2026-11-13
@@ -12,7 +12,7 @@ tags: [decision, adr]
 
 状态: accepted
 日期: 2026-11-13
-关联: relates ADR-0004
+关联: relates ADR-0004 → [[decision-0004]]
 
 ## 史注
 

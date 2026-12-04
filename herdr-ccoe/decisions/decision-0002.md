@@ -1,5 +1,5 @@
 ---
-adr: ADR-0002
+adr: ADR-0002 → [[decision-0002]]
 title: ai-ccoe 迁移策略 = 子域先行
 status: accepted
 date: 2026-11-13

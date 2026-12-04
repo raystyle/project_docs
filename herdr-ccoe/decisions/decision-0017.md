@@ -1,5 +1,5 @@
 ---
-adr: ADR-0017
+adr: ADR-0017 → [[decision-0017]]
 title: grant 命令与 request-access skill:一条指令的资源申请(加密交付)
 status: accepted
 date: 2026-12-04
@@ -15,7 +15,7 @@ tags: [decision, adr]
 
 ## 背景
 
-ADR-0016 立了三服务(chdb/rustfs/openobserve)凭据分发五律,但执行面是文档 SOP——项目方要靠人读 `infra/onboarding.md` 逐步跟跑。用户要求:一条指令完成申请("用 XX 命令申请注册 clickhouse 资源 S3 资源 遥测资源"),并研究业界形(内置 hint / LLMS / skill)。用户补充裁定:生产凭据交付物应是结构化配置文件,且利用既有金库 SOPS+age 工具链加密交付,项目侧自解。
+ADR-0016 → [[decision-0016]] 立了三服务(chdb/rustfs/openobserve)凭据分发五律,但执行面是文档 SOP——项目方要靠人读 `infra/onboarding.md` 逐步跟跑。用户要求:一条指令完成申请("用 XX 命令申请注册 clickhouse 资源 S3 资源 遥测资源"),并研究业界形(内置 hint / LLMS / skill)。用户补充裁定:生产凭据交付物应是结构化配置文件,且利用既有金库 SOPS+age 工具链加密交付,项目侧自解。
 
 ## 决策
 

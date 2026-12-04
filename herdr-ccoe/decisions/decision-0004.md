@@ -1,5 +1,5 @@
 ---
-adr: ADR-0004
+adr: ADR-0004 → [[decision-0004]]
 title: 插件市场双子仓格局(harness-plugins + agent-primitives)
 status: accepted
 date: 2026-11-25
@@ -12,11 +12,11 @@ tags: [decision, adr]
 
 状态: accepted
 日期: 2026-11-25
-关联: relates ADR-0003
+关联: relates ADR-0003 → [[decision-0003]]
 
 ## 背景
 
-project-evo 插件市场(v0.15,dev+evo 两插件十四 skill)是 herdr 生态的 Claude 配置面,但 evo 原语 skill 与 prim CLI 已漂移(ADR-0003 重构后入口 11→6→5,evo skill 未跟上;shares 更名 files 后 evo 的命令引用直接失效)。同时 Claude Code 插件机制已成熟(本仓 `.reference/claude-doc` 镜像有全量文档),需要决定配置面的统一分发形态。
+project-evo 插件市场(v0.15,dev+evo 两插件十四 skill)是 herdr 生态的 Claude 配置面,但 evo 原语 skill 与 prim CLI 已漂移(ADR-0003 → [[decision-0003]] 重构后入口 11→6→5,evo skill 未跟上;shares 更名 files 后 evo 的命令引用直接失效)。同时 Claude Code 插件机制已成熟(本仓 `.reference/claude-doc` 镜像有全量文档),需要决定配置面的统一分发形态。
 
 ## 决策
 
@@ -26,13 +26,13 @@ project-evo 插件市场(v0.15,dev+evo 两插件十四 skill)是 herdr 生态的
 4. **`shares` 更名 `files`**(连同包更名 prim→agent-primitives):信封 domain、命令、skill、金样全链改名;share key 键形 `share/<机>/<hash>/<名>` 不变。
 5. **herdr 插件收官方 SKILL 原文**:herdr-core(15 行路由形,运行时 `hc --skill` 拉手册)与 herdr-app(186 行全文,补 frontmatter);不自己改写——官方文档漂移快,逐字收录 + 运行时拉最新是最省维护的形态。
 6. **views-dev 归 herdr 插件**(2026-11-25 用户裁定,经 hvperv-harness 会话转达):views mod 开发与安装规范(四条铁律 + 环境检测/部署脚本)不单设 `views` 插件,与 herdr-app/herdr-core 同插件——都是"驱动 herdr-app"这一件事的三个面。曾短暂单设 `views` 插件(2026-11-24),已撤。
-7. **context 插件自带只读 GitHub 检索 MCP**(2026-11-25 用户裁定):自建开源 [`raystyle/gh-mcp`](https://github.com/raystyle/gh-mcp)(uv 工具包,stdio,官方 `mcp` SDK 2.x + httpx 异步),只服务公开仓库。这是 ADR-0001「MCP 边缘化」的窄口径例外——不是通用 MCP 客户端面,而是一个只读、可审计的检索源。工具面随版本扩张:0.1.0 三工具(`search_repositories`、`search_code`、`get_file_contents`);0.2.0(2026-11-26,经 t4c 会话发布)增 issue/PR 四工具(`search_issues`、`search_pull_requests`、`get_issue`、`get_pull_request`),共七个,全只读。否决的方案:GitHub 官方远程 server(46 个工具含建仓/推文件/合并 PR,超出"只搜公开代码和仓库"的需要)。token 走环境变量 `GITHUB_PAT`(`.mcp.json` 里 `${GITHUB_PAT:-}` 占位),市场仓公开,PAT 不进仓。
+7. **context 插件自带只读 GitHub 检索 MCP**(2026-11-25 用户裁定):自建开源 [`raystyle/gh-mcp`](https://github.com/raystyle/gh-mcp)(uv 工具包,stdio,官方 `mcp` SDK 2.x + httpx 异步),只服务公开仓库。这是 ADR-0001 → [[decision-0001]]「MCP 边缘化」的窄口径例外——不是通用 MCP 客户端面,而是一个只读、可审计的检索源。工具面随版本扩张:0.1.0 三工具(`search_repositories`、`search_code`、`get_file_contents`);0.2.0(2026-11-26,经 t4c 会话发布)增 issue/PR 四工具(`search_issues`、`search_pull_requests`、`get_issue`、`get_pull_request`),共七个,全只读。否决的方案:GitHub 官方远程 server(46 个工具含建仓/推文件/合并 PR,超出"只搜公开代码和仓库"的需要)。token 走环境变量 `GITHUB_PAT`(`.mcp.json` 里 `${GITHUB_PAT:-}` 占位),市场仓公开,PAT 不进仓。
 
 ## 备选方案
 
 - **herdr-ccoe 整仓当市场宿主**:否决——市场是纯分发面,不该背参考仓与文档治理的体量;独立仓 submodule 既隔离又钉版。
 - **marketplace source 直引外部仓**(raystyle/claude-plugins git-subdir、官方仓钉 sha):用户否决,要求全部仓内实现——统一维护面,升级节奏自控。
-- **project-evo 原地演进**:否决——evo 插件背了 agents/desks/machines 等已退役域的 skill 面,ADR-0003 后这些归 hc/herdr-app 原生面,继续养是双轨;新市场按现役五入口 + 环境面重立更干净。
+- **project-evo 原地演进**:否决——evo 插件背了 agents/desks/machines 等已退役域的 skill 面,ADR-0003 → [[decision-0003]] 后这些归 hc/herdr-app 原生面,继续养是双轨;新市场按现役五入口 + 环境面重立更干净。
 
 ## 后果
 

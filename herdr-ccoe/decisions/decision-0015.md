@@ -1,5 +1,5 @@
 ---
-adr: ADR-0015
+adr: ADR-0015 → [[decision-0015]]
 title: OpenObserve 运维接管进 ccoe(照 ClickHouse 模式)
 status: accepted
 date: 2026-12-03
@@ -15,7 +15,7 @@ tags: [decision, adr]
 
 ## 背景
 
-OpenObserve(lan-linux:5080,单容器 distroless)是应用遥测日志服务,三条消费道已通:gh-mcp/vuln-db OTLP 遥测、harness-call tlm(仅 traces)、openobserve-mcp(实例内置 MCP,v1.1+)。但运维面缺位:归 ohmymcp 舰队 compose 管但镜像 latest 未 pin、无 watchtower label(升级无人管)、21 流 retention 全 0(=永久,唯一无声增长维度)、services.yaml 无登记、root/ingest 凭据无轮换源。用户裁定:接管进 ccoe,照 ClickHouse 运维形态对齐(ADR-0012/0013 已立的 deploy/health/app 模式)。
+OpenObserve(lan-linux:5080,单容器 distroless)是应用遥测日志服务,三条消费道已通:gh-mcp/vuln-db OTLP 遥测、harness-call tlm(仅 traces)、openobserve-mcp(实例内置 MCP,v1.1+)。但运维面缺位:归 ohmymcp 舰队 compose 管但镜像 latest 未 pin、无 watchtower label(升级无人管)、21 流 retention 全 0(=永久,唯一无声增长维度)、services.yaml 无登记、root/ingest 凭据无轮换源。用户裁定:接管进 ccoe,照 ClickHouse 运维形态对齐(ADR-0012 → [[decision-0012]]/0013 已立的 deploy/health/app 模式)。
 
 ## 决策
 

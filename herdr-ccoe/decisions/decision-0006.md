@@ -1,5 +1,5 @@
 ---
-adr: ADR-0006
+adr: ADR-0006 → [[decision-0006]]
 title: 金库形态维持 SOPS+age
 status: accepted
 date: 2026-12-03

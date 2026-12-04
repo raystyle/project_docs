@@ -1,5 +1,5 @@
 ---
-adr: ADR-0012
+adr: ADR-0012 → [[decision-0012]]
 title: ch deploy 原生化:真源渲染部署(替换脚本道诚实桩)
 status: accepted
 date: 2026-12-03

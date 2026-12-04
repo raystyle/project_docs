@@ -1,5 +1,5 @@
 ---
-adr: ADR-0008
+adr: ADR-0008 → [[decision-0008]]
 title: 文档与规则清理:历史使命文档删除、skill 去重、渐进加载重构
 status: accepted
 date: 2026-12-03
@@ -12,7 +12,7 @@ tags: [decision, adr]
 
 状态: accepted
 日期: 2026-12-03
-关联: relates ADR-0009
+关联: relates ADR-0009 → [[decision-0009]]
 
 ## 背景
 
@@ -21,7 +21,7 @@ tags: [decision, adr]
 ## 决策
 
 1. **历史使命文档删除**(git 历史即归档,不留"已删除"标记——docs-governance 先例"条目失效时删除,不留已废弃标记"):
-   - `docs/product/prim-verb-fate.md`(217 行,ADR-0003 重构原料已履行,prim 已独立出仓)
+   - `docs/product/prim-verb-fate.md`(217 行,ADR-0003 → [[decision-0003]] 重构原料已履行,prim 已独立出仓)
    - `docs/planning/PLAN-ai-ccoe-migration.md`(批0-7 收官;活挂账 5 条收编进 REQ-ai-ccoe-integration 遗留节)
    - `docs/product/assets-panel-design.md`(v1 homelab 参照视格,已被 v2 卡片网格形态取代)
 2. **skill 去重与渐进加载**:

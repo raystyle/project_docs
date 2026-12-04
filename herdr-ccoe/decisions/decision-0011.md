@@ -1,5 +1,5 @@
 ---
-adr: ADR-0011
+adr: ADR-0011 → [[decision-0011]]
 title: 死代码清理:knip 扫描三死文件删除 + ccoe_cli devDeps 去重
 status: accepted
 date: 2026-12-03
@@ -15,7 +15,7 @@ tags: [decision, adr]
 
 ## 背景
 
-用户令「清理项目多余的文档和死代码」。文档面已由 ADR-0008/0009 两轮清完;本轮收窄到代码级死代码。标准工具先例 = knip(webpro-release/knip,TS 死代码检测标准形:unused files/exports/dependencies 三面),本机实证道 bun x knip 直扫。
+用户令「清理项目多余的文档和死代码」。文档面已由 ADR-0008 → [[decision-0008]]/0009 两轮清完;本轮收窄到代码级死代码。标准工具先例 = knip(webpro-release/knip,TS 死代码检测标准形:unused files/exports/dependencies 三面),本机实证道 bun x knip 直扫。
 
 ## 决策
 

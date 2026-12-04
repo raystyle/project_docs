@@ -1,5 +1,5 @@
 ---
-adr: ADR-0010
+adr: ADR-0010 → [[decision-0010]]
 title: 对照业界先例改进配置面:rules 30 行纪律与 re-inject 成本
 status: accepted
 date: 2026-12-03

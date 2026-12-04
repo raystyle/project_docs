@@ -1,5 +1,5 @@
 ---
-adr: ADR-0005
+adr: ADR-0005 → [[decision-0005]]
 title: 仓内 Claude 开发体系(会话反哺闭环)
 status: accepted
 date: 2026-11-27

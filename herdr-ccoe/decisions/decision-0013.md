@@ -1,5 +1,5 @@
 ---
-adr: ADR-0013
+adr: ADR-0013 → [[decision-0013]]
 title: chdb 应用接入面:每应用一库 + 采集账号 + 配额(riptide 配方)
 status: accepted
 date: 2026-12-03
@@ -15,7 +15,7 @@ tags: [decision, adr]
 
 ## 背景
 
-chdb 定位 = 日志服务,更多自家应用要接(现有:ops 资产负载遥测、llm 网关日志,均 vector 采集)。用户裁定:每应用一库;MCP 管理员权限已就位(ADR-0012 三道认证)。
+chdb 定位 = 日志服务,更多自家应用要接(现有:ops 资产负载遥测、llm 网关日志,均 vector 采集)。用户裁定:每应用一库;MCP 管理员权限已就位(ADR-0012 → [[decision-0012]] 三道认证)。
 
 ## 决策
 

@@ -1,5 +1,5 @@
 ---
-adr: ADR-0001
+adr: ADR-0001 → [[decision-0001]]
 title: 目标运行时 = hc 编排 + herdr-app mod
 status: accepted
 date: 2026-11-09

@@ -1,5 +1,5 @@
 ---
-adr: ADR-0009
+adr: ADR-0009 → [[decision-0009]]
 title: docs 三分离退役:ADR 入 SQLite、REQ 并 skill、product 并 rule/skill
 status: accepted
 date: 2026-12-03
@@ -12,7 +12,7 @@ tags: [decision, adr]
 
 状态: accepted
 日期: 2026-12-03
-关联: relates ADR-0008
+关联: relates ADR-0008 → [[decision-0008]]
 
 ## 背景
 
@@ -25,9 +25,9 @@ docs/ 三分离(requirements/planning/product + decisions)是 2026-11-13 迁移�
    - 纪律性内容 → rules/(herdr-app-ops.md)
    - 过程性知识 → skills/(herdr-mod references/engine.md、net-ops references/cases.md)
    - 决策叙事 → ADR db
-   - 历史使命文档删除(prim-verb-fate / PLAN-ai-ccoe-migration / assets-panel-design 已于 ADR-0008 役删除)
+   - 历史使命文档删除(prim-verb-fate / PLAN-ai-ccoe-migration / assets-panel-design 已于 ADR-0008 → [[decision-0008]] 役删除)
 3. **docs/product 三文件**:sensitive-data-policy 的扫描方法 → 新 rule sensitive-scan.md;dev-system-notes(自省落盘)移 `.claude/memory/dev-system-notes.md`(evo/reflect skill 的落盘契约,非叙事)。
-4. **ADR-0009 编号改为 ADR-0008-0009 合并视角**:ADR-0008 = 文档与规则清理,ADR-0009 = 本 ADR(docs 退役终态)。
+4. **ADR-0009 → [[decision-0009]] 编号改为 ADR-0008 → [[decision-0008]]-0009 合并视角**:ADR-0008 → [[decision-0008]] = 文档与规则清理,ADR-0009 → [[decision-0009]] = 本 ADR(docs 退役终态)。
 5. **孤岛与冗余清理**:.lycheeignore、.adrs/flows.db、ccoe_cli/scripts/statusline.py(零消费)删除;.markdownlint.yml 保留(pre-commit 门禁在用);catalog/codex-models.json 保留(3 个活调用点);**.reference/cases 片段归档整体退役**(14 case / 408 文件 / 8.4M,结论已消化进 ADR/rules/skills;先例研究 agent 转纯检索+结论输出,整仓快照模式保留);CLAUDE.md 全重写(69→26 行,.reference 索引表归位 .reference/README.md)。
 
 ## 备选方案

@@ -1,5 +1,5 @@
 ---
-adr: ADR-0007
+adr: ADR-0007 → [[decision-0007]]
 title: 首役补完:system-lint 八查消融 + hooks 治理
 status: accepted
 date: 2026-12-03
