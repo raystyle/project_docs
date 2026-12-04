@@ -40,3 +40,13 @@ force_path_style = true
 - RustFS main 镜像起隔离容器:需 `-u 0` + 777 /data(flexi_logger 权限面),main 已带新 gateway 栈。
 - min.io 下载 410 Gone(MinIO 归档),mc 无处取;apt 的 mc 是 Midnight Commander。
 - rclone SDK 调试开关 `--s3-sdk-log-mode Signing` 是签名问题破案利器(吐完整 canonical + string-to-sign)。
+
+
+## 备份路线改判(2026-12-04,用户裁定)
+
+rustfs brain-backup 桶路线**退役**,vault 备份改 **git 推送**:`lan-linux2:/opt/brain/vault` 整目录(含 .git 全历史)→ GitHub `raystyle/project_docs`(public,用户裁定)。
+
+- 推送形:deploy key(`/root/.ssh/vault_docs_ed25519`,read-write,SSH 别名 github-vault,IdentitiesOnly)
+- 定时:`/usr/local/bin/brain-vault-sync.sh` + cron 每 10 分钟(vault autocommit 15s 防抖先落,脚本只 push;本地干净则 no-op)
+- 三台 rclone `brain-backup` remote 已撤(用户指令);备份脚本/cron/残桶(`vault` 桶是 rclone --backup-dir bug 产物)全清
+- 敏感扫描过仓:唯一命中 `192.168.x.x` 为占位符,非真值
