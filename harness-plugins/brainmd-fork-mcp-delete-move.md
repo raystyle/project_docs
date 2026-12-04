@@ -47,3 +47,15 @@ main 恒跟 upstream/main(merge 不 rebase)→ 修改走 feature 分支 → 能�
 - vault git autocommit 15s 防抖批量收账正常,树净 0 dirty。
 - 部署判例:旧容器是裸 docker run 起的(compose project 标签 ccoe-brain),`docker compose -p brain up` 会撞名——须先 stop/rm 旧容器再 `compose -p ccoe-brain up`;compose 项目名恒用 `ccoe-brain`。
 - 构建判例:`bun --cwd web run build` 在容器 bun 里进 help 菜单(shell 分隔符吞参),web build 必须 `cd web && bun run build`(release.yml 原形);`--minify --sourcemap=none` 对齐官方产物。
+
+
+## v0.9.0-ray.2:目录/回收站面全补齐(用户令:不要一个个补,全补齐)
+
+一次性补四工具(核与 HTTP 路由上游本就有,MCP 面是唯一缺口,与 delete/move 完全同型):
+
+- `mkdir_folder`:幂等建目录(合成子路径权限检查)
+- `delete_folder`:删目录树入回收站;**子树写预检**——agent 对夹内任一笔记无写权就不能借删夹绕过(folders.ts 同规)
+- `list_trash`:分页(pageContent 裸数组约定);可见性跟**原属夹**不跟 .brain/trash(回收站不得绕读权)
+- `restore_from_trash`:恢复到原路径,写权落在原属夹
+
+26 工具在线;实弹:建空夹→删入回收站→清单→恢复→再删(用户原始的"空目录"场景全 MCP 化,不再 ssh rmdir)。tag `v0.9.0-ray.2` 已部署 lan-linux2。测试 mcp.folder-ops.test.ts 10 用例先红后绿。
