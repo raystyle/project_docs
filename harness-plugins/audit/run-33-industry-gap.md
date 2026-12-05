@@ -25,3 +25,9 @@ tags: [audit, gap-analysis, industry]
 ## 结论
 
 真缺口就 3 个中优先级:③定时自省轮惯例(cron 驱动 spec/refine 周期)④flow done 挂程序验(agent 报完成前门自动跑)⑥RSI retained gain 量化(tlm SLO 道)。其余为低优先级或形态差异非缺口。
+
+
+
+## 用户裁定(2026-12-05)
+
+①org 级分发(preset/bundle/catalog):不需要——单操盘手舰队形态,marketplace 单级足够。
