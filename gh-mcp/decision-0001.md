@@ -28,11 +28,25 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 4. **还原路径**:`git clone <bundle> <dir>` 跨机器还原,graph_query 只需 graph.json
 5. **凭据**:app_gh_mcp(t79 grant 铸 + rc 建置,lan-linux2:9000 / us-east-1 / path-style)
 
-## 实现(2026-12-05,commit ad1371e→merge b388066)
+## 实现 I:持久层接入(2026-12-05,commit ad1371e→merge b388066)
 
-`src/gh_mcp/s3_store.py`(S3Store:has/download/upload,SHA-256 metadata 校验,四 env 全存在 + boto3 可导入才启用,桶名硬编码 gh-mcp-data)+ `graphify_tools.py` 接入(ls-remote HEAD → 精确 key 命中即还原;未命中走 clone+extract+镜像)。S3 未配置时行为零变化(测试断言 subprocess 序列)。`pyproject.toml` 新增 `s3` extra。145 测试全绿(基线 126 零回归);verify 独立裁决 PASS(含 bundle 实验独立复现)。
+`src/gh_mcp/s3_store.py`(S3Store:has/download/upload,SHA-256 metadata 校验,四 env 全存在 + boto3 可导入才启用,桶名硬编码 gh-mcp-data)+ `graphify_tools.py` 接入(ls-remote HEAD → 精确 key 命中即还原;未命中走 clone+extract+镜像)。S3 未配置时行为零变化(测试断言 subprocess 序列)。`pyproject.toml` 新增 `s3` extra。verify 独立裁决 PASS(含 bundle 实验独立复现)。
 
 **实现实证**:depth-1 克隆的 `git bundle create --all` 产物不可还原(`remote did not send all necessary objects`);HEAD-only bundle 还原正常——bundle 命令必须 `git bundle create <path> HEAD`(impl 发现 + verify 独立复现)。
+
+## 实现 II:有界增长(2026-12-05,commits 5cbe0dc/0e90ca1→merge a48f568 + fix d6dbae9)
+
+用户裁定升级(原话):"clone的仓库可以进s3 通过s3分析""用时本地还原 用完了以后呢"——**本地 = LRU 缓存,S3 = 权威层**:
+
+- **本地 LRU 淘汰**:`GH_MCP_REPO_CACHE_MB`(默认 2048,0=禁用),build 后按组内 max(last_used) 升序淘汰;组内任一 mirrored=0 记录保护整目录;刚构建的目录豁免自淘汰(verify 发现的中级坑:store.put→evict→_read_graph 顺序会打穿成功 build,修复+测试)
+- **S3 历史 GC**:`GH_MCP_S3_KEEP_COMMITS`(默认 3,0=禁用),按 LastModified 分 commit 组保留最新 K;正则逐仓 re.escape 全字匹配才可删(P4);失败仅 warning 不 fail build
+- **graph_query 按需重取**:graph.json 缺失且记录 mirrored → 只下 graph.json 重查(不下 bundle)
+- **rebuild 也允许 S3 还原**(ls-remote HEAD 已是 GitHub 当前,镜像命中即最新);graph_list/build 结果行带 `[s3]` 标记;query 成功才 touch LRU
+- **schema**:graphs 表加 mirrored/last_used 两列;旧库不迁移直接删(用户裁定,当时为空库)
+- **Windows rmtree 坑(真机 E2E 发现)**:git pack 文件只读位使 shutil.rmtree 报 PermissionError——全部目录删除收口 `_rmtree`(chmod+retry),测试用只读 pack 文件锁定
+- 测试 166 全绿(基线 145 + LRU/GC/refetch/touch/rmtree 21);verify 独立裁决 PASS(三问题修复后复验)
+
+**真机 E2E(验收原话场景)**:build(mattn/git-remote-s3,`[s3]` 标记)→ 删本地 graph.json+目录 → query **从 S3 重取走通**;1MiB 预算 + 2MiB 目录 → rebuild 触发真淘汰(目录消失)→ query 淘汰后记录仍可查(refetch 兜底)。
 
 ## 备选方案
 
@@ -40,12 +54,13 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 - packchain 引擎(dekobon)——❌ GC/compaction/锁运维面纯负担
 - latest.json + ETag 指针(mattn)——❌ SQLite 已是权威索引,重复
 - remote helper 协议(git-remote-s3 类)——❌ gh-mcp 不需要作为 git remote 暴露
+- 旧 SQLite 迁移(PRAGMA/ALTER)——❌ 用户裁定空库直接删,一步建最终 schema
 
 ## 后果
 
-- 正面:跨机器共享达成;commit 寻址天然去重(rebuild 不重传);Docker 卷外的第二持久层
-- 负面/风险:readwrite 是全桶策略(桶隔离靠凭据纪律 + 代码硬编码桶名单);rustfs MPU 高并发弱区(bundle 形态绕开,将来加 multipart 须避持续并发);rustfs root 凭据重种挂账中(轮换须同步换 app 凭据)
-- **验证锚兑现(2026-12-05 E2E 实测,验收原话场景)**:本机 build(mattn/git-remote-s3@17ba58d5a2,110 节点)→ 新 data dir + 空 SQLite 模拟新机器 → build #2 **从 S3 还原**(无 GitHub 克隆、无 graphify 重跑,commit 保持,graph_query 可查);桶内对象形态核对:`mattn/git-remote-s3/17ba58d5a2….bundle` + `…/graph.json` ✓。新机器还原、rebuild S3 读写两锚兑现;readwrite 越桶写防护由桶名硬编码常量承担(下轮 refine 抽查)
+- 正面:跨机器共享达成;本地盘占用有界(LRU);S3 侧每仓有界(keep-K);refetch 兜底使"用完清掉"无代价
+- 负面/风险:readwrite 是全桶策略(桶隔离靠凭据纪律 + 代码硬编码桶名单);[s3] 标记可过期(GC 清掉后 refetch 失败回退 missing 报错,rebuild 可恢复);rustfs root 凭据重种挂账中(轮换须同步换 app 凭据);README 尚未记两个新 env(文档轮欠账)
+- 验证锚(下轮 refine 第 0 步对照):refetch 兜底在真机已验 ✓;LRU 淘汰真机已验 ✓;S3 GC 真机未单独验(仅 stub 测试)——下轮补;readwrite 越桶写防护抽查
 
 ## 坑清单(实现轮逐条对照)
 
@@ -54,7 +69,7 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 | P1 | 逐对象存储 clone 慢(N+1) | bundle 形态 | awslabs #36 / dekobon 重写史 |
 | P2 | 大 bundle 全内存读 | download_file 分块 | awslabs #42 |
 | P3 | 多仓还原串行慢 | 批量+线程池(暂单仓串行,量级未到) | awslabs #36→#37 |
-| P4 | list(prefix) 字节前缀误匹配 | key 判等用精确 key | awslabs #45 / dekobon #94 |
+| P4 | list(prefix) 字节前缀误匹配 | key 判等用精确 key + GC 正则全字匹配 | awslabs #45 / dekobon #94 |
 | P5 | ETag 语义不确定 | 内容 SHA-256 自校 | rustfs 线 |
 | P6 | MPU 高并发 503/NoSuchKey | 单对象 PUT 绕开 MPU(TransferConfig 阈值 8GB) | rustfs #8822/#9936 |
 | P7 | bucket quota 串行化 PUT | 桶不开 quota | rustfs #9690 |
@@ -66,5 +81,8 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 | P13 | sops\|yq 管道 pipefail 吞错 | 先收变量再逐行 export | t7j 判例 |
 | P14 | head_bucket 兼容坑 | 探活用 head_object 单对象 | t79 实测判例 |
 | P15 | grant identity 落发起仓 cwd | 跨仓交付显式 CCOE_GRANT_DIR | t79 判例(已回填 skill) |
+| P16 | 自淘汰打穿收尾读 | keep_dir 豁免(verify 裁决) | 本轮 verify |
+| P17 | Windows git pack 只读位炸 rmtree | `_rmtree` chmod+retry 收口 | 本轮真机 E2E |
+| P18 | 并发淘汰可删并发 build 的克隆目录 | 可重试不丢数据(未镜像受保护);文档化接受 | 本轮 verify 观点 |
 
 资源底账:桶 gh-mcp-data(lan-linux2 rustfs);凭据 rustfs_app_gh_mcp_key/secret(金库)+ grant-rustfs.yaml + .ccoe-grant/identity-gh-mcp.txt(项目根,均已 gitignore)。
