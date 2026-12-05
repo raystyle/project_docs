@@ -1,122 +1,133 @@
 ---
 name: prd-rdg-mcp-positioning
-description: rdg-mcp 产品定位 PRD（v2）：know-mcp 为原型的文档资料库 MCP——CPU-only、rustfs S3、五层架构与迭代式原型演进
+description: rdg-mcp 产品定位 PRD（v3）：khoj 形态 + Loco 框架一站式（Web/API/MCP 三面同进程）——技术底座从 fork know-mcp 修订为 Loco
 project: rdg-mcp
 status: active
-tags: [prd, rdg-mcp, mcp, architecture, positioning, know-mcp-prototype]
+tags: [prd, rdg-mcp, loco, khoj, mcp, architecture]
 ---
 
-# rdg-mcp 产品定位（PRD v2）
+# rdg-mcp 产品定位（PRD v3）
 
-> 用户裁定 2026-12-05：
-> ① 定位原话「做一个文档书籍资料下载、管理、阅读和搜索 mcp，用 rustfs s3
-> 存储文档，向量和关键字搜索文档资料，用浏览器和特定工具管理批量下载」
-> ② **硬件 CPU-only，无 GPU**
-> ③ **know-mcp 是我们的原型**
-> 依据研究：[[research-reader-rs-overview]]、[[research-know-mcp-overview]]
-> 系列、[[research-lib-lancedb-selection]]（二审）、[[research-fluxdown-overview]]、
-> [[research-servo-fetch-overview]]、[[research-rustfs-cli]]。
+> 用户裁定累积（2026-12-05）：
+> ① 定位：「做一个文档书籍资料下载、管理、阅读和搜索 mcp，用
+> rustfs s3 存储文档，向量和关键字搜索文档资料，用浏览器和特定工具
+> 管理批量下载文档资料」
+> ② CPU-only，无 GPU
+> ③ know-mcp 是我们的原型（v2 落档，**v5 被 ④ 修订为「检索内核
+> 血统来源」**）
+> ④ 「我们想这个 rdg-mcp 是一个 linux 上常驻的 mcp 服务，各个
+> agent 远程接入就行」
+> ⑤ 资料形态：论文（arxiv 爬取）+ 下载的网页 markdown
+> （llms.txt 式文档站本地镜像）+ 书籍（微信读书为部分产品原型）
+> ⑥ 「我们按照 khoj 的形态，用 loco 做 mcp、api 和 web 的路由
+> 一站式」（本版主裁定）
+> 研究依据：[[research-landscape-selfhosted-doc-libraries]]、
+> [[research-landscape-deep-dives]]、[[research-loco-framework]]、
+> [[research-lib-rustfs-mcp]] 及此前 24 篇。
 
 ## 一句话定位
 
-**自托管文档资料库的 agent 门面**：一个 MCP server，让 agent 完成
-「批量下载文档书籍资料 → 存进 rustfs S3 → 提取文本层并索引 →
-向量+关键字混合搜索 → 带行号阅读」。**演进路线 = know-mcp 原型上
-长出三层新能力**（下载、S3 存储、阅读），不是从零新建。
+**自托管文档资料库的 agent 门面**（Linux 常驻、远程接入）：
+下载 → rustfs S3 → 提取 → 混合检索 → 阅读。**应用形态 = khoj
+（内容源多面 + AI 检索的常驻服务），实现底座 = Loco（一个进程
+挂 Web/API/MCP 三张路由面）**。
 
-## 与 know-mcp 的关系（裁定③落档）
-
-**know-mcp = rdg-mcp 的原型（prototype）**，具体含义：
-
-- **fork 起步**：rdg-mcp workspace 从 know-mcp（crates/know-core +
-  know-server 结构）fork 而来，保留其检索层（chunker/embed/
-  zvec_store/sync/search）、daemon 骨架、MCP 面与测试基建
-- **产品面收窄转向**：原型做「归档代码+文档混合检索」；
-  rdg-mcp 转向「资料库」（书籍/论文/文档），砍代码面
-  （AST chunker/tree-sitter 语言面可不迁移），强化文档面
-- **新增三层**：下载层（新）、S3 存储层（替换本地目录 walk）、
-  阅读层（read_file 扩展成 reader 全管线）
-- **可回灌**：rdg-mcp 对 know-core 的通用改进（CPU 嵌入调优、
-  OCR 缓存、分块参数）可回灌 know-mcp 上游
-- 判例资产全继承：[[research-know-mcp-pitfalls]] 的 12 条实测坑、
-  daemon.lock/WMI/锁三件套、性能守护测试
-
-## CPU-only 硬约束（裁定②落档）
-
-**约束面与不变面**：
-
-| 层 | CPU-only 影响 | 处置 |
-| --- | --- | --- |
-| 检索嵌入 | **重创**：Qwen3-0.6B GPU 92 chunks/s → CPU 预估 5-15 chunks/s（know-mcp 实测 llama-cpp CPU 模式可用但慢） | 全量索引从「107 分钟」变「小时级到天级」；见下面缓解节 |
-| OCR | 无影响 | PP-OCRv6 本来纯 CPU（1-5 秒/页） |
-| zvec/lancedb | 无影响 | 建索引/查询均 CPU 原生 |
-| servo 抓取 | 无影响 | 软件渲染本来就是 CPU |
-| 下载 | 无影响 | 网络 IO 为主 |
-
-**嵌入层 CPU 缓解策略**（候选，待实测裁定）：
-
-1. 换小模型：Qwen3-Embedding-0.6B → 更小档（若有 0.3B/多语小模型）
-   或 GGUF Q4 量化（Q8→Q4 减一半算量）
-2. 增量优先：mtime/哈希快路径（know-mcp 已有）成为第一道防线——
-   下载入库后只嵌入新文件，全量重建是罕见事件
-3. keyword 模式零嵌入：auto 路由让标识符/中文查询直接走 FTS
-   （know-mcp resolve_mode 已实现），大部分 agent 查询可绕开向量
-4. 后台慢索：索引任务在 daemon 后台跑（know-mcp 已是），
-   前台查询先只搜已就位部分
-5. **性能基线重立**：know-mcp 的 92 chunks/s 地板守卫不适用 CPU，
-   需实测 CPU 吞吐后另立「CPU 吞吐勿回退」清单
-
-## 五层架构（原型继承 + 新增标注）
+## 架构总图（v3：Loco 一站式）
 
 ```text
-agent（Claude Code 等 MCP 客户端）
-  ▼
-MCP 门面层【继承 know-mcp rmcp 面，扩工具】
-  ├─▶ 下载层【新增】直接 URL 批量下载（分段/重试/队列）
-  │    + 网页渲染抓取（SPA）+ RSS 收集
-  │    先例：FluxDown（队列/工具面）、servo-fetch（fetch/crawl/map）
-  ├─▶ 存储层【新增】rustfs S3：文档本体进桶 + alias 凭据面
-  │    先例：rustfs/cli（SDK 封 crate 铁律/流式分页）
-  ├─▶ 提取层【know-mcp 已有】reader 血统 14 格式 + OCR
-  ├─▶ 检索层【know-mcp 已有】嵌入 + 混合搜索 + 增量索引
-  │    向量库选型开放裁定：zvec（本地索引）vs lancedb（S3 直读写）
-  │    ——CPU-only + S3 架构下已重审，见 [[research-lib-lancedb-selection]]
-  └─▶ 阅读层【know-mcp read_file 扩展】reader 全管线 + 行号 + 页/节范围
+agent（远程 MCP 客户端）          人（浏览器）
+        │ Streamable HTTP /mcp         │ Web UI（Loco Tera/SPA）
+        ▼                              ▼
+┌─ Loco 常驻进程（Linux, systemd/docker）─────────────┐
+│  Axum 0.8 Router                                     │
+│  ├─ /mcp：rmcp StreamableHttpService                 │
+│  │   （nest_service 挂载，共享 Loco 认证中间件）      │
+│  ├─ /api/v1/*：REST（rc v3 契约风格）                 │
+│  └─ /：Web UI（书架/阅读/统计，微信读书意象）          │
+│                                                      │
+│  AppContext（DI）                                    │
+│  ├─ SeaORM（Postgres/SQLite）：元数据                 │
+│  │   entry（wallabag 字段面：双 URL+hash/mime/       │
+│  │   reading_time/http_status）+ bookmark/highlight  │
+│  │   （omnivore 锚：quote+prefix/suffix+percent）    │
+│  ├─ Storage → rustfs S3：文档本体桶                   │
+│  │   （aws-sdk-s3 直连或 Loco Storage，防 CRC32      │
+│  │   checksum 坑——Linkwarden 判例）                  │
+│  ├─ 检索内核（know-mcp 血统 lib crate：chunker/      │
+│  │   embed/zvec_store/reader）                       │
+│  │   向量库 zvec vs lancedb 仍开放（二审）            │
+│  └─ BackgroundWorker 队列：下载任务/索引任务/         │
+│      OCR/镜像爬取（CPU 慢活全后台）+ Scheduler（RSS） │
+└──────────────────────────────────────────────────────┘
 ```
 
-## 关键定位裁定汇总（含新裁定）
+## 与 v2 的差异（本裁定改了什么）
 
-1. ~~与 know-mcp 的关系~~ → **已裁（③）**：fork 原型起步
-2. MCP 形态：MVP 沿 know-mcp 现成 daemon + stdio/HTTP（原型已带）
-3. 下载引擎：reqwest 自建直链下载；网页抓取 servo-fetch 引入方式
-   （库依赖 vs exec CLI vs 连其 MCP）待 PoC
-4. 向量库：zvec vs lancedb 二审开放（[[research-lib-lancedb-selection]]），
-   lancedb 的 S3 直读写在「索引与文档同数据面」诉求下重新入局
-5. 嵌入模型与量化档：CPU-only 下 Q8 → Q4 与小模型候选待实测
-
-## MCP 工具面草案（第一版意象，随原型演进）
-
-| 组 | 工具 | 来源 |
+| 项 | v2（fork know-mcp） | v3（Loco 一站式） |
 | --- | --- | --- |
-| 下载 | download_add/list/pause/resume/remove | 新增（FluxDown 面裁剪） |
-| 抓取 | web_fetch / web_crawl / web_map | 新增（servo-fetch 投影） |
-| 资料 | library_list / library_stat / library_remove | 新增（S3 桶管理） |
-| 检索 | search_content + build_index + get_status | **know-mcp 原样** |
-| 阅读 | read_document（行号+页/节+截断） | know-mcp read_file 扩展 |
-| 图片 | export_figures / export_document | 新增（reader figures） |
+| 应用骨架 | know-mcp daemon（admin.socket 自研 JSON 管理面 + WMI/锁三件套） | **Loco（Hooks/AppContext/路由/中间件/worker/scheduler 全现成）** |
+| MCP 挂载 | rmcp stdio + 手写 HTTP 桥 | **rmcp StreamableHttpService nest 进 Loco Router**（servo-fetch 同款，PoC 验证点） |
+| 三面 | MCP + CLI（无 Web） | **MCP + REST API + Web UI 同进程**（khoj 形态） |
+| 元数据 | sync_state.json | **SeaORM 迁移化数据库** |
+| know-mcp 关系 | fork workspace | **抽检索内核为 lib crate 引入**（daemon 部分弃） |
+| 长任务 | daemon 内线程 | **Loco BackgroundWorker 队列**（SQLite/PG 后端免 Redis） |
+| 远程接入 | 未明确 | **Linux 常驻 systemd/docker，Streamable HTTP + Bearer** |
+
+## 数据面裁定
+
+- 元数据：SeaORM（entry/bookmark/highlight/tag/queue 表；
+  wallabag Entry 字段面 + omnivore highlight 锚模型）
+- 文档本体：rustfs S3（与 rustfs-mcp 官方 MCP 并挂互补——桶运维
+  指路它，rdg-mcp 只做资料语义；AWS_* 标准环境变量组）
+- 向量/FTS 索引：zvec（本地目录）vs lancedb（S3 直读写）
+  ——[[research-lib-lancedb-selection]] 二审开放，PoC 实测定
+- 嵌入：Qwen3-0.6B 起步（Khoj 判例：考虑 gte-small 级小模型
+  CPU 默认 + cross-encoder 精排二段）；全量重建 fingerprint 闸
+
+## 五层落位（Loco 语境）
+
+1. 下载层：BackgroundWorker DownloadWorker 式任务（直链 reqwest
+   分段 + arxiv 抓取器 + llms.txt 镜像爬虫 + RSS scheduler）
+2. 存储层：rustfs S3（S3 checksum middleware 坑防御）+ SeaORM 元数据
+3. 提取层：reader 血统（14 格式 + OCR）——worker 内跑
+4. 检索层：know-mcp 内核 lib（chunk→embed→zvec/lancedb→hybrid）
+5. 阅读层：read_document 工具（行号/页节/上限）+ Web UI 书架；
+   划线 = omnivore 锚模型存 SeaORM
+
+## MCP 工具面草案（v3 微调）
+
+| 组 | 工具 | 备注 |
+| --- | --- | --- |
+| 下载 | download_add/list/pause/resume/remove | worker 队列语义 |
+| 抓取 | web_fetch / web_crawl / web_map / mirror_site | mirror_site：llms.txt→逐页 markdown 镜像入库；arxiv 吸收进 download_add（URL 形态识别） |
+| 资料 | library_add(入库管线)/library_list/library_stat/library_remove | 入库=存S3+提取+索引一条龙 |
+| 检索 | search_content / build_index / index_status | know-mcp 语义 |
+| 阅读 | read_document | 行号+页节+截断 |
+| 划线 | highlight_add/list/remove + notes | omnivore 锚模型 |
+| 导出 | export_figures / export_document | reader 能力 |
 
 输出契约：v3 风格包膜 + 工具注解四元组 + 9 值错误码 +
-TextOutput 字节预算（四家先例综合，[[research-rustfs-cli]] 等）。
+TextOutput 字节预算；全部工具共享 AppContext。
 
-## 非目标（第一版）
+## PoC 清单（实现前必验）
 
-- 不做 BT/eD2K/HLS（纯 HTTP/FTP 直链 + 网页抓取）
-- 不做编辑/渲染；不做多用户/云同步；不自嵌浏览器引擎
-- 不追求 GPU 路径（即使未来有 GPU 也按可选加速处理，架构按 CPU 设计）
+1. **Loco Router nest rmcp StreamableHttpService**（最高风险点：
+   AppContext state 与 rmcp service 的桥接）
+2. zvec vs lancedb(S3) 检索对比（CPU + rustfs 端点）
+3. CPU 嵌入吞吐（Qwen3 Q8/Q4 vs gte-small 级小模型）
+4. aws-sdk-s3 连 rustfs 的 checksum 行为（Linkwarden 判例复现）
+5. servo-fetch 作为库引入 vs exec CLI（抓取层形态）
+
+## 非目标
+
+- 不做 BT/eD2K/HLS；不做编辑/多用户/云同步；不嵌浏览器引擎
+- 不重复 rustfs-mcp 的桶运维面（并挂互补）
+- 不追求 GPU 路径（架构按 CPU 设计）
 
 ## 工程基线
 
-- fork know-mcp workspace（types + core + server 结构沿用）
-- 依赖边界铁律：S3 SDK/嵌入引擎封底层 crate（rc 铁律 + know-mcp 已然）
-- CPU 性能基线重立（全量索引吞吐/增量重扫/检索延迟，勿回退清单）
-- 测试继承 + FakeHost 测协议层 + docker compose 起 rustfs 测 S3 面
+- loco new 起步（SaaS/REST 模板裁剪），cargo loco generate 脚手架
+- 依赖边界：aws-sdk/嵌入引擎/zvec 封底层 crate（rc 铁律）
+- cargo loco doctor 做 health-check；boot_test 做请求级测试
+- CPU 性能基线勿回退清单（首版就要立）
+- 文档面参照 loco.rs 的 llms.txt + skills/ 双面结构
