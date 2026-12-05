@@ -1,80 +1,74 @@
 ---
 name: research-lib-lancedb-selection
-description: 库选型裁决：lancedb vs zvec（vs sqlite-vec）作为 rdg-mcp/检索面 Rust 部件的对比矩阵与推荐
+description: 库选型裁决（2026-12-05 二审）：CPU-only + rustfs S3 架构下 lancedb vs zvec 重新对决——S3 直读写触发条件成立，列为待实测裁定
 project: rdg-mcp
-status: done
+status: active
 tags: [research, library, selection, lancedb, zvec, vector-db, decision-input]
 ---
 
-# 库选型裁决：lancedb vs zvec（第 2/2 篇）
+# 库选型裁决：lancedb vs zvec（二审版）
 
-> 上级：[[research-lib-lancedb]]（lancedb 能力面）、
-> [[research-know-mcp-index-pipeline]]（zvec 实战）。
-> 场景：rdg-mcp 或后续检索面项目需要 embedded 向量 + FTS 存储部件时。
+> 一审版基于「rdg-mcp 是 reader 封装、无索引需求」的旧定位，结论是
+> 「首推 zvec、lancedb 不进视野」。2026-12-05 用户两裁定推翻一审前提：
+> ① rdg-mcp 定位是文档资料库 MCP（存储层 = rustfs S3）；
+> ② **硬件 CPU-only**。本篇为二审重写。
+> 依据：[[research-lib-lancedb]]（能力面）、
+> [[research-know-mcp-index-pipeline]]（zvec 实战）、
+> [[research-rustfs-cli]]（S3 层）。
 
-## 对比矩阵
+## 触发条件复盘
 
-| 维度 | lancedb (0.43-beta) | zvec-rust 0.8.1 |
-| --- | --- | --- |
-| 形态 | 进程内库，Lance 列式目录 | 进程内库，自有 collection 目录 |
-| 向量索引 | IVF_PQ/HNSW/RQ/DiskANN，量化多档 | HNSW INT8（FP32 存储 + refiner） |
-| FTS | 原生倒排（tantivy 已弃）+ jieba/lindera | 原生 FTS + jieba（引擎内） |
-| 混合检索 | execute_hybrid + reranker 插件面 | MultiQuery RRF（引擎内，rerank_rrf(60)） |
-| 过滤语言 | DataFusion SQL / 类型化 Expr（完整） | invert 索引 + 简单 filter 字符串 |
-| 版本化 | Lance 快照天然版本化（time travel） | 无（schema_version 自管） |
-| 生态 | Arrow/DuckDB/Polars/DuckDB 互操作，多 SDK | 封闭（绑定层即 API） |
-| 依赖重量 | 重（arrow 59 + datafusion 55 + lance 全家，beta 通道） | 轻（预编译 C 库 vendor，依赖树小） |
-| 构建摩擦 | 源码编译慢；版本耦合紧（git tag 钉 lance） | vendor 预编译库零网络；CUDA DLL 随行 |
-| Windows 实战 | 未见坑记录（本机无实测） | know-mcp 全套坑已踩平（flush 碎片化、disallowed-methods） |
-| 许可 | Apache-2.0 | Apache-2.0（zvec 引擎） |
-| 厂商 | LanceDB 公司（商业支持、Enterprise 面） | 阿里（zvec 引擎）+ zvec-ai 绑定 |
+一审写明「lancedb 进入候选的触发条件：跨机器共享索引目录
+（对象存储直读写）或亿级规模」。新定位下**前者成立**：
 
-## 裁决输入（按场景）
+- rdg-mcp 文档本体存 rustfs S3
+- zvec collection 是本地目录 → 文档在 S3、索引在本地盘，
+  **两个数据面**（备份/迁移/多机一致性自己扛）
+- lancedb 的 collection 可直接开在 `s3://` 路径
+  （object_store crate + endpoint override 连 S3 兼容端点，
+  rustfs 即此类）→ **索引与文档同一数据面**
 
-**选 zvec（维持 know-mcp 路线）当**：
+## 对比矩阵（CPU-only + S3 架构版）
 
-- 规模在百万 chunk 级以内、单机、读写单进程
-- 追求依赖树小、构建零网络（预编译 vendor）
-- 已有 know-mcp 的踩坑判例与守护测试资产
-- 不需要 SQL/生态互操作
+| 维度 | lancedb 0.43-beta | zvec-rust 0.8.1 | CPU-only/S3 下的权重 |
+| --- | --- | --- | --- |
+| 索引存放 | 本地目录 **或 S3 直读写** | 仅本地目录 | **决定性**（单/双数据面） |
+| 向量索引 | IVF_PQ/IVF_HNSW/RQ/DiskANN | HNSW INT8+refiner | 平手（建索引均 CPU） |
+| FTS | 原生倒排 + jieba/lindera | 原生 FTS + jieba | 平手 |
+| 混合检索 | execute_hybrid + reranker 面 | MultiQuery RRF | 平手（RRF 同参数） |
+| 过滤 | DataFusion SQL/Expr | 简单 filter 字符串 | lancedb 胜（元数据面富） |
+| 版本化 | Lance 快照 time travel | 无 | lancedb 胜（索引可回滚） |
+| 二进制形态 | **纯 Rust，无 C 库无 DLL** | 预编译 C 库（zvec DLL 随行坑） | **lancedb 胜**（Windows 部署） |
+| 依赖树 | 重（arrow 59 + datafusion 55 + lance 全家，beta） | 轻 | zvec 胜 |
+| 编译 | 源码编译慢 | vendor 预编译零网络 | zvec 胜 |
+| know-mcp 判例 | 无（需自己踩） | 全套坑已踩平 + 守护测试 | zvec 胜 |
+| CUDA 相关 | 无（本来 CPU） | know-mcp 裁的 CUDA DLL 随行在 CPU-only 下消失 | 中性 |
 
-**选 lancedb 当**：
+## 二审结论（待实测的开放裁定）
 
-- 需要**版本化/时间旅行**（索引数据的 snapshot 回滚）——zvec 无此面，
-  know-mcp 靠 fingerprint+wipe 重建近似
-- 需要 SQL 过滤（join/聚合/复杂谓词）或与 DuckDB/Polars 互操作
-- 数据量到 DiskANN 级（亿级向量、磁盘索引）
-- 多语言绑定需求（Python/TS 官方 SDK 直接有）
-- 接受 beta 通道版本风险与重编译时间
+**不预裁死，改为「原型对实测」后定**：
 
-**都不选（第三路）当**：
+1. **候选 A（lancedb）**：索引开在 rustfs S3（s3://bucket/index），
+   单数据面；纯 Rust 无 DLL；代价是重依赖树 + beta 版本风险 +
+   S3 直读写的查询延迟要实测（每次查询拉远端索引块？本地缓存
+   行为如何？object_store 的 S3 兼容端点语义）
+2. **候选 B（zvec + 本地索引）**：know-mcp 路线原样复用（判例资产
+   全继承）；索引落本地盘 + 文档在 S3，双数据面（需明确备份故事
+   与重建成本：全量重嵌入在 CPU 上很贵，见 PRD 的 CPU 约束节）
+3. **混合候选 C**：lancedb 本地目录模式起步（不依赖 S3 直读写），
+   部署形态验证后再切 s3://（lancedb 换后端只改 URI）——
+   规避 zvec 的 DLL 与 lancedb 的 S3 未知性，保留双路
 
-- 只是「几百条笔记的语义搜索」——SQLite + sqlite-vec 或纯内存暴力
-  余弦就够了；know-mcp/rdg-mcp 的场景（万级文件、混合检索）才值得上引擎
+**实测清单**（裁定输入，用 dev 语料 + 本机 CPU）：
 
-## 对 rdg-mcp 当前形态的结论
+- CPU 嵌入吞吐（两候选共享同一瓶颈，与库无关但定全量索引可行性）
+- lancedb s3:// 查询延迟 vs 本地目录（rustfs 端点）
+- lancedb S3 模式下的写入/compact 行为（对象存储最小操作单元）
+- zvec Windows 无 CUDA DLL 的部署面（只剩 zvec_c_api.dll 一个）
 
-rdg-mcp（reader 的 MCP 封装）本身**无索引需求**——reader 是无状态
-提取面，search 是逐文件正则。向量存储部件只在未来「rdg-mcp 增加语料
-索引能力」时才进入决策窗，届时：
+## 与一审结论的关系
 
-1. 若与 know-mcp 共存互补（know-mcp 管代码/文档档案库）——rdg-mcp 不
-   自建索引，指路 know-mcp 即可（工具描述里写「归档语料检索用
-   know-search」）
-2. 若 rdg-mcp 自带轻量索引（如 export 产物再检索）——**首推 zvec**
-   （know-mcp 判例直接复用）；lancedb 的版本化优势在「重建也便宜」的
-   小规模下不构成决定项
-3. lancedb 进入候选的触发条件：跨机器共享索引目录（对象存储直读写）
-   或亿级规模——当前都不在 rdg-mcp 视野
-
-## 通用部件抽取（与存储选型解耦）
-
-无论用哪个引擎，可从 lancedb 抄的**纯部件**：
-
-- RRF/rank/normalize_scores 的 Arrow kernel 实现
-  （rerankers + query/hybrid.rs，~300 行，zvec 外也能用）
-- tokenizer_model.rs 的「词典钉 sha256 下载 + 环境变量离线预置」模式
-  （与 reader_rs mirror 模式互证）
-- Select 四形态的查询投影 API 设计（Dynamic/Expr 投影对 MCP 工具的
-  filter 参数有参考价值）
-- Conventional Commits + semantic-release 的 PR 门禁（工程面）
+一审的「zvec 胜」判决在「本地索引可接受」的前提下仍成立；
+新架构把「索引也进 S3」变成合理诉求后，一审的关键否决项
+（lancedb 的 S3 直读写「不在视野」）失效，故重审。
+一审其余事实（能力面对比表）仍有效，见 [[research-lib-lancedb]]。
