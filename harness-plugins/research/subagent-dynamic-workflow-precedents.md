@@ -82,3 +82,35 @@ gh-mcp 实读源码,文件路径已核对。
 7. agent 名不含 `:`(留给插件名字空间);`claude plugin validate` 查 agents 路径 containment
 8. Workflow 工具须用户明示 opt-in——skill 正文写明触发方式,不静默跑
 9. flow DAG(harness-call)与 CC Workflow 分工:flow=跨会话状态账本+deps 门;Workflow=会话内批量 fan-out;不重复造引擎
+
+
+
+## 论文研究:arXiv 2512.08296《Towards a Science of Scaling Agent Systems》(2026-12-09 v1,2026-04-08 v3)
+
+Microsoft Research 等 19 作者,260 配置 × 5 架构(SAS + MAS 独立/中心化/去中心化/混合)× 3 LLM 族 × 6 agentic 基准,受控实验(prompt/tools/compute 钉死,只变协调结构与模型能力),混合效应回归出预测模型(R²=0.373,任务接地能力度量 0.413)。
+
+### 核心发现(对我们体系的映射)
+
+| 论文发现 | 数字 | 映射我们体系 |
+|---|---|---|
+| **能力饱和效应** | 单 agent 基线 >45% 准确率的任务,加 agent 负收益(β=-0.236, p=0.004) | 同模型下子 agent 是"能力复制"不是"能力增强"——**简单任务不开轮**:lint 单查/小改/单文件修复留在主会话,不派子 agent |
+| **工具协调权衡** | 工具密集任务 MAS 开销复合(β=-0.096, p=002)——多 agent 碎片化每 agent token 预算,复杂工具编排没容量 | **MCP 工具用得多的话给单 agent 全套**,不拆给多个(impl 带 gh-mcp+brain-md+servo-fetch 全套的裁定被论文印证);我们的四角色是"阶段分工"不是"同时分工具" |
+| **错误放大率** | 独立(无验证)架构 17.2× vs 中心化验证 4.4×——验证瓶颈在聚合前拦截错误 | **裁判/选手分离 + 程序收轮门(lint)的直接理论依据**:我们的 verify/judge 就是中心化验证瓶颈;独立无验证 = 我们禁的"裸写零验收" |
+| **架构-任务对齐** | +80.8%(可分解金融推理,中心化)到 -70%(顺序规划,独立)——对齐不是 agent 数量 | flow DAG 按意图选流程(adr/refine/spec/gov),不按"多派几个 agent" |
+| **顺序约束任务全负** | 规划类任务所有 MAS 变体 -39%~-70%——协调开销碎片化推理能力 | **顺序依赖的活(规划/决策合成)主会话做**(pitfalls 合成、report 聚合裁定我们留主会话,正确) |
+| **agentic vs 静态任务分界** | 静态基准(HumanEval)5-agent 投票单调升 89%,agentic 任务错误级联不抵消 | 我们的活全是 agentic(多步环境交互)——**投票/多 judge 不采的裁定被印证**(错误级联不取消) |
+
+### 判定:我们已做对的(论文交叉印证)
+
+1. 中心化验证瓶颈(verify/judge 独立于执行者)= 17.2×→4.4× 的错误放大差
+2. 编排/门在主会话、执行派隔离 worker = Centralized 架构,论文里唯一把错误放大压下来的形
+3. "任务知识全进,执行噪音全留"(上下文双向纪律)= 论文 context integration vs diversity 权衡的实践形
+4. 并发上限 5 + 分批串行 = 避免 token 碎片化(tool-coordination trade-off 的操作面)
+
+### 判定:本轮新吸收(落规则)
+
+1. **能力饱和纪律**:单 agent 能干的(基线高)不派子 agent——派单前问"这活主会话直接干得了吗",能干就不开 fan-out
+2. **MCP 全套给单角色**:工具密集的活(研究/验证)工具不拆分——一个 agent 带全套(我们已这么配,固化为纪律)
+3. **错误放大可测**:independent 无验证 = 17.2×——我们 RSI 遥测可加"验证瓶颈前后错误率"对照面(后续 refine 轮)
+
+论文 URL:https://arxiv.org/abs/2512.08296(检索 2026-12-05,servo-fetch 实读 abstract+intro+related,正文 4.3 架构选择规则节未逐字读——数字均出自 abstract/intro 原文)
