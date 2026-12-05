@@ -102,3 +102,34 @@ PoC-2 已完成面：
 - 新判例：**#[debug_handler] 宏对「仅 State 参数」的 handler 展开
   会产生重复定义（E0428 + E0308）——去掉宏直接写签名可编译**
   （auth.rs 的 State+Json 双参数形态正常，宏对单参数展开有 bug 面）
+
+
+
+---
+
+## 追记 2：PoC-2 判例链（容器热加载踩坑实录，2026-12-05 深夜）
+
+修复链（每条都提交推送，git 至 623f4dc）：
+
+1. **MSRV 锁**：loco-rs 1.4 要求 rustc 1.94（SeaORM 2.0 连锁），
+   容器 rust:1.88 翻车 → Dockerfile FROM rust:1.94
+2. **gitignore 裸目录误杀**：根仓 `models/`、`data/` 规则吞了
+   Loco 的 `src/models/`、`src/data/` 模块 → 远端 clone E0583；
+   锚定 `/models/`、`/data/` 后补提交全部被吞文件
+3. **profile duplicate key**：loco 模板原生带
+   `[profile.dev.package."*"] debug=false`，追加同段即 duplicate
+   ——先读模板再改，勿盲叠
+4. **storage 配置双坑**：serde 是 `#[serde(tag="kind")]` 枚举
+   （yaml 键 `kind:` 非 `driver:`）；Aws/Gcp/Azure 变体在
+   `storage_aws_s3` feature 门后（默认 feature 集不含云存储）
+5. **BINDING 变量**：Loco 绑定变量名是 **BINDING**（config
+   server.binding 读 get_env(BINDING)，缺省 localhost）——
+   ADDR 是自造名不生效，端口映射 invalid IP
+6. **rustup 重复拉工具链**：镜像 FROM rust:1.94 内置 1.94.1
+   default，rust-toolchain.toml 钉 1.94.0 反而触发 rustup 拉官方
+   channel（网络慢卡死，"Missing manifest"）——**toml 版本必须
+   对齐镜像内置版**（钉 1.94.1）
+
+方法论沉淀：**容器热加载回路的坑分三类**——工具链漂移（1/6）、
+版本控制边界（2/3）、框架约定名（4/5）；全部是「裸进程跑不出来、
+容器必踩」的形态，PoC-2 的价值正在于把这些在正式开发前清完。
