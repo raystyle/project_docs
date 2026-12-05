@@ -56,3 +56,29 @@ gh-mcp 实读源码,文件路径已核对。
 ## 检索记录(合规)
 
 门槛:官方文档+星数匹配量级(16.9k-153k)+近活跃;命中:9 仓+3 官方文档页;淘汰:LangGraph checkpoint 引擎(双引擎负债)、多 judge 投票(成本)、LLM 选人路由(不可审计);选中吸收如上。插件分发线结论待第四线回报后补记。
+
+
+
+## 线四:插件分发面(官方 schema / claude-plugins-official / 社区 / workflow 插件化)
+
+**官方 schema**:插件根 `agents/` 目录 = 标准面,自动扫描注册;manifest `agents` 字段只在挪位置时用(**是替换不是追加**,设了就不扫默认目录);frontmatter name/description 必填,tools/disallowedTools(可 MCP server 级 `mcp__gh-mcp`)/model/effort/color/**isolation: worktree**/omitClaudeMd/maxTurns/skills 可选;**插件 agent 的 hooks/mcpServers/permissionMode 被忽略**;名字空间 `<plugin>:<name>`;description 进每轮上下文(合计 >15k tokens 启动警告)——description 短句化,细节进 system prompt。
+
+**官方示例**(anthropics/claude-plugins-official,43 插件):feature-dev = **三角色官方同构**(code-architect/code-explorer/code-reviewer,reviewer 置信度 0-100 只报 ≥80),编排逻辑在 commands/feature-dev.md(7 阶段:Discovery→探索并行→澄清→架构并行→实现→评审并行 3 reviewer 不同 focus→总结),plugin.json 无 agents 字段(默认扫描);plugin-dev = agent-creator+plugin-validator 与 skills 并存;claude-security = 17 agent 重编排插件,编排放 workflows/scan.js+triage.js(与 agent 定义分离),scan-loader 示范最小形(`tools: Read`+`omitClaudeMd: true`+`effort: low`,"dispatched by workflow, not for direct invocation");example-plugin 无 agents——agent 不是必备件。**编排逻辑放 command/skill 正文(轻)或 workflows/ 脚本(重),agent 定义只放"角色是什么"不放"谁派谁"**。
+
+**社区**:data-goblin/power-bi-agentic-development(★1123,skills+subagents+hooks 市场形);altrace-dev-role/rashomon(★227,"Verify what your Claude Code agent actually did"——独立记录器对 agent 自述核账,与"回报不算交付"判例同向);普遍形 = agents/ + 短 description + tools 裁剪,未见编排硬编码进 agent 定义。
+
+**workflow 插件化**:官方位 = 插件根 `workflows/`(manifest workflows 字段同属替换类);注册为 `/<plugin>:<name>` 命令;meta 必须纯字面量;Date.now()/Math.random() throw;import() 拒启;编译期证伪 schema 拒启;每 run ≤1000 agent 调用、parallel/pipeline ≤4096 项、默认 16 并发;须用户明示 opt-in(ultracode/自然语言明说/已存命令)。claude-security 实测形:researcher 发现→三透镜独立验证(REACHABILITY/IMPACT/DEFENSES,quorum 2)→排序。
+
+**分发裁定**:①evo 插件落 agents/ 三+一角色(impl/verify/judge/consult),编排留在流程 skill 流程控制节(分派表);②eval 批量走 evo 插件 workflows/(skill-eval 脚本);③其余插件不加 agents(fork/Explore 通用形够用,agent 定义是有持续复用角色才固化);④MCP 集中在 mcps 插件注册,不进 agent mcpServers 字段(插件面忽略它)。
+
+## 四线合成的坑清单(pitfalls 节点产物)
+
+1. manifest agents/workflows 字段 = 替换默认扫描,**不挪位置就别设**
+2. 插件 agent 的 hooks/mcpServers/permissionMode 被忽略(hook 需求走插件 hooks/hooks.json)
+3. description 计入每轮上下文——agent 数克制,description 短句
+4. **isolation: worktree 默认从默认分支分叉非当前 HEAD**——进行中工作要么 settings 调 baseRef,要么派单时显式处理;仓内未提交改动 worktree 里看不到
+5. workflows meta 纯字面量;Date.now()/Math.random() 在脚本内 throw;并发 16/run 上限
+6. 自定义模型网关下 model 字段别写 haiku 等别名(网关未必服务)——留空/inherit
+7. agent 名不含 `:`(留给插件名字空间);`claude plugin validate` 查 agents 路径 containment
+8. Workflow 工具须用户明示 opt-in——skill 正文写明触发方式,不静默跑
+9. flow DAG(harness-call)与 CC Workflow 分工:flow=跨会话状态账本+deps 门;Workflow=会话内批量 fan-out;不重复造引擎
