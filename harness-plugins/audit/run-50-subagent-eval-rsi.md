@@ -26,3 +26,9 @@ tags: [audit, report, eval, rsi]
 - eval 批量化可铺开(无阻塞点,单文件判分闭环)
 - eval 文本滞后 SKILL 正文是主要偏差形态(两处都是)——eval 是 SKILL 的测试,SKILL 变更须同步 eval(写进规则)
 - RSI 三级证据:今日锚 = A 侧;隔日同查询 = B 侧
+
+
+
+## 勘误(同日):hook 双道 ⚠→✅
+
+span 道实时复验:显式 env 发 lint span → 5 分钟窗 REST 立即查回(1 hit,秒级)。早前 0 hits = 窗口算错 + S3 自清竞态,非断档;约束不变(CC 剥 OTEL env,子进程显式注入才发)。双道全绿。
