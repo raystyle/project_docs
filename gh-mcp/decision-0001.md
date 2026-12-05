@@ -86,3 +86,15 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 | P18 | 并发淘汰可删并发 build 的克隆目录 | 可重试不丢数据(未镜像受保护);文档化接受 | 本轮 verify 观点 |
 
 资源底账:桶 gh-mcp-data(lan-linux2 rustfs);凭据 rustfs_app_gh_mcp_key/secret(金库)+ grant-rustfs.yaml + .ccoe-grant/identity-gh-mcp.txt(项目根,均已 gitignore)。
+
+
+
+## 实现 III:生产线落地(2026-12-05,v0.5.0/v0.5.1)
+
+**部署链**:tag v0.5.0 → Release CI 镜像 `:0.5` → t79 fleet 面(lan-linux compose pin 0.4→0.5)→ app_gh_mcp 四键注入 compose environment(SOPS 解密直写,600 面)→ v0.5.1 同链修复升级。CHANGELOG 补齐 0.4.4 段(此前 Unreleased 攒着未分段)。
+
+**生产实弹发现的两个新坑(均已修)**:
+- **P19 bundle 克隆无浅边界标记**:`git clone <bundle>` 产物没有 `.git/shallow`,git 视缺父对象为损坏——后续 rebundle(如仓库更新后 re-mirror)在 git < 2.4x 炸 `Failed to traverse parents`(bookworm 2.39 实锤;本机 Windows git 2.56 不炸,故本地 E2E 未暴露)。修法:还原时补写 `.git/shallow` = commit;测试锁定"还原→rebundle 往返"。本地 3.12 全绿掩盖了它,CI 矩阵 + 生产容器才暴露——**跨环境矩阵是 bundle 类操作的真测试面**。
+- **P20 旧 schema 库跨界残留**:线上数据挂载是 bind `/opt/gh-mcp/data`(非 docker 卷;inspect Mounts 才是真相),`no column named mirrored` 两度炸 store.put。清毒两次:一次删错卷(docker volume,实际无关),一次删对 bind 位。升级含 schema 变更时的教训:**先 inspect 真实挂载点,再清**。
+
+**收官验证(线上实弹)**:`graph_build mattn/git-remote-s3` → 从 S3 镜像还原(graph_e4c43760,110 节点,`[s3]` 标记,零 GitHub 克隆)→ `graph_query` 正常应答。S3 持久层全链生产态:容器 build → 镜像上桶 → 任意机器(本机/容器)按需还原。

@@ -72,3 +72,33 @@ tags: [journal, poc, loco, rmcp, mcp, bridge, verified]
 - 代码：poc/poc1-loco-mcp（git 提交随本战报）
 - 编译流程遵守 CLAUDE.md 判例：先 cargo build 落依赖再写 .rs
 - rumdl 报的 md 问题全在 loco 生成 skill 文档（豁免面）
+
+
+
+---
+
+## 追记：PoC-2 Docker 热加载回路（进行中，2026-12-05 晚）
+
+资源已落定（rdg-mcp-infra 频道 ccoe 裁定 + lan-linux 探测）：
+
+- **rustfs S3**：`http://lan-linux2:9000`（rustfs/rustfs:1.0.7，
+  path-style，us-east-1），桶 `rdg-mcp-data` 已建；凭据 app_rdg_mcp
+  经 SOPS+age 加密件发放（grant-rustfs.yaml + .ccoe-grant/identity，
+  两件均 gitignored，git check-ignore 验证过）；lan-linux2 短名即
+  Tailscale 名 100.64.0.5，容器内直接可解析
+- **lan-linux 部署测试位**：~/build/rdg-mcp（root 建目录需 sudo
+  chown -R ray:ray 修正所有权——判例）；端口段 8790-8799；
+  8 核 61G 磁盘余 1.2T 无压力；Docker 29.8.1 + Compose v5.5.1
+
+PoC-2 已完成面：
+
+- deploy/Dockerfile.dev（rust:1.88 + cargo-watch，CARGO_TARGET_DIR
+  独立 named volume）+ docker-compose.dev.yml（8790:5150、
+  ADDR=0.0.0.0、env_file env.dev）
+- /api/storage rustfs roundtrip 探测端点（upload→download→delete）；
+  config/development.yaml storage Aws 段（凭据走 env 模板）
+- 镜像已 build（rdg-mcp:dev），容器已起（0.0.0.0:8790→5150），
+  cargo-watch 首编译中（容器内全量编译需数分钟，监视 8790 就绪）
+- 新判例：**#[debug_handler] 宏对「仅 State 参数」的 handler 展开
+  会产生重复定义（E0428 + E0308）——去掉宏直接写签名可编译**
+  （auth.rs 的 State+Json 双参数形态正常，宏对单参数展开有 bug 面）
