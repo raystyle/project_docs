@@ -31,3 +31,9 @@ tags: [research, rsi, evo]
 1. 词汇:RSI 术语未进规则块——补『递归自进化纪律』
 2. 自觉:RSI 证据三级未用于自评——每轮 evo 收轮时问一句:这轮是 task/retained/improver 哪级?(防止把 task gain 吹成 RSI)
 3. 安全面(awesome-rsi Safety 节):自进化系统的坏状态阻断——我们的对应物 = md-guard deny 流程外写 + fail-open 红线(改自己的机制时不能把门改坏)
+
+
+
+## 追补(同日):验收/评估/性能/AB对照
+
+四概念业界同形与缺口已盘(验收=acceptance criteria 散在 adr;评估=evals+RSI 三级未分;性能=benchmark 零承载;AB=gov 对拍未推广)。定形进规则块;16 概念=structure×time×evidence 三维正交。
