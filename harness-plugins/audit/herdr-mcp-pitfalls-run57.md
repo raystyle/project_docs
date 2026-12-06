@@ -46,3 +46,37 @@ tags: [pitfalls, herdr-mcp, run-57, mcp-bridge]
 4. 协议版本协商:initialize 回 capabilities 加 tasks 声明;`_meta.progressToken` 的请求才升级 task 形(SEP 判例:非 task 客户端不受影响)
 5. 长任务 span 遥测:spawn 时一个,终态回写时补 ok/err(两段 span)
 6. 线程池:不自建(每任务一线程是 hc 的天然形;量小——herdr 交互频率是人级)
+
+
+
+## 双 bug 破案记录(2026-12-06 晚,余账清偿轮)
+
+herdr-mcp 在三台 LAN 机**从未真正可用**——入口在,但物化库从未落位。链路是两笔连锁 bug,同轮修对(config 0.7.3/0.7.4):
+
+### Bug 1:入口 glob 字母序(config 0.7.3 修)
+
+- **症状**:本机 pin 已 0.8.2,握手 stderr 旧 unused 警告复现——入口派发的是 0.8.0 旧脚本
+- **根因**:入口 glob `"$HOME/.claude/plugins/cache/harness-plugins/herdr"/*/` 按字母序展开,`0.8.0/` 永先于 `0.8.2/` 命中——升版后入口永远派旧版
+- **修法**:三序:①`HERDR_MCP_PLUGIN_ROOT` env(开发态)②`installed_plugins.json` 的 `installPath`(CC pin = 真相源;Windows 反斜杠形,统一正斜杠)③cache 目录版本倒序兜底(`sort -rV`,pin 缺失/jq 缺席时)
+- **判例**:多版本 cache 目录的入口寻址,**pin 才是真相源,glob 序不可信**
+
+### Bug 2:纯缓存机 setup 死于物化段(config 0.7.4 修)
+
+- **症状**:三 LAN 机 `setup exit=1`,herdr-mcp 入口行从未输出;入口文件存在但手动物化的(0.7.1 时代)
+- **根因**:`set -e` 下 `cur_ver` 从缺失的 `crates/harness-call/Cargo.toml` 抽取,`awk` 空匹配退出码非零直接杀脚本——0.7.2 的二进制降级修只盖了二进制面,没盖源码面;入口物化段在 §7 之后,全被带崩
+- **第二层**:LAN 是插件缓存形(无 crates/),即使 §7 活着也走"物化段跳过"——**marketplace 克隆 `~/.claude/plugins/marketplaces/harness-plugins/` 自带 crates/ 全量源**,寻址三序:仓内 > marketplace 克隆 > 跳过
+- **修法**:①源码缺位守卫(crate_dir 无 Cargo.toml 时 cur_ver 置空,不杀脚本)②marketplace 克隆兜底(缓存机零网络就地物化)
+- **判例**:**降级修必须覆盖所有缺位形态**(二进制缺位修了,源码缺位没修=半修);**marketplace 克隆就是完整仓**——缓存机物化不要手拷源码,从克隆就地取
+
+### 终态验证(三机+本机全通)
+
+| 机器 | herdr | config | 入口握手 | stderr |
+|---|---|---|---|---|
+| 本机 win | 0.8.2 | 0.7.4 | ✓ | 0 警告 |
+| lan-linux | 0.8.2 | 0.7.4 | ✓ | 0 警告 |
+| lan-pve(ray) | 0.8.2 | 0.7.4 | ✓ | 0 警告 |
+| lan-mac | 0.8.2 | 0.7.4 | ✓(装完 rust-script 后) | 0 警告 |
+
+lan-mac 首验失败暴露第三笔:rust-script 未装(cargo install rust-script --locked,22s 装完即通)——setup 检测段早有点名,属装机账不是 bug。
+
+同轮顺手清偿:herdr_mcp.rs 末尾 868-853 死代码块(return_resp 宏重复定义,herdr 0.8.2 删,编译警告清零)。
