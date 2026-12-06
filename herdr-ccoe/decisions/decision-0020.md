@@ -29,3 +29,8 @@ hc(herdr-core)原生已是 JSON-RPC API(`hc connect` stdin/stdout,35 方法 + `h
 
 正向:跨生态可达性(任何 MCP client 不装 herdr 插件即可派单);attach 活流面(read 的 -f 等价物进 MCP);插件市场分发渠道现成。
 负向:多一个 Rust 二进制的构建/发布面(cross-compile 或 ghcr 分发待 t7g 定);hc 协议升级时桥要跟(动态 tools/list 缓解大部分);写面权限管理是插件配置面新负担。
+
+
+## 补充裁定(2026-12-06,t7g 提名,用户侧确认)
+
+**MCP 名 = herdr-mcp**(域前缀形,与 gh-mcp/openobserve-mcp 同族;不叫 hc-mcp)。插件归属(独立小插件 vs 并入 context)由 harness-plugins 侧研究轮裁定后回报,herdr-ccoe 只验收。
