@@ -29,3 +29,11 @@ tags: [audit, telemetry, plugin-quality, cc_telemetry]
 - gov 对拍 = 插件质量第二数据源,又一役实证(overcast 三 bug → 本仓 lint 引擎修)
 - 遥测看插件健康的三查询形:hook start/complete 对账(错配 = hook bug)、skill_activated 按 skill 计数(零激活 skill 观察名单)、plugin_loaded 计数(舰队覆盖面)
 - openobserve-mcp org 配置面:~/.claude/settings.json `OPENOBSERVE_ORG` 从 default 改 cc_telemetry(会话内 MCP 连接串在启动时物化,改 env 需重启会话才生效——本轮 REST 直查绕过)
+
+
+
+## 追记:空壳 org 清理尝试与留置裁定(2026-12-06 晚,t79)
+
+- harness_plugins / herdr_telemetry 两个空壳 org 尝试 API 清理失败:OpenObserve v1.2.0 OSS 面**无 org delete 端点**(DELETE /api/organizations/{id} 恒 'Organization not found';上游 #17648 讨论形也是 main 分支才有的 org deletion with grace period)
+- **裁定:留置不改**——零数据零流量不占配额(retention 0 永久是流级不是 org 级),org 列表多两行无实害;真要清等 OO 升级到带 org deletion 的版本
+- 判例:别再试 OSS v1.2.0 清 org,直接留置;遥测资源面终态 = 零配置变更(retention/配额/org 全不动)
