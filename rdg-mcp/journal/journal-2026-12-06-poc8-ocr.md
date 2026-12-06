@@ -302,3 +302,35 @@ embedded + loco 自动时间戳）；手写 entity（find_by_key 探测）；
 **PoC-11 完整收官**。现网能力面：上传/下载入库去重闭环、
 e5 语义检索、OTLP 遥测、57 本语料。遗留：批量 embed 优化、
 >50MB 上限、扫描件 OCR、arxiv 采集、Web 书架。
+
+---
+
+## 追记 9：delete_document 治理工具 + 诊断垃圾清理（2026-12-06）
+
+**delete_document MCP 工具**（13472da）：lance `delete_by_id_prefix`
+（chunk id 前缀 = 文件名；LIKE 转义同 search_keyword 判例 + 删后
+FTS 重建）+ entries 行同删（缺席不报错——孤儿清理兼容）；**S3
+留档不动**（档案面与索引面分离——产品语义：删索引不删原件）。
+
+**验证（生产）**：
+- diag3.pdf（诊断副本）删除：74 chunks、5.1s（含 FTS 重建）、
+  检索无残影（rdg-b2-7.pdf 正主仍在）
+- dedup1/e5-probe 探针残余清净（幂等：重复删返 0）
+- 终态 28,748 chunks / e5 / 384 维
+
+**判例**：
+- sea-orm DeleteMany `.filter` 须导 QueryFilter trait——漏了落到
+  Iterator 语义（编译器报 not an iterator 指向别处，根因是 trait 面）
+- 判例（用户需求映射）：「管理批量下载文档资料」的管理面闭环
+  = 增（upload/download，PoC-11 去重）+ 删（delete_document）；
+  检索 + 管理双面齐，产品语义完整
+
+**rdg-mcp 现网全能力面（PoC-11 后）**：
+
+```
+入库：upload / download_and_ingest（s3_key 去重闭环）
+治理：delete_document（索引+entries，S3 原件保留）
+检索：keyword / vector（e5 384 维多语）/ hybrid
+规模：28,748 chunks · 57 本 · lancedb on S3
+遥测：OTLP logs + traces → OpenObserve
+```
