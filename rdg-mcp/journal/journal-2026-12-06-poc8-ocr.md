@@ -597,3 +597,20 @@ UI 三栏（collectionTree / itemTree 列表 / itemPane 折叠 section）。
 **遗留**：57 本 E:/ebook 存量书 entries 对账回填（S3 ingest/ 清单
 ×索引 id 前缀 → 批量插行——一次性 sync 任务待写）；arxiv 采集
 元数据（title/authors/DOI 从 Atom entry 抓）挂账。
+
+---
+
+## 追记 19：PoC-19 完结——存量对账 57 本全上架（2026-12-06）
+
+`entries:sync-from-s3` 任务（08cbee9）实弹跑毕：**+54 行回填，
+书架 63 条**（9 + 54——此前 PoC-10 批量入库的存量书全数上架）。
+
+验证：rdg-b2-7.pdf（python docker handbook）读取 200/141KB；
+三栏截图 63 本列表绿。
+
+**终态**：书架 63 条 · 索引 29,726 chunks · Zotero 形元数据
+（title/creators/pub_date/publisher/url/doi/abstract）·
+三栏双视图 · 沉浸分页阅读器 · 读缓存。
+
+**遗留**：rdg-b2-N 机器名待重命名（真书名映射表——E:/ebook
+源文件名在，一次性 rename 任务可做）；arxiv 采集元数据挂账。
