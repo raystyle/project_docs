@@ -728,3 +728,29 @@ Accelerated…）/desc（中文标题倒序）全对；sorted-desc 类 + 箭头
 元数据面板 ✓ 细滚动条 ✓ 按钮体系 ✓ focus ring ✓。
 
 git a80ef20。
+
+---
+
+## 追记 24：文本阅读空白修复 + servo 工具判例（2026-12-07）
+
+**用户反馈**：「文档类型的阅读什么都没有」。
+
+**修复**（963fc6c）：阅读器三分派改 **data-mode 单一真源**——
+`#reader[data-mode=text|pdf|foliate]` CSS 驱动子元素互斥显示，
+JS 里全部散落 `style.display` 切换删除（此前文本态与
+iframe/foliate 兄弟元素显示态打架 + 旧切换残留导致空白）。
+
+**验证**（servo 生产实测）：
+- text 模式：`mode:text`、r-body block、pager flex ✓
+- 数据链：同步 XHR 读 GPT-3 论文 **239,069 字节**全通；手动
+  管线（选行→XHR→分页 14 页）首 60 字正文渲染 ✓
+
+**工具判例（重要）**：servo `--js` **不 await Promise**——
+`fetch()` 返回 Promise 永远 `{}`，页面异步流测不了「加载中…」
+永挂假象。**同步 XHR** 是 servo 内验证数据链的正道（同源
+URL 全通）。真实浏览器无此限制——fetch 正常 settle。
+（判例入本仓：验证异步 UI 别信 servo --js 的 fetch 假象，
+用 XHR 对拍或真浏览器。）
+
+**遗留**：d-search（详情面板「检索」链接）无 click handler——
+挂账（后续接 search_content 联动）。
