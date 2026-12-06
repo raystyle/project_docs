@@ -270,3 +270,35 @@ Trace Pattern / 安全相似系统学——与首象限行为一致，OCR 渲染
 vector 路从摆设变主力，hybrid 两路真融合。遗留：批量 embed
 （fastembed embed(documents, batch)——1.3→预计 10+ chunk/s）、
 >50MB 上限、扫描件 OCR 渲染。
+
+---
+
+## 追记 8：PoC-11 entries 元数据表——去重闭环全绿（2026-12-06）
+
+**migration** m20260101_000002（s3_key 唯一 + filename/chunks/kind/
+embedded + loco 自动时间戳）；手写 entity（find_by_key 探测）；
+`ingest_bytes` 首查同键即跳过（skipped=true），入库后 insert/update
+落行；**IngestWorker 重构为复用 upload 管线**（单管线双入口——
+此前 worker 自带一份管线是重复入库的另一根源）。
+
+**终验（生产）**：
+
+| 场景 | 结果 |
+| --- | --- |
+| 首传 dedup1.pdf | 74 chunks / 50+s / skipped:false |
+| 二传同键 | **skipped:true / 140ms**（嵌入全跳） |
+| worker llms.txt 首次 | 27 chunks 入库（**用户场景「llms.txt 镜像」第一块落位**） |
+| worker 同 URL 重下 | skipped:true 不重复入库 |
+
+**判例**：
+- loco `create_table` 自动追加 created_at/updated_at——显式再写
+  撞 duplicate column（26 测试全红定位）
+- ActiveModel 未设主键走 `update` → "Primay key not set for
+  UpdateOne"——**新行必须 insert， SeaORM 不做自动分派**
+- entries 表只去重不清理 lance 旧数据——本轮此前已入库的双份
+  语料（rdg-batch-N + rdg-b2-N 两套）仍在索引里（28,795 chunks
+  含重复）——**重灌 or 清旧表是后续一次性操作**（挂账）
+
+**PoC-11 完整收官**。现网能力面：上传/下载入库去重闭环、
+e5 语义检索、OTLP 遥测、57 本语料。遗留：批量 embed 优化、
+>50MB 上限、扫描件 OCR、arxiv 采集、Web 书架。
