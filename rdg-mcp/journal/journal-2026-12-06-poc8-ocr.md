@@ -698,3 +698,33 @@ Zotero/Readest 的正形是 **tab 视图**：书在同窗内打开，库侧栏
 **交互对齐面（Zotero 7 形）**：左 collectionTree 常驻 +
 中视图切换（列表⇄阅读器）+ 右详情（列表态）——非模态、
 非跳转、导航连续。
+
+---
+
+## 追记 23：网页版 Zotero——UI/交互完整复刻（2026-12-07）
+
+**用户裁定**：「完全复刻 zotero 的 UI 和交互 变成网页版 zotero」
++「滚动条按钮没有按 zotero。对标 元数据也是」。
+
+**Zotero 7 scss 实源令牌吸收**（zotero/zotero scss/win + tabBar +
+itemTreeColumns 判例直译）：
+
+| 面 | Zotero 7 形 | 实现 |
+| --- | --- | --- |
+| 滚动条 | scrollbar-width: thin + 灰阶 thumb | 全局 thin + 8px webkit 圆角 thumb（hover 增亮） |
+| 按钮体系 | windows-form-element：28px 高、4px 圆角、无描边、fill 阶 hover/active | view-toggle/r-bar/pager/详情按钮全改 |
+| fill 色阶 | fill-secondary..senary（白 alpha .058→.126 递增） | :root 令牌 + 全部 hover/active/选中态换用 |
+| focus ring | accent 细描边 | :focus-visible 全局 |
+| 左栏 | collectionTree：22px 行、图标列、子项缩进、圆角 hover | 全部 nav-item 重排（twisty 预留） |
+| 列表 | itemTree 可排序列头（点击切 asc/desc、accent 下划线 + 箭头） | 六列 data-key 排序全通 + 30px 行密度 |
+| 详情 | itemPane：kv 行 hover 高亮（label: 形）、sec-head 圆角悬停、摘要滚动 | 元数据面板重排 |
+
+**验证（servo 生产实测）**：标题列排序 asc（16800422→5236575→
+Accelerated…）/desc（中文标题倒序）全对；sorted-desc 类 + 箭头
+指示；scrollbar-width thin。三栏截图：Zotero 7 暗色密度到位。
+
+**交互对齐清单（全绿）**：三栏布局 ✓ 列表-封面切换 ✓ 列排序 ✓
+行选中 fill 阶 ✓ 阅读视图切换（非跳转）✓ 搜索弹层 ✓
+元数据面板 ✓ 细滚动条 ✓ 按钮体系 ✓ focus ring ✓。
+
+git a80ef20。
