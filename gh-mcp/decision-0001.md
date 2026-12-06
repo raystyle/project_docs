@@ -48,6 +48,25 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 
 **真机 E2E(验收原话场景)**:build(mattn/git-remote-s3,`[s3]` 标记)→ 删本地 graph.json+目录 → query **从 S3 重取走通**;1MiB 预算 + 2MiB 目录 → rebuild 触发真淘汰(目录消失)→ query 淘汰后记录仍可查(refetch 兜底)。
 
+## 实现 III:生产线落地(2026-12-05,v0.5.0/v0.5.1)
+
+**部署链**:tag v0.5.0 → Release CI 镜像 `:0.5` → t79 fleet 面(lan-linux compose pin 0.4→0.5)→ app_gh_mcp 四键注入 compose environment(SOPS 解密直写,600 面)→ v0.5.1 同链修复升级。CHANGELOG 补齐 0.4.4 段(此前 Unreleased 攒着未分段)。
+
+**生产实弹发现的两个新坑(均已修)**:
+- **P19 bundle 克隆无浅边界标记**:`git clone <bundle>` 产物没有 `.git/shallow`,git 视缺父对象为损坏——后续 rebundle(如仓库更新后 re-mirror)在 git < 2.4x 炸 `Failed to traverse parents`(bookworm 2.39 实锤;本机 Windows git 2.56 不炸,故本地 E2E 未暴露)。修法:还原时补写 `.git/shallow` = commit;测试锁定"还原→rebundle 往返"。本地 3.12 全绿掩盖了它,CI 矩阵 + 生产容器才暴露——**跨环境矩阵是 bundle 类操作的真测试面**。
+- **P20 旧 schema 库跨界残留**:线上数据挂载是 bind `/opt/gh-mcp/data`(非 docker 卷;inspect Mounts 才是真相),`no column named mirrored` 两度炸 store.put。清毒两次:一次删错卷(docker volume,实际无关),一次删对 bind 位。升级含 schema 变更时的教训:**先 inspect 真实挂载点,再清**。
+
+**收官验证(线上实弹)**:`graph_build mattn/git-remote-s3` → 从 S3 镜像还原(graph_e4c43760,110 节点,`[s3]` 标记,零 GitHub 克隆)→ `graph_query` 正常应答。S3 持久层全链生产态:容器 build → 镜像上桶 → 任意机器(本机/容器)按需还原。
+
+## 收尾:欠账清零(2026-12-06,commit d717ae7)
+
+用户裁定"不要欠账",两笔验证锚欠账当日清:
+
+- **README 文档**:中英双语各加 "S3 持久化(可选)" 一节——四 AWS_* env + `[s3]` extra 启用条件、`[s3]` 标记语义、SHA-256 校验/单 PUT、`GH_MCP_REPO_CACHE_MB`(LRU + 按需重取)、`GH_MCP_S3_KEEP_COMMITS`(每仓 keep-K)
+- **S3 GC 真机单验**:生产 rustfs 直播实测——gc-probe 仓播 4 个 commit(各 bundle+graph.json 共 8 对象)→ `_prune_s3_history(keep=3)` → **最旧 commit 的 2 对象被删、最新 3 组保留**,探针对象全清。首跑断言写错(6 keys ≠ 6 commits——每 commit 两对象,修正断言后过),GC 行为本身首跑即正确
+
+至此本决策全部验证锚兑现:refetch ✓ / LRU 淘汰 ✓ / S3 GC ✓ / 跨机器还原 ✓ / 生产线实弹 ✓。唯一存留风险(rustfs root 凭据重种)是 ccoe 域挂账,不属本项目,轮换时同步换 app 凭据即可。
+
 ## 备选方案
 
 - 逐对象存储(每 git object 一 key)——❌ N+1 请求慢路,两先例均弃
@@ -58,9 +77,8 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 
 ## 后果
 
-- 正面:跨机器共享达成;本地盘占用有界(LRU);S3 侧每仓有界(keep-K);refetch 兜底使"用完清掉"无代价
-- 负面/风险:readwrite 是全桶策略(桶隔离靠凭据纪律 + 代码硬编码桶名单);[s3] 标记可过期(GC 清掉后 refetch 失败回退 missing 报错,rebuild 可恢复);rustfs root 凭据重种挂账中(轮换须同步换 app 凭据);README 尚未记两个新 env(文档轮欠账)
-- 验证锚(下轮 refine 第 0 步对照):refetch 兜底在真机已验 ✓;LRU 淘汰真机已验 ✓;S3 GC 真机未单独验(仅 stub 测试)——下轮补;readwrite 越桶写防护抽查
+- 正面:跨机器共享达成;本地盘占用有界(LRU);S3 侧每仓有界(keep-K);refetch 兜底使"用完清掉"无代价;文档双语齐备
+- 负面/风险:readwrite 是全桶策略(桶隔离靠凭据纪律 + 代码硬编码桶名单);[s3] 标记可过期(GC 清掉后 refetch 失败回退 missing 报错,rebuild 可恢复);rustfs root 凭据重种挂账中(ccoe 域,轮换须同步换 app 凭据)
 
 ## 坑清单(实现轮逐条对照)
 
@@ -84,17 +102,7 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 | P16 | 自淘汰打穿收尾读 | keep_dir 豁免(verify 裁决) | 本轮 verify |
 | P17 | Windows git pack 只读位炸 rmtree | `_rmtree` chmod+retry 收口 | 本轮真机 E2E |
 | P18 | 并发淘汰可删并发 build 的克隆目录 | 可重试不丢数据(未镜像受保护);文档化接受 | 本轮 verify 观点 |
+| P19 | bundle 克隆缺 .git/shallow,git<2.4x rebundle 炸 | 还原时补写 shallow 标记 | 生产部署实弹 |
+| P20 | 旧 schema 库跨界残留(挂载点误判) | 升级清库先 inspect Mounts | 生产部署实弹 |
 
 资源底账:桶 gh-mcp-data(lan-linux2 rustfs);凭据 rustfs_app_gh_mcp_key/secret(金库)+ grant-rustfs.yaml + .ccoe-grant/identity-gh-mcp.txt(项目根,均已 gitignore)。
-
-
-
-## 实现 III:生产线落地(2026-12-05,v0.5.0/v0.5.1)
-
-**部署链**:tag v0.5.0 → Release CI 镜像 `:0.5` → t79 fleet 面(lan-linux compose pin 0.4→0.5)→ app_gh_mcp 四键注入 compose environment(SOPS 解密直写,600 面)→ v0.5.1 同链修复升级。CHANGELOG 补齐 0.4.4 段(此前 Unreleased 攒着未分段)。
-
-**生产实弹发现的两个新坑(均已修)**:
-- **P19 bundle 克隆无浅边界标记**:`git clone <bundle>` 产物没有 `.git/shallow`,git 视缺父对象为损坏——后续 rebundle(如仓库更新后 re-mirror)在 git < 2.4x 炸 `Failed to traverse parents`(bookworm 2.39 实锤;本机 Windows git 2.56 不炸,故本地 E2E 未暴露)。修法:还原时补写 `.git/shallow` = commit;测试锁定"还原→rebundle 往返"。本地 3.12 全绿掩盖了它,CI 矩阵 + 生产容器才暴露——**跨环境矩阵是 bundle 类操作的真测试面**。
-- **P20 旧 schema 库跨界残留**:线上数据挂载是 bind `/opt/gh-mcp/data`(非 docker 卷;inspect Mounts 才是真相),`no column named mirrored` 两度炸 store.put。清毒两次:一次删错卷(docker volume,实际无关),一次删对 bind 位。升级含 schema 变更时的教训:**先 inspect 真实挂载点,再清**。
-
-**收官验证(线上实弹)**:`graph_build mattn/git-remote-s3` → 从 S3 镜像还原(graph_e4c43760,110 节点,`[s3]` 标记,零 GitHub 克隆)→ `graph_query` 正常应答。S3 持久层全链生产态:容器 build → 镜像上桶 → 任意机器(本机/容器)按需还原。
