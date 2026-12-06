@@ -112,3 +112,20 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 ## 附:root 重种挂账已建运行手册(2026-12-06)
 
 "轮换时同步换 app 凭据"的执行面不再是口头交接——落地为 [[runbook-rustfs-root-reseed]](gh-mcp/runbook-rustfs-root-reseed.md):重种清数据目录 = IAM 连带清空,gh-mcp 侧六步跟轮(重建 IAM → grant rotate-identity → 重发交付件 → compose env 换四键重启杀旧容器 → 容器内 boto3 + 线上 graph_build 验证 → 回执)。t79(ccoe 域)已收到交接通知,重种轮开时照单执行。
+
+
+
+## 附:幂等缓存先例对照 + 毒化双闸(2026-12-06,merge 5dad368)
+
+用户两问闭环:"归档 S3 的仓库是否已记录不会重复 clone"——**幂等实测成立**(commit 寻址 + ls-remote 命中即还原;新 data dir 探针:子进程序列 `[ls-remote, clone-from-bundle]`,零 GitHub 克隆);"业界同款先例和坑"——研究 fork 三线:
+
+**最同款先例**:agentconnect-md/agentconnect Source Cache(S3 + git bundle + 跨 pod 复用,bundle 不可变 + DB pointer)与 Lore-Hex/quill-router GCS mirror(实测级验证链:bundle verify 是幌子,clone 溯源才是真闸)。机制族:bazel remote cache(内容寻址 + REAPI digest 强校验)。
+
+**对照裁定**:commit 寻址天然幂等(= bazel action_key 语义)、HEAD-only bundle 规避单分支假镜像(K3)、下载侧 SHA-256 复验 = REAPI 消费侧半——三者已够;**两实锤缺口**(K1 坏对象可入库 / K6 坏对象消费无隔离)当日修复(merge 5dad368,202 测试):
+
+- **闸 1(上传侧)**:`git bundle verify` 预筛(先例判例:verify 可被位翻转骗过,故只是预筛)+ upload 回读(put 后 head 比对 metadata SHA-256,失配 delete+raise)——verify 与回读叠加闭环
+- **闸 2(消费侧自愈)**:SHA 验过但 clone 失败 = 毒对象 → delete 该 bundle key(graph.json 不删)→ 走 GitHub 克隆 → 下次 build 重镜像好副本;传输损坏(复验失败)不删 S3 维持 raise;download 先验保证"走到 clone 必然字节无损"的结构性论证成立
+
+**verify 保留意见(低危,接受)**:毒判定无法区分存储侧缺陷与本地环境失败(磁盘满/AV 拦截)——持续故障本地环境会有删/传抖动,后果良性(自愈重传);并发同 key 回读可能读到他人 metadata → 误判失配删好对象,last-writer-wins 退化为 delete-and-retry,反投毒性质保持。K7(孤儿上传)由 GC 保 K 近似兜底,versioning 可后置。
+
+坑清单追加:P21 坏 bundle 可上传成功(K1,bazel#3360 同族)→ 双闸;P22 毒对象无限重下(K6)→ 自愈删除。
