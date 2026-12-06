@@ -645,3 +645,29 @@ epub.js 弃用判例（readest 已换）。
 （词面匹配对丛书系列歧义弱，需 ext/size 验证）；31 条 creators
 裸串非 JSON 数组（rename-map 任务来的）；6 条机器名残留（论文
 类 zlib 难查——arxiv 元数据走 Atom API 另道）。
+
+---
+
+## 追记 21：PoC-20 完结——三项元数据余账全清（2026-12-07）
+
+| 挂账 | 修法 | 终态 |
+| --- | --- | --- |
+| Anthology 丛书错配 Vol1 | 原文件名映射一次性修正（Volume N 从批量日志真源重建，rename-map 任务） | 8 卷全对（1/2/3/5/6/7/10/11） |
+| 31 条 creators 裸串 | normalize_metadata 加 fix_creators_json 面（纯本地修整重排 JSON 数组，免 zlib 会话） | 0 条裸串 |
+| 6 条论文类机器名 | ① arxiv_meta（Atom API）→ IngestWorker 采集自动带元数据 ② **去重跳过时仍补元数据**（重采集即归一，不重复索引） | 0 条机器名 |
+
+**终态审计（生产）**：63 本——机器名残留 **0**、裸串 **0**、
+带元数据（creators/pub_date/abstract 任一）**54/63**。
+论文三连验证：Attention Is All You Need / Language Models are
+Few-Shot Learners / Towards a Science of Scaling Agent Systems——
+全真书名 + 结构化作者数组 + 摘要。
+
+**判例**：
+- 去重跳过分支必须考虑元数据补齐（跳过 ≠ 无操作）——重采集
+  是元数据归一化的天然入口
+- 丛书系列词面匹配必错（Vol1-11 词面全同）——系列区分靠
+  原始文件名或 filesize，zlib 之外的本地映射是正解
+- arxiv Atom API（id_list）一次调用返回 title+authors+摘要
+  ——论文元数据的免登录真源（zlib 查不到 arxiv 编号）
+
+git 8b2c2c9 全推送；journal PoC-20 系列完结。
