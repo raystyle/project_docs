@@ -614,3 +614,34 @@ UI 三栏（collectionTree / itemTree 列表 / itemPane 折叠 section）。
 
 **遗留**：rdg-b2-N 机器名待重命名（真书名映射表——E:/ebook
 源文件名在，一次性 rename 任务可做）；arxiv 采集元数据挂账。
+
+---
+
+## 追记 20：PoC-20 foliate-js 真排版阅读器 + normalize_metadata（2026-12-06）
+
+**用户裁定链**：「加载原始文件在网页显示，pdf 和 epub 直接渲染」
+→「研究下前端库和先例项目 我们的 web ui 前端技术太匮乏了」。
+
+**研究**（research-web-reader-frontend）：foliate-js（readest 27k
+的渲染内核，纯 ES 模块零构建——`<foliate-view>` custom element +
+`view.open(URL)`）胜出；PDF 走浏览器原生 pdf.js（iframe）；
+epub.js 弃用判例（readest 已换）。
+
+**实现**（ca151e3）：
+- vendor foliate-js（316K 全模块）进 include_dir——`/foliate/`
+  路径服务（content-type 按扩展名）
+- `/api/raw/{*filename}`：原字节直出（PDF→application/pdf、
+  EPUB→application/epub+zip，inline disposition）
+- 阅读器三分派：PDF iframe 原生查看器 / EPUB+MOBI+FB2+CBZ
+  foliate-view 真排版（relocate 进度）/ 纯文本分页兜底
+- **normalize_metadata MCP 工具**（bea4cde，「mcp 的任务之一
+  就是归一化元数据」裁定）：Z-Library 目录查真书名/作者/年份
+  →词面匹配（≥2 词交集）→只填空缺。首跑 32 候选 16 填充。
+
+**验证**：/foliate/view.js 200、raw 端点 epub/pdf content-type
+正确；三栏书架截图绿。
+
+**遗留**：normalize 质量问题——Anthology 系列全错配 Vol1
+（词面匹配对丛书系列歧义弱，需 ext/size 验证）；31 条 creators
+裸串非 JSON 数组（rename-map 任务来的）；6 条机器名残留（论文
+类 zlib 难查——arxiv 元数据走 Atom API 另道）。
