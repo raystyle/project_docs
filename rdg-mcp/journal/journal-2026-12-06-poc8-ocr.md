@@ -158,3 +158,35 @@ features `experimental_logs_batch_log_processor_with_async_runtime`
 - metrics 信号（挂账）
 - 遥测面板（OO dashboard：工具调用频次/延迟/错误率）
 - SeaORM entry 元数据表 + Bearer 认证（PoC-8 遗留延续）
+
+---
+
+## 追记 4：E:/ebook 59 本全量收官 + PoC-10 真嵌入（2026-12-06）
+
+### 语料批量（batch-upload2.sh：keyword 去重探测 + 大件 1800s）
+
+- **57/59 成功**：第一轮 15 本 + 第二轮 42 本；2 失败均为
+  >50MB 上传上限拦截（ADVANCED WINDOWS EXPLOITATION 364MB、
+  基于系统思维构筑安全系统 214MB）——如实报错非静默
+- 去重探测（MCP keyword 查书名前 6 词）**本轮未生效**（旧 30 本
+  以 rdg-batch-N.pdf 入库，名不含原书名——探测词查不到）；
+  重复入库造成同一语料两套 chunk id（rdg-batch-N vs rdg-b2-N）
+  ——**索引无 s3_key 唯一约束是根因，SeaORM 元数据表（遗留）
+  要带 upsert 语义**；当前 ~14k chunks 检索无碍（同正文双命中）
+- 判例：批量 head -30 管道截断静默——长批量必须落文件跑全量
+
+### PoC-10：fastembed multilingual-e5-small（384 维 CPU ONNX）
+
+- Embedder enum（RDG_EMBEDDER 选档 fake|e5）+ DIM 随档 LazyLock；
+  E5 instruction-aware（query:/passage: 前缀判例）
+- 本机语义验证过：「缓冲区溢出」↔「buffer overflow exploit」
+  近邻 > 「chocolate cake」（cosine 断言测试）
+- **判例：fastembed 默认缓存 .fastembed_cache 是 CWD 相对路径**
+  ——多进程不同 CWD 各自重复下载（465MB/次）；部署显设
+  FASTEMBED_CACHE_DIR 钉 volume
+- 部署形：LANCEDB_URI=s3://rdg-mcp-data/index-e5（新表，旧 64 维
+  index 保留可回滚）；容器 volume rdg-prod-models（e5+OCR 模型
+  持久化，重建不重下）；模型经 tar 流式导入（-u root 建目录后
+  chown rdg）
+- 进行中：镜像重建 + 模型传输，全链路验收（e5 下重灌语料 +
+  语义检索对比）待部署后跑
