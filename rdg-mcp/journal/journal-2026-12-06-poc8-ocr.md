@@ -386,3 +386,50 @@ zlib_ingest 全链路（下载→S3→e5 索引→检索）即通。
 
 Z-Library EAPI 协议原生吸收完整落地（无 CLI 依赖、无外部进程）。
 上一轮「凭据被拒」是账号面非协议面——本轮实证。
+
+---
+
+## 追记 12：PoC-13/14/15 三连——采集任务化 + 协议面扩展（2026-12-06）
+
+**PoC-13 采集器任务化**（a38f222）：collect_jobs 表 + CollectWorker
++ collect_start/collect_status 工具。三源专门分支——arxiv 批量
+（id 混排归一）/ llms.txt（站点镜像）/ GitHub（仓全 markdown）。
+验证：3 篇 arxiv（GPT-3 论文 142 chunks + Attention 24 +
+2512.08296 91）job DONE、检索命中正文。
+
+**PoC-14 长时统一任务化**（a4d399f，用户裁定「很多长时任务都
+应该改为带状态的后台任务」）：spawn_job 统一入口；source 泛化
+direct/zlib 值；download_and_ingest / zlib_ingest 转 job_id 返回；
+collect_and_ingest 移除（collect_start 全覆盖）；zlib 下载在
+worker 内直通 ingest（不二跳）。**.mcp.json 落仓**——Claude Code
+真客户端验收面（用户裁定）。
+
+**MCP 协议契合研究**（research-mcp-protocol-fit，用户触发
+「没有把 mcp 所有协议特性研究清楚」）：rmcp 3.12.1 全特性
+清点——Tasks（SEP-2663）正中长时需求（P2 接 TaskManager 双轨）；
+**Resources 是阅读面正解**（P3 提前落地）；Sampling 明确不做
+（工具服务非 agent）。
+
+**PoC-15 Resources 面**（8f6aaa8）：enable_resources +
+list_resources（entries = 资源清单）+ read_resource（S3 留档
+直读）。**验证全绿**：resources/list 出 5 资源（论文×3 +
+Rust 书 + llms.txt）；resources/read rdg://doc/llms.txt 回
+完整原文——客户端 `@rdg://doc/llms.txt` 即引用全文。
+
+**判例**：
+- rmcp 3.12.1 Resource 构造走 builder（Resource::new +
+  with_description）——struct literal 撞 non_exhaustive
+- loco storage download<T: TryFrom<Contents>>——String 直取
+  （二进制 lossy 兜底）
+- tasks/get 等钩子默认 method_not_found——capabilities 里
+  enable 才有面
+
+**rdg-mcp 现网 MCP 面全景（PoC-15 后）**：
+
+```
+tools: get_status/echo/ingest_text/search_content(3模)/
+       download_and_ingest(job)/zlib_search/zlib_ingest(job)/
+       collect_start(3源job)/collect_status/ingest_status/delete_document
+resources: rdg://doc/<filename>（entries 全清单 + S3 原文直读）
+遥测: OTLP logs+traces → OpenObserve
+```
