@@ -463,3 +463,29 @@ ebook 档；squeeze_blank_lines 复用。
 **遗留更新**：epub ✓（余账 A 表第一项清）；anydoc 家族顺带
 解锁 docx/odt/rtf/office 全线——上传面 Office 家族也通了
 （此前 unsupported）。
+
+---
+
+## 追记 14：dev 容器重建 + 首条遗留清账（2026-12-06）
+
+journal 首条遗留（PoC-2 时挂账的 dev 容器重建）完成：
+
+- **Dockerfile.dev 同升 trixie**（5fa4649）——ort glibc 判例对齐
+  生产（bookworm 2.36 链接炸 __isoc23_*，dev 容器首次编译即撞）
+- compose.dev：host-gateway（OTLP 同坑）+ rdg-prod-models
+  external volume 共享（模型不重下 465MB）+ env.dev 补全
+  （RDG_EMBEDDER=e5 / LANCEDB_URI=index-e5-dev 独立表 / OTEL
+  / DATABASE_URL）
+- 验证：pong 正常、`otlp telemetry enabled service=rdg-mcp-dev`、
+  cargo-watch 首编 2m29s（cargo-target volume 缓存生效后秒级）
+
+**判例**：
+- compose `restart` 不重读 env_file——env 变更须 `up -d` 重建
+- dev 容器无 USER 指令跑 root，但 /app bind mount 属 1000——
+  DATABASE_URL 缺省相对路径（sqlite://data/...）落在不存在的
+  `crates/rdg-app/data`；绝对路径 `sqlite:///app/data/...` 显式
+- compose external volume 引用生产卷：`external: true` +
+  `name: deploy_rdg-prod-models`（跨 project 属主）
+
+**余账更新**：dev 容器 ✓ 清。热加载回路恢复——后续 PoC 开发
+可直接 8790 实时验证。
