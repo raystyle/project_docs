@@ -77,3 +77,36 @@ E:/ebook 语料（59 PDF 1.2GB 6 类目）为后续压测面。
 - 索引持久化（现内存 SQLite，重启丢——SeaORM ingest_jobs 表）
 - Bearer 认证 + MCP_ALLOWED_HOSTS 生产值（API_KEY env 面已设计）
 - 大于 50MB 的 ebook（365MB 件）走分卷/限流策略
+
+
+
+---
+
+## 追记：PoC-7 lancedb S3 解耦（2026-12-06，进行中）
+
+已验证（本地 + Windows 直连 rustfs）：
+
+- lancedb 0.21.3 编译通过（arrow 55 线直依赖；IntoArrow 要
+  arrow RecordBatchReader——BatchIter 适配器）
+- **S3 持久化本身成立**：diag5 写→独立重开可见（zebra
+  visible=true）；count 跨进程一致
+- **FTS 静态索引判例**：lance FTS 是静态倒排，add 不自动更新
+  ——写后必须 rebuild（replace(true)）；已内置 add_rows 尾接重建
+- LIKE 兜底（FTS 增量滞后场景）已进 search_keyword
+- lance:status 诊断任务（容器内直查）
+- 本地 count=2（probe-1 + diag5-zebra）、vector 命中、
+  keyword golden 0（增量滞后复现）
+
+**未解之谜（调查中）**：prod 容器内 ingest_text 报 count=1 但
+host 直查 S3 看不到该行（prod-final 不在）；容器日志零 lance
+行（疑似 config.logger filter 吞 lance 域）。下一步：新构建容器
+内直接跑 `task lance:status` 对照（构建部署中，监视器在盯）。
+
+环境判例补：
+
+- lance 家族 build.rs 要 PROTOC（Windows winget 件 /
+  lan-linux 已装 protobuf-compiler；容器 Dockerfile 双件已带）
+- Windows python 读写含中文文件必须显式 encoding='utf-8'
+  （GBK 默认把 Dockerfile 注释写花）
+- lancedb 0.21 的 query().only_if 需要 QueryBase trait；
+  count_rows(None)；vector_search(&dyn Array)
