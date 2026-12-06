@@ -102,3 +102,59 @@ rdg-batch-30.pdf#548（真实 stack trace 正文）；
 
 万级规模验证：8,840 chunks 上 hybrid 检索秒回——PoC-7 的规模
 升级裁定（万级不够→lancedb）已被实证。
+
+---
+
+## 追记 3：PoC-9 OpenObserve 遥测接入（2026-12-06，grant 流 + 全链路验证）
+
+**触发**：用户问「openobserve遥测呢？和herdr-ccode要资源」。
+
+### 资源申请（herdr-ccoe grant 流，判例闭环）
+
+- hc send t79 → `ccoe grant openobserve rdg-mcp` →
+  **grant-openobserve.yaml**（SOPS+age，org `rdg_telemetry`，
+  t79 实测 ingest 200 后交付）；本机 sops -d 解密 roundtrip 全绿
+- endpoint：http://lan-linux:5080/api/rdg_telemetry（per-service org）
+- **判例（grant 文件多行 grep 坑）**：`grep -o 'Authorization=...'`
+  匹配 headers 行 + env 行两条，`$(...)` 拼出含换行的坏 token →
+  恒 400 空 body（鉴权过但头非法）——**必须 `grep -m1`**；
+  另 t79 判例：OTLP _timestamp 过期（>5h）→ 200 + rejectedLogRecords
+
+### 实现（PoC-9）
+
+- telemetry.rs：`Hooks::init_logger` 覆写（endpoint 存在才接管，
+  否则回落 Loco 缺省——env 开关零侵入）；stdout 层复用 Loco
+  `logger::init_layer`/`init_env_filter`（RUST_LOG 优先级不变），
+  叠 `OpenTelemetryTracingBridge`（既有 tracing::info!/warn! 零改动收割）
+- MCP 三核心工具（search_content/ingest_text/download_and_ingest）
+  ToolSpan 守卫：工具名 = span 名 + mcp.tool 属性；Drop 自动 end；
+  错误路径 mark_error；未设 provider 时全局 tracer 是 Noop——零分支
+- 依赖：opentelemetry 0.33.1 线（http-proto + reqwest-client，
+  无 tonic），appender-tracing 桥；**不进 metrics**（挂账）
+
+### 关键判例（本轮最大坑）
+
+**reqwest async exporter 须 rt 形 batch processor**：默认
+`BatchLogProcessor::builder(exporter).build()` 在自有 std 线程用
+`futures_executor::block_on` 驱动 async reqwest——reqwest 0.13 要
+tokio reactor，panic「there is no reactor running」。解：
+features `experimental_logs_batch_log_processor_with_async_runtime`
+（+ trace 同名），
+`BatchLogProcessor::builder(exporter, runtime::Tokio)` 形——
+**与本仓「tokio 内禁 block_on」判例互为镜像（tokio 线程外禁 async）**。
+
+### 验证（本机 dev 实弹，全绿）
+
+- logs：服务启动日志（`+middleware` 等 29 条）落 rdg_telemetry
+  org logs 流，service_name=rdg-mcp-dev
+- traces：MCP search_content 调用 → span 落 traces 流，
+  operation_name=search_content、span_status=ERROR（dev 无 S3 凭据
+  engine 未初始化——错误语义正确）、duration 92µs
+- 39 既有测试全绿；grep -m1 修复后 roundtrip 200
+- 部署面：env.prod 追加 4 个 OTEL_* 变量（token 值不进 git）
+
+### 遗留（下轮）
+
+- metrics 信号（挂账）
+- 遥测面板（OO dashboard：工具调用频次/延迟/错误率）
+- SeaORM entry 元数据表 + Bearer 认证（PoC-8 遗留延续）
