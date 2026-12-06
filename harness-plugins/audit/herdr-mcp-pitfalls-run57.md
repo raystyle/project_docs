@@ -33,3 +33,16 @@ tags: [pitfalls, herdr-mcp, run-57, mcp-bridge]
 - 写面未 enable 时 send/run 返回 MCP error(per-project 门)
 - ext-skills:skills/list 出 ops/chat;resources/read skill://chat/SKILL.md 返回正文
 - hc connect 子进程死亡后下一请求自动重连成功
+
+
+
+## run #59 增补:Tasks 最小面设计(方向 2 手写)
+
+**架构约束**:`HcConn.call()` 是 `&mut self`(独占 stdin+id 计数器)——task 线程与主循环不能共享一个 conn。方案:**task 线程 spawn 自己的 HcConn**(per-task 连接;hc connect 是廉价子进程,每任务一连接比共享 Mutex<conn> 稳:锁会让主循环被慢任务阻塞,又回到阻塞问题)。
+
+1. 任务表:`Arc<Mutex<HashMap<String, TaskEntry>>>`;TaskEntry {status: working/completed/failed/cancelled, result, created: Instant, ttl}
+2. tools/call 拦截:hc_wait/hc_run(或参数 task=true 显式)→ spawn 线程(自建 HcConn,跑完回写表)→ 即回 CreateTaskResult {taskId, status: working, pollInterval}
+3. 三个新方法:tasks/get(查表,TTL 过期标 failed)/tasks/update(inputResponses:v1 存 pending 回表,wait 型任务用不上,接口在)/tasks/cancel(标记 cancelled;hc_kill 对应 terminal 侧真停——v1 只标表不杀 hc 任务,文档披露)
+4. 协议版本协商:initialize 回 capabilities 加 tasks 声明;`_meta.progressToken` 的请求才升级 task 形(SEP 判例:非 task 客户端不受影响)
+5. 长任务 span 遥测:spawn 时一个,终态回写时补 ok/err(两段 span)
+6. 线程池:不自建(每任务一线程是 hc 的天然形;量小——herdr 交互频率是人级)
