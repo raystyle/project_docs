@@ -80,3 +80,11 @@ herdr-mcp 在三台 LAN 机**从未真正可用**——入口在,但物化库从
 lan-mac 首验失败暴露第三笔:rust-script 未装(cargo install rust-script --locked,22s 装完即通)——setup 检测段早有点名,属装机账不是 bug。
 
 同轮顺手清偿:herdr_mcp.rs 末尾 868-853 死代码块(return_resp 宏重复定义,herdr 0.8.2 删,编译警告清零)。
+
+
+
+## 追记:events 直译裁定(2026-12-07,CC 消费面研究)
+
+- **CC 对 server notification 零 events 支持**:`tools/list_changed` 是唯一有实证消费的 spec 内建通知(直连收到重拉 tools/list,#108596),但只刷内部工具表不进模型上下文,且大面积不稳(deferred 索引不刷 #66084、hosted connector 忽略 #108596、懒重连忽略 #108287)。进模型上下文的唯一通道是 Anthropic 私有 channels(research preview,破损 #97173/#44380/#99658)。events 扩展(SEP-3415)CC 零支持:#112602 是 open feature request,client-matrix 无 CC 条目。
+- **裁定:events 直译保持 queued,勿动手**——协议面不成立(push 要求 client 先发 events/stream 请求+capabilities 声明,CC 都没有;server 主动推既无消费面又违 spec,还可能触发 CC 脆弱的乱序通知解析 #102831)。v1 hc_events 窗口收集形保持。
+- **重评估触发**:#112602 completed / channels 转正且支持 2026-07-28 revision / client-matrix 宣告——任一出现才有真实推送消费面。
