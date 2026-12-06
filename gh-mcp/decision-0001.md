@@ -106,3 +106,9 @@ vault 既有判例:[[research-rclone-rustfs-signature]]——botocore/SigV4 对 
 | P20 | 旧 schema 库跨界残留(挂载点误判) | 升级清库先 inspect Mounts | 生产部署实弹 |
 
 资源底账:桶 gh-mcp-data(lan-linux2 rustfs);凭据 rustfs_app_gh_mcp_key/secret(金库)+ grant-rustfs.yaml + .ccoe-grant/identity-gh-mcp.txt(项目根,均已 gitignore)。
+
+
+
+## 附:root 重种挂账已建运行手册(2026-12-06)
+
+"轮换时同步换 app 凭据"的执行面不再是口头交接——落地为 [[runbook-rustfs-root-reseed]](gh-mcp/runbook-rustfs-root-reseed.md):重种清数据目录 = IAM 连带清空,gh-mcp 侧六步跟轮(重建 IAM → grant rotate-identity → 重发交付件 → compose env 换四键重启杀旧容器 → 容器内 boto3 + 线上 graph_build 验证 → 回执)。t79(ccoe 域)已收到交接通知,重种轮开时照单执行。
