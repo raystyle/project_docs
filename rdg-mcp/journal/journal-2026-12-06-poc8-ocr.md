@@ -334,3 +334,36 @@ FTS 重建）+ entries 行同删（缺席不报错——孤儿清理兼容）；
 规模：28,748 chunks · 57 本 · lancedb on S3
 遥测：OTLP logs + traces → OpenObserve
 ```
+
+---
+
+## 追记 10：PoC-12/12b 三源采集器 + Z-Library EAPI 原生吸收（2026-12-06）
+
+**PoC-12 三源采集器**（01c19eb）：rdg-core collect 模块 + MCP
+collect_and_ingest——arxiv（abs→pdf 归一 + v 尾整段剥离）、
+llms.txt（清单→绝对链接，≤200）、GitHub（repo→README+树内全部
+md，匿名 API 默认分支解析）；逐 URL 入队既有 IngestWorker，
+**重复采集幂等**（s3_key 去重 = 镜像刷新语义）。
+
+**PoC-12b Z-Library EAPI 原生吸收**（244bc08，用户裁定「吸收协议」
+而非 CLI 桥接——先例 heartleo/zlib Go 判例直译）：
+
+- 端点面：login / book/search（message/page/limit/extensions[]）/
+  book/{id}/{hash}/file（两跳→CDN 直链）
+- 协议判例直译：**source:android 头必须**（search 无它拒）、
+  认证 Cookie+remix-userid/remix-userkey 头双通道、会话过期信封
+  （"Invalid credentials"/"Please login"）与网络错分类、反爬页
+  （status 200 + text/html）落盘前拒、EAPI 数字/字符串双形容忍
+- login 配置面（用户裁定）：RDG_ZLIB_EMAIL/PASSWORD env（compose
+  env_file 与 AWS_* 同纪律）；会话文件持久化（600，重启免重登）
+- MCP：zlib_search（含 extensions 过滤分页）/ zlib_ingest
+  （id:hash → 下载 → ingest 管线直通）
+
+**验证状态**：21+26 测试全绿（协议单测：双形解析/会话往返）；
+生产端到端——EAPI **协议实现验证通过**（真实服务端 login 往返 +
+信封忠实解析），但用户预置凭据被 Z-Library 拒（"Incorrect email
+or password"）——**待用户确认凭据或换号**；凭据有效后
+zlib_ingest 全链路（下载→S3→e5 索引→检索）即通。
+
+**遗留**：epub/mobi 提取面（zip+/xhtml 管线）、域探测（doctor
+运维面）、下载限速/重试策略。
