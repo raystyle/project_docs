@@ -36,3 +36,8 @@ tags: [research, mcp, herdr-core]
 ## 结论
 
 先走 A(mcp2cli 配置道,半天内可用),跑通后若 events/doc 面有需求再上 B。C 是上游演进方向(herdr-core 的 `hc schema` 已经为机器消费设计好了)。
+
+
+## 修正(2026-12-06,attach 判定纠错)
+
+"不暴露 attach(交互面)"的原判据不准:attach = 流通道(首帧 paint + 活字节,DATA 帧即按键),MCP agent 可消费(read 是快照形,attach 是活流形)。真实门槛 = attach 需 **framed connection**(报错实证),MCP stdio 信封 ≠ hc 帧协议——**帧转换要写代码,只能在 B 道做**,这是它归"中期"的真实原因。mcp2cli(A 道)够不到它,但 12 工具子集(run/ls/read/send/wait/kill/exec/file_*/machine_list/events)覆盖 95% agent 场景,attach 缺席无伤。
