@@ -62,3 +62,43 @@ text/md/html；**pdf（pdf-inspector 布局管线，多栏正）**；**图片
 - CPU 真嵌入（Embedder trait 换装）
 - 扫描 PDF 整页渲染（hayro 兼容位）
 - SeaORM entry 元数据表 + Bearer 认证 + OCR 模型缓存 volume 持久化
+
+
+
+---
+
+## 追记：E:/ebook 批量压测（2026-12-06，进行中）
+
+- 30 本小 PDF（<20MB）批量上传进行中——**index_chunks 实时观察：
+  79 → 5704+**（pdf-inspector 提取 + FTS 索引重建循环持续跑，
+  服务全程 pong 健康无阻塞）
+- 判例（curl）：**路径含括号/空格时 `curl -F "file=@$path"` 解析炸
+  （exit 26，空请求）**——批量脚本先拷安全名（/tmp/rdg-batch-N.pdf）
+  再传；单本 `Command-Line Rust`（5.8MB）直传失败换名后 314 chunks
+- 批量脚本输出缓冲坑：tail output 文件 0 字节但索引持续涨
+  （curl 每本分钟级大件 + 管道缓冲）——以服务端 index_chunks 为准
+- python docker handbook 复传（新 pdf-inspector 管线）：74 chunks
+  （此前 pdf-extract 路径也是 74——该本两引擎等价；差异在多栏本）
+
+
+
+---
+
+## 追记 2：E:/ebook 批量压测收官（2026-12-06）
+
+**30 本 PDF 全量入库：ok=30 fail=0，索引 8,840 chunks。**
+
+| 指标 | 值 |
+| --- | --- |
+| 批量结果 | 30/30 成功（含此前 5 本失败件——安全名中转修复后全过） |
+| 索引规模 | 8,840 chunks（lancedb on S3） |
+| 大本 | Encyclopedia of Crash Dump Analysis Patterns：1,090 chunks |
+| Windows 10 System Programming P1+P2 | 453 + 484 chunks |
+| 真实检索验证 | 「crash dump analysis patterns」→ hybrid 命中
+rdg-batch-30.pdf#548（真实 stack trace 正文）；
+「Windows native API」→ 命中 rdg-batch-26.pdf#14
+（Chapter 1: Introduction to Native API Development） |
+| 服务健康 | 全程 pong 无阻塞（串行上传 + FTS 重建循环稳定） |
+
+万级规模验证：8,840 chunks 上 hybrid 检索秒回——PoC-7 的规模
+升级裁定（万级不够→lancedb）已被实证。
