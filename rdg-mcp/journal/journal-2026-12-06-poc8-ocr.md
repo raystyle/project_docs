@@ -210,3 +210,39 @@ downgrade ort 到 rc.10 是备选（fastembed 钉 =2.0.0-rc.15 不可行）。
 
 **镜像重建经济性**：换基镜像 = cargo-chef 缓存全失效一次
 （apt 层/registry cache mount 仍复用）——一次性成本。
+
+---
+
+## 追记 6：PoC-10 部署三连环排障收官（2026-12-06）
+
+e5 生产部署撞三个连环坑，逐一破：
+
+1. **ort glibc 判例**（见追记 5）——基镜像升 trixie。
+2. **pdf-inspector trixie 退化**：容器内 lopdf `Parse(Error)` 满屏，
+   pdf-inspector Ok 但 markdown 空 → 原逻辑直判「扫描件」返回 None
+   **跳过 pdf-extract 兜底**，全批 chunks:0。修复：空一律回落
+   fallback，两路都空才 None（41ee6d1）。
+3. **脏表 schema 锁死**（本轮最隐蔽）：index-e5 表在
+   RDG_EMBEDDER=e5 尚未生效的窗口期被 64 维首建；之后 e5 的 384 维
+   add 全部 `Append with different schema` 失败——**被
+   `unwrap_or(0)` 吞成 chunks:0 静默**。破案路：ingest_text 隔离
+   （文本路径不涉提取）暴露真错误。修复：rclone purge 坏表
+   （rustfs grant 凭据直接配 rclone，SigV4 免手搓）+ 重启首建
+   384 维。
+
+**判例**：
+- `unwrap_or(0)` 类静默吞错在「空结果也可能是正常语义」的场景
+  （unsupported 类型返回 0）是排障盲区——错误结果集与正常空集
+  不可区分。修复方向：add 失败应 WARN 日志（挂账）
+- **换嵌入模型 = 换索引表**：DIM 是 schema；部署顺序必须
+  「先设 env 再建表」，旧表换 DIM 后一切 add 必炸——换模型
+  走新 LANCEDB_URI 而非原地换（本次 index-e5 被窗口期污染即反例）
+- lancedb S3 表可用 rclone purge 整目录删（S3 无目录原子性，
+  lance 表 = 前缀目录）
+
+**e5 吞吐实测（生产）**：74 chunks / 56s ≈ 1.3 chunk/s
+（单条 embed 无批量优化，intra_threads=全核）——57 本预计 2.5h
+级。批量优化（fastembed embed(documents, batch) 挂账下轮）。
+
+**验收绿**：diag3 上传 74 chunks（与旧管线一致）+ 新表 384 维。
+全量重灌跑批中。
