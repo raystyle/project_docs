@@ -565,3 +565,35 @@ bytemuck 阻塞）、Prompts/Skills 协议面（可选）、Bearer 认证。
 
 判例：loco storage download 的 String TryFrom 只对 UTF-8 文本；
 二进制须 Vec<u8> 形再交提取面。
+
+---
+
+## 追记 18：PoC-19 Zotero 形元数据 + 三栏书架 + 沉浸阅读器（2026-12-06）
+
+**触发链**：用户「读取失败 400…pdf 书籍的元数据没有管理」→
+「ui 根本就没有达到电子书阅读器网页的水平」→「参考先例项目的
+web ui」→「研究参考 Zotero 的业务形态、ui 和资料文档元数据」。
+
+**研究**（research-zotero-precedent）：Zotero 五动词（collect/
+organize/annotate/cite/share）对照——我们 collect 强、organize
+弱；元数据精髓：itemType×字段子集 + creators 数组 + extra 兜底；
+UI 三栏（collectionTree / itemTree 列表 / itemPane 折叠 section）。
+
+**实现**（2ebbca1 + 4f595a2）：
+
+| 面 | 内容 |
+| --- | --- |
+| 元数据 | migrations 000004（title）+ 000005（creators JSON/ pub_date/publisher/url/doi/abstract）；DocMeta 贯通 ingest；zlib_direct 查书目带全元数据入库；`entries:title-backfill` 任务回填存量 |
+| 三栏 UI | 左类型树（计数徽章）/ 中**列表-封面双视图**可切（列表六列：标题/作者/年份/类型/段落/入库——Zotero itemTree 形）/ 右详情（折叠 section：信息/摘要/操作 + 阅读/复制引用按钮） |
+| 阅读器 | 沉浸全屏 + **分页**（3000 字/页、键盘 ← → 翻页、Esc 关、页码条）——非滚动文本 dump |
+| 修 bug | **魔数探测**：arxiv 直链 PDF 无扩展名（2005.14165）→ `%PDF` 头直通提取（400→200 242KB） |
+
+**验证**：三栏截图绿、shelf API 全元数据字段、GPT-3 论文
+（无扩展名）200 读通、epub/pdf 读通；lint 五面 + 47 测试绿。
+
+**判例**：扩展名分派的盲区是无扩展名文件——魔数（%PDF/PK zip）
+优先于扩展名，是提取面的正确分派序。
+
+**遗留**：57 本 E:/ebook 存量书 entries 对账回填（S3 ingest/ 清单
+×索引 id 前缀 → 批量插行——一次性 sync 任务待写）；arxiv 采集
+元数据（title/authors/DOI 从 Atom entry 抓）挂账。
