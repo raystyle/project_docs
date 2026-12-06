@@ -367,3 +367,22 @@ zlib_ingest 全链路（下载→S3→e5 索引→检索）即通。
 
 **遗留**：epub/mobi 提取面（zip+/xhtml 管线）、域探测（doctor
 运维面）、下载限速/重试策略。
+
+---
+
+## 追记 11：PoC-12b 端到端验收全绿（2026-12-06，用户确认凭据）
+
+凭据修正后真账号全链路闭环：
+
+| 步骤 | 结果 |
+| --- | --- |
+| zlib_search「rust programming」pdf | 5 本命中（reference/作者/年份/大小） |
+| zlib_ingest 5236575:0b6cd7 | 《The Rust Programming Language》 |
+| | 下载两跳 → S3 留档 → **617 chunks** e5 索引 |
+| search_content「borrow checker prevents dangling references」 | **hybrid 命中 5236575.pdf#97**——第 4 章引用规则原文 |
+
+索引终态 **29,365 chunks**。产品指令链闭合：
+**zlib_search → zlib_ingest → search_content**（查书→下书→读书）。
+
+Z-Library EAPI 协议原生吸收完整落地（无 CLI 依赖、无外部进程）。
+上一轮「凭据被拒」是账号面非协议面——本轮实证。
