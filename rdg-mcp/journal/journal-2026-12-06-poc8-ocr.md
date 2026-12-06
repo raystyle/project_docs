@@ -190,3 +190,23 @@ features `experimental_logs_batch_log_processor_with_async_runtime`
   chown rdg）
 - 进行中：镜像重建 + 模型传输，全链路验收（e5 下重灌语料 +
   语义检索对比）待部署后跑
+
+---
+
+## 追记 5：PoC-10 部署排障——ort glibc 判例（2026-12-06）
+
+**症状**：生产镜像构建链接期炸
+`__isoc23_strtol/strtoull/_M_replace_cold undefined`（ort_sys rlib
+引用，ld returned 1）。
+
+**根因（pykeio/ort#523 实锤）**：ort 2.0.0-rc.11+ 的预编译 ONNX
+Runtime 二进制改在 Ubuntu 24.04 runner 构建（C++23 需新工具链），
+须 glibc 2.38+；我们 builder 基镜像 rust:1.94-bookworm 的 glibc
+是 2.36——差两版。rc.10 及以前在 22.04 构建（glibc 2.35）无此问题。
+
+**解法**：builder + runtime 基镜像同步升 trixie
+（rust:1.94-trixie / debian:trixie-slim，glibc 2.41）——ddb8191。
+downgrade ort 到 rc.10 是备选（fastembed 钉 =2.0.0-rc.15 不可行）。
+
+**镜像重建经济性**：换基镜像 = cargo-chef 缓存全失效一次
+（apt 层/registry cache mount 仍复用）——一次性成本。
