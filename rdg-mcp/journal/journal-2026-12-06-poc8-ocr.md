@@ -516,3 +516,33 @@ journal 首条遗留（PoC-2 时挂账的 dev 容器重建）完成：
 双份 ✓ 批量embed ✓ 上限 ✓ TasksP2 ✓ arxiv查询 ✓ S3清理 ✓）。
 剩余长期项（非本轮挂账）：Web 书架 UI、扫描件渲染（上游
 bytemuck 阻塞）、Prompts/Skills 协议面（可选）、Bearer 认证。
+
+---
+
+## 追记 16：PoC-18 Web 书架（微信读书形，2026-12-06）
+
+**触发**：用户裁定「web书架参考微信读书」。
+
+**实现**（eded2da）：
+- `shelf.html` 单文件内嵌（include_str! 编译期——零静态目录依赖）：
+  微信读书形暗色 UI——封面网格（确定性配色 + kind 徽章 + chunk
+  数）、分类 tab（PDF/电子书/文档/网页）、顶部语义检索框、
+  内嵌阅读器面板（S3 直读 + 复制 `@rdg://doc/` 引用按钮）
+- API 三件：`/api/shelf`（entries 清单 + 索引规模）、
+  `/api/search`（POST hybrid/keyword/vector 直通 lance）、
+  `/api/read/{*filename}`（S3 留档直读）
+- **MCP Resources 面的浏览器镜像**——同一 entries/S3 数据源，
+  agent 面（rdg://doc/）与人面（/）同库
+
+**验证（生产 8791）**：
+- 书架页渲染绿（servo 截图：暗色封面网格 + tab + 统计头
+  「N 本 · M 段」）
+- /api/shelf 出全部藏书（epub/pdf/text 各 kind 齐）
+- /api/search hybrid 命中（借阅检查器查询返回真实 chunk）
+- /api/read/llms.txt 全文返回
+
+**判例**：axum 0.8 wildcard 形 `{*name}`——`*name` V7 前形在
+路由注册时 panic（Path segments must not start with `*`）。
+
+**产品三面终态**：Web（书架+阅读器）+ REST（API 三件）+ MCP
+（11 工具 + Resources + Tasks）——khoj 形态闭环。
