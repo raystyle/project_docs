@@ -433,3 +433,33 @@ tools: get_status/echo/ingest_text/search_content(3模)/
 resources: rdg://doc/<filename>（entries 全清单 + S3 原文直读）
 遥测: OTLP logs+traces → OpenObserve
 ```
+
+---
+
+## 追记 13：PoC-16 anydoc 家族——epub 电子书闭环（2026-12-06）
+
+**用户裁定链**：余账清单「epub 提取是最大洞」→ 研究 ebook-rs
+（重：LCP/TTS/CFI 全家桶）→ **用户指正「reader_rs 里面的库也
+支持 epub」** → 撤 ebook-rs 换 anydoc 0.2.5（reader_rs P0009
+同款血统：epub/docx/odt/rtf/office 家族→GFM markdown 按标题
+分节）——同仓复用 + 判例一致。
+
+**实现**（0e0d69d）：extract_text 双入口（扩展名 + content-type
+兜底——zlib 下载的 epub 走 application/epub+zip）；kind_of 增
+ebook 档；squeeze_blank_lines 复用。
+
+**端到端验证（生产）**：
+
+| 步骤 | 结果 |
+| --- | --- |
+| zlib_search epub | 《RUST Programming in 8 Hours》16800422:840716 |
+| zlib_ingest（job 2） | done、35 chunks |
+| resources/list | `rdg://doc/16800422.epub`（kind ebook） |
+| **search_content vector** | **命中 16800422.epub#0 书名页原文**（Ray Yao 版权页） |
+
+**Z-Library 采集闭环补全**：下载的书（pdf + epub）全部直接可检索。
+索引 29,657 chunks。
+
+**遗留更新**：epub ✓（余账 A 表第一项清）；anydoc 家族顺带
+解锁 docx/odt/rtf/office 全线——上传面 Office 家族也通了
+（此前 unsupported）。
