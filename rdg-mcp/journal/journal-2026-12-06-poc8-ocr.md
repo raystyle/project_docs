@@ -246,3 +246,27 @@ e5 生产部署撞三个连环坑，逐一破：
 
 **验收绿**：diag3 上传 74 chunks（与旧管线一致）+ 新表 384 维。
 全量重灌跑批中。
+
+---
+
+## 追记 7：PoC-10 终验——e5 全量语料语义检索全绿（2026-12-06）
+
+**批量收官**：57/59 成功（同 2 本 >50MB 上限拦截），
+**28,795 chunks**（e5 384 维，s3://rdg-mcp-data/index-e5）。
+3 本 chunks:0 = 真扫描件（CLOUD HACKING PLAYBOOK / Software
+Trace Pattern / 安全相似系统学——与首象限行为一致，OCR 渲染位
+挂账）。总耗时 ~50 分钟（比预估 2.5h 快——批量 embed 有 OS 级
+流水）。
+
+**语义终验（生产 MCP）**：
+
+| 查询 | 模式 | 结果 |
+| --- | --- | --- |
+| 「缓冲区溢漏洞利用」（中文） | vector | 命中英文 crash dump 栈帧正文——**跨语语义检索成立，fake 时代不可能** |
+| 「how to detect memory leaks in production windows applications」 | hybrid | 命中 Windows 内存取证章节（rw 内存枚举正文） |
+| get_status | - | embedder: e5 / dim: 384 / 28,795 chunks |
+
+**PoC-10 完整收官**：假嵌入 → 真嵌入（multilingual-e5-small），
+vector 路从摆设变主力，hybrid 两路真融合。遗留：批量 embed
+（fastembed embed(documents, batch)——1.3→预计 10+ chunk/s）、
+>50MB 上限、扫描件 OCR 渲染。
