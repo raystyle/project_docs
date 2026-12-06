@@ -546,3 +546,22 @@ bytemuck 阻塞）、Prompts/Skills 协议面（可选）、Bearer 认证。
 
 **产品三面终态**：Web（书架+阅读器）+ REST（API 三件）+ MCP
 （11 工具 + Resources + Tasks）——khoj 形态闭环。
+
+---
+
+## 追记 17：PoC-18 修复轮——PDF 阅读面 + 读缓存（2026-12-06）
+
+**用户反馈三连修**（c624670）：
+
+1. **PDF 点开 400**：read_doc 只走 String TryFrom（二进制炸）。
+   修：字节下载 → extract_text 同 ingest 引擎（PDF/epub/office
+   提取文本返回）；percent-decode 文件名（中文/空格 URL 编码）。
+   验证：5236575.pdf 返回《The Rust Programming Language》封面
+   页文本；16800422.epub 返回书名页。
+2. **web 加缓存**（用户裁定）：进程内 32 条读缓存（OnceLock
+   RwLock，FIFO 逐出）——命中免 S3 往返 + 重提取。实测：冷读
+   （GPT-3 论文 142 chunks 提取）后二连 0.15s/0.25s 秒回。
+3. 检索结果面板加收起钮（书架主视觉还原）。
+
+判例：loco storage download 的 String TryFrom 只对 UTF-8 文本；
+二进制须 Vec<u8> 形再交提取面。
