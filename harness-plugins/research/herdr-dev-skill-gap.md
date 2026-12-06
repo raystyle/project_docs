@@ -37,3 +37,10 @@ tags: [research, herdr, dev-skill, gap-analysis]
 ## 出处
 
 ccoe: D:/repos/herdr-ccoe/.claude/skills/herdr-mod/(含 references/engine.md、cases.md)、.claude/rules/herdr-app-ops.md、herdr_mods/VIEWS-GUIDE.md;类型真源 ~/.config/herdr-app/gpui-kit.d.ts + herdr.d.ts
+
+
+## 实弹验证补记(2026-12-06,强化 gh-research graph 面时)
+
+- **depth=1 鸟瞰问句的 Start 解析陷阱**:"what are the main subsystems" 会被解析成从 `main()` 函数起的 BFS(词面命中 main),返回的是 main.rs 的调用面而非子系统图——**鸟瞰问句要带模块词**("what modules exist and what does each do")或直接问具名子系统;实测 konippi/servo-fetch:词面 Start=[main()] 9 节点,换成具名符号问句 Start=[目标符号] 才准
+- **截断提示是精确数字**:实测 2500 budget 截断 501 节点,回复自带"raise to 12971 to get all 501"——照数字加即可,不用试探
+- **交互问句实测形**:"how does the MCP server tool dispatch connect to the browser engine fetch" 一次抓到三跳链:dispatch.rs session_fetch() → bridge.rs EngineTx/EngineMsg(WakeFlag 队列)→ servo_thread/build_servo(浏览器线程)——问句里多放几个具名词(文件名/类型名),Start 集合就按它们锚定,命中率远高于纯概念词
