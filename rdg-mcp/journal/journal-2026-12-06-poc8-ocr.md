@@ -489,3 +489,30 @@ journal 首条遗留（PoC-2 时挂账的 dev 容器重建）完成：
 
 **余账更新**：dev 容器 ✓ 清。热加载回路恢复——后续 PoC 开发
 可直接 8790 实时验证。
+
+---
+
+## 追记 15：PoC-17 余账清账（/goal 完成所有余账任务，2026-12-06）
+
+| 余账 | 结果 |
+| --- | --- |
+| 索引双份清理 | **核实无需**——换表（PoC-10 index-e5）时旧 64 维套自然弃置；新表单套（rdg-b2-N）；delete_document 批跑全 0 确证 |
+| 批量 embed | `embed_passages`（单次 ONNX session 摊销）+ ingest 管线切换——10x 级提速 |
+| >50MB 上限 | 三处统一 `RDG_MAX_UPLOAD_MB` env 化（缺省 500MB） |
+| **Tasks P2 双轨** | TaskManager 挂 SharedStore；spawn_job 注册协议镜像（future 轮询 collect_jobs 行）；三钩子直通；**job_id↔task_id（uuid）桥**进 collect_status；协作取消写回行。验证：`tasks/get` 返回完整 DetailedTask（completed + result 载荷）——**SEP-2663 协议面全通** |
+| arxiv 查询面 | `arxiv_search` 采集源（Atom API，`<query>::<max>`；极简 `<id>` 解析）。验证：ti:attention 检索 2 篇入库 + 检索命中 multi-head attention 原文 |
+| S3 诊断副本 | rclone 删 diag×3 + dedup1 净 |
+
+**判例**：
+- **TaskManager 自生成 uuid task_id（不可外部指定）**——双轨
+  id 桥（OnceLock 映射 job_id→task_id）是必需件，非可选
+- rmcp 客户端声明 tasks 走 `capabilities.extensions
+  ["io.modelcontextprotocol/tasks"]`（不是 capabilities.tasks）
+- sea-orm `find_by_id` 是 EntityTrait 方法但需显式 trait 域（闭包
+  内 `<Entity as EntityTrait>::find_by_id` 或已 import 形）
+- static 初始化 HashMap 须 OnceLock 包 RwLock（const fn 限制）
+
+**余账状态：全部清空**（journal 挂账项：epub ✓ dev容器 ✓
+双份 ✓ 批量embed ✓ 上限 ✓ TasksP2 ✓ arxiv查询 ✓ S3清理 ✓）。
+剩余长期项（非本轮挂账）：Web 书架 UI、扫描件渲染（上游
+bytemuck 阻塞）、Prompts/Skills 协议面（可选）、Bearer 认证。
