@@ -671,3 +671,30 @@ Few-Shot Learners / Towards a Science of Scaling Agent Systems——
   ——论文元数据的免登录真源（zlib 查不到 arxiv 编号）
 
 git 8b2c2c9 全推送；journal PoC-20 系列完结。
+
+---
+
+## 追记 22：PoC-20 交互修——阅读器视图化（2026-12-07）
+
+**用户反馈**：「文档的网页加载有问题，点击阅读要跳转页面，和
+行业软件的交互差别太大」。
+
+**诊断**：阅读器原是 fixed 全屏模态（overlay）——虽然技术上没
+跳页，但**感知上像跳转**（整个界面被替换，无导航连续性）。
+Zotero/Readest 的正形是 **tab 视图**：书在同窗内打开，库侧栏
+保持可见。
+
+**修法**（9b2d5cc）：`body.reading` CSS grid 面积切换——
+`"left list detail"` → `"left reader reader"`。列表+详情让位
+给阅读视图，**左栏类型树保持可见**（Zotero collectionTree
+同款）；返回按钮/Esc 切回列表态——**同窗内视图切换，零跳转**。
+
+**验证（servo 实测生产）**：
+- 点行→阅读：`body.className="reading"`、grid 切
+  `"left reader reader"`、list 隐藏、**left 保持 block**
+- 点返回：classList 清空、list 回 block、reader 隐藏
+- PDF iframe / EPUB foliate / 纯文本分页三分派不变
+
+**交互对齐面（Zotero 7 形）**：左 collectionTree 常驻 +
+中视图切换（列表⇄阅读器）+ 右详情（列表态）——非模态、
+非跳转、导航连续。
