@@ -36,3 +36,17 @@ tags: [runbook, mcp, herdr-mcp, gh-mcp, openobserve-mcp, harness-plugins]
 ## 挂账
 
 - 修复已同步 harness-plugins 工位(t7g)报 issue 形;后续应防再发:setup 触发条件可以是"检测到 tools/*.rs 引用符号在物化库缺失"(编译探针),或插件 setup 钩子在升级时自动重跑
+
+## 防再发已落地(harness-plugins 86ca7c7,herdr 0.9.5)
+
+t29 建议两条(编译探针 / launcher 版本守卫)裁定取 **launcher 版本守卫**——升级后 CC 第一个执行点就是 MCP launch,守卫放这里是拦截窗口,无需等待人工跑探针。落位 `plugins/herdr/scripts/herdr-mcp.sh` 发射前 `heal_materialized_lib`:
+
+- marketplace 克隆(插件的下载源必然 ≥ pin)在而物化位滞旧 → 就地重拷两 crate + touch tools/*.rs(强制失效链同 setup,坑 #122)+ registry lib_version 戳同步
+- **directional 只升不降**:开发机物化超前克隆的窗口不回写
+- 修不了不阻发射(fail-open):让 rust-script 报原始编译错,诊断面保真
+- HERDR_MCP_LIB 显式覆盖 = 开发者自管,不碰
+- 新坑实弹:registry 戳 jq 写链,MSYS 形路径**作参数**传原生 Windows jq 不转换报错且被 2>/dev/null 吞——stdin/stdout 重定向形三平台安全(deploy-scripts.md 判例的又一面)
+
+实弹验证:本机当时正处漂移态(克隆 0.8.4 vs 物化 0.8.3,即本判例的复现态)→ 注入回退 0.8.3 → 自愈 0.8.3→0.8.4 → 戳同步 → 自检 initialize ✓ tools=12 skills=2。
+
+**残留边界(不覆盖)**:marketplace 克隆自身滞后(用户久不重开 CC,CC 拉取新插件但 marketplace clone 未刷新)的场景守卫无能为力——源都不在,自愈无从对照。该面归 setup 重跑纪律(判例第一条:插件大版本更新后重跑 setup-harness-call.sh)。
