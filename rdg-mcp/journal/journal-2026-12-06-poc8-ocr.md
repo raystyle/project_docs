@@ -832,3 +832,13 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] 封面模式差距项
+
+## 追记 30（2026-12-07）：封面差距收官（ba63fd5+31082a0 部署生产）
+
+- 生成型封面（全量 63 本）：CSS 书形——色板哈希底色渐变 + 书脊高光 + title 最多 5 行竖排 + 作者·年份 + kind 徽标
+- EPUB 真封面（1 本）：/api/cover/{filename} 200 · 127KB JPEG；OPF 判据序 properties="cover-image" → meta cover id → 首个 image 兜底
+- **判例**：极简 XML 标签匹配必须词边界——`<rootfile` 前缀先撞外层 `<rootfiles>` 容器标签，seg 无 full-path 静默 None → 封面 404；生产 404 与本地单测同书字节结果分歧耗时定位（本地测试语料恰好单行 container 绕过 bug）——**测试语料必须真书原样，不要人工精简形**
+- web-library 定位裁定（用户指路）：UI 样式与交互参考库（column-selector 的 fraction 宽度持久化/tag-picker suggestions 形已读，P2 列编辑面用），不抄 React/Redux 架构；官方 web PDF 标注长期缺失（issue #517/561）——我们 foliate-js 线领先
+
+## 相关
+- [[research-zotero-feature-gap]] 封面差距项闭环；PDF 首页渲染封面维持挂账（hayro）
