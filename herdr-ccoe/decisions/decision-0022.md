@@ -56,3 +56,17 @@ eve-ops(运维管理中心,lan-mac)
 ## 循环启动
 
 新代码三个仓位(ccoe_cli herdrmcp+skills / eve-ops / lan-linux srv 三目录)→ spec 查漏下轮覆盖;子 agent 生成器(fleet-registry→subagents 目录,exception 逐字防呆)是新 adr 候选。
+
+
+## 验证锚补注(2026-12-07 晚,四连接活体实测)
+
+后台轮询窗口内 stream 实录:eve-ops 会话实际调用 `herdr-mcp__*` 前缀工具(eve__search 返回 hc_doc_get/hc_exec/hc_events 等签名,模型进 herdr-mcp 面)——**跨 agent 通信链(eve→herdr-mcp→hc 台)实证打通**。
+
+## 子 agent 架构预研收编(同一 verify agent 的运维环研究,要点)
+
+- **运维环映射**:定时巡检=eve schedules(cron,root-only,须纯只读——"needs approval fails the session"判例;ccoe-mcp 13 工具全只读恰好零死锁);告警推送=schedule handler to(channel);值班表电子形
+- **三层形**:schedules/(patrol.md 每时 service_health 全量,正常静默)→ 主 agent(值班调度员,持升级出口)→ subagents/(每服务一,deferred 不撑工具列表;fleet-registry 条目机械生成 instructions——exception 字段逐字入册防呆:ccoe-oo pin 不可逆迁移/ch-gateway caddy pin/vuln-db init 容器 Exited(0) 正常态/qh 手搓非 ghcr)
+- **巡检不 fan-out**:正常态全局读主 agent 一轮(能力饱和判据);子 agent 只接异常深查/修复评估
+- **粒度**:每服务一个成立;fleet-proxy 双节点合一;edge-nodes(tc-bj/tc-hk/pi/oob)起步一个——但其 hc core 存在性未证(修复手走 ssh,tools 面不同构,需实勘)
+- **基建缺口已闭**:研究时 herdr-mcp stdio 挂不进 eve——本决策步骤 2.5 已落 HTTP 9204 并挂第 10 连接(研究结论的最新事实已超前)
+- 升级出口收主 agent 单点(子 agent 不带 hc send,防并发升级同工位)
