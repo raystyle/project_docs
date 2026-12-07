@@ -88,3 +88,11 @@ lan-mac 首验失败暴露第三笔:rust-script 未装(cargo install rust-script
 - **CC 对 server notification 零 events 支持**:`tools/list_changed` 是唯一有实证消费的 spec 内建通知(直连收到重拉 tools/list,#108596),但只刷内部工具表不进模型上下文,且大面积不稳(deferred 索引不刷 #66084、hosted connector 忽略 #108596、懒重连忽略 #108287)。进模型上下文的唯一通道是 Anthropic 私有 channels(research preview,破损 #97173/#44380/#99658)。events 扩展(SEP-3415)CC 零支持:#112602 是 open feature request,client-matrix 无 CC 条目。
 - **裁定:events 直译保持 queued,勿动手**——协议面不成立(push 要求 client 先发 events/stream 请求+capabilities 声明,CC 都没有;server 主动推既无消费面又违 spec,还可能触发 CC 脆弱的乱序通知解析 #102831)。v1 hc_events 窗口收集形保持。
 - **重评估触发**:#112602 completed / channels 转正且支持 2026-07-28 revision / client-matrix 宣告——任一出现才有真实推送消费面。
+
+
+
+## 追记:ext-skills 消费面 gated 判定(2026-12-07,CC 2.1.337 实勘)
+
+- CC 337 已支持 MCP skills 扩展(server:skill 形式,SEP-2640),但 **gateway 认证模式(ANTHROPIC_BASE_URL+AUTH_TOKEN)下不加载**——bug #113782(2.1.335 报告 open);全舰队走 overcast 网关全命中,`/skills` 无 herdr-mcp 条目实证
+- 相关坑 #112932:插件 native skills + 自家 MCP server 同 skills 会**重复列出**(cloudflare 同构案例)
+- **裁定**:herdr 插件 native 注册(chat/ops/dev)继续是唯一工作面不裁(gateway bug 下 MCP 面加载不了,裁 = 技能全消失);ext-skills 面保留 gated——**触发条件 = CC 修 #113782 且 #112932 净**,升级 CC 时查 changelog 这两条
