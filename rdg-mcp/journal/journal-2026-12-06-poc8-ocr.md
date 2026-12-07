@@ -767,3 +767,18 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 - #read=<filename> hash 深链直开阅读器（分享/验证入口——servo settle 内走完 fetch→render 异步链，截图/execute_js 都能验）
 
 **servo 工具判例补充**：execute_js 每次调用是独立新页面（window 全局不跨调用，window.__probe 下次调用即 undefined）——跨调用状态观察不可能；页内异步链验证 = hash 深链 + settleMs 等待 + 单次 execute_js 读取 DOM 真态（本次验证即此形）。
+
+## 追记 26（2026-12-07）：epub 渲染三连修 + 封面视图撑爆 + 三列拖宽
+
+**epub「加载不动」三因叠加**（607dc9d→04a1852 四连提交终态）：
+1. 加载提示 div 与 foliate-view 并列 flex host——占位把 100% 高的 view 顶出可视区；open 成功后清提示
+2. `#r-foliate` display:block 在 flex 列内不吃主轴宽（view 0 宽）——容器与 view 都要 flex:1 + min-height:0
+3. **view.open() 只挂 renderer 不加载首章**——初始渲染必须显式 `view.init({showTextStart:true})`（readest 调用形 open→init→goToTextStart/next）。终态验证：nContents=1，正文「Rust / In 8 Hours / For Beginners」上屏
+
+**封面视图「乱码/空白」根因**：`.covers` 网格内容高（3399px）把 body grid 的 1fr 行轨撑爆（grid track auto 最小值吃内容），面板全体推出视口。修三层：item 级 `min-height:0; min-width:0` → track 级 `minmax(0,1fr)` → **最终形** `body.cover #list { height: calc(100vh - 48px) }` 显式钉死（servo 引擎对滚动容器轨道钳制不全，显式高对真浏览器同样无害）。终态：listY=24 h=752、15 本可视。
+**判例**：grid item 内放「长内容网格」必须三层钳制（item min → track minmax → 显式高兜底），单一手段在部分引擎不生效
+
+**三列拖宽/折叠**（607dc9d）：col-handle 5px 把手（grid 五列 left h1 list h2 detail）；拖动改 `--col-left/--col-detail` CSS 变量（140-520px 夹紧）、双击折叠列、localStorage 记忆（rdg-cols）；dragging 态 body 屏蔽选择与 pointer-events
+
+**markdown 全链验收**：test-poc.md 经 /api/upload 入库（1 chunk 嵌入）→ /api/search 中文混合检索命中 test-poc.md#0 → #read 深链渲染。
+**判例**：Git Bash curl 发中文 JSON 走 GBK 有损（「invalid unicode code point」400）——中文 body 写 UTF-8 临时文件 `--data-binary @file` 发
