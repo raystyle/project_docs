@@ -754,3 +754,16 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 **遗留**：d-search（详情面板「检索」链接）无 click handler——
 挂账（后续接 search_content 联动）。
+
+## 追记 25（2026-12-07）：markdown 渲染面 + 永挂加载中根因
+
+**永挂「加载中」根因**：CHARS_PER_PAGE 从未声明——openReader 分页循环一执行即 ReferenceError 中断 async，#r-body 停在初始态。前轮 servo 验证用手动管线注入 JS 自行分页，绕过页面原生代码路径未暴露。**判例：UI 验证必须走页面原生事件链（click → handler → DOM），不能在注入层复刻业务逻辑——复刻即绕过**。
+
+**markdown 渲染面（commit 82d5d6a + 99d9a73 + ac2eaf2，部署生产验证）**：
+- marked 12.0.2 UMD vendored（35KB，assets/vendor/marked.min.js，include_dir 内嵌 + /vendor/ 路由）
+- .md/.markdown/.docx/.odt/.rtf 走 GFM 排版（GitHub 读态暗色形：标题下划线/表格斑马/代码块面板）；全文 parse 不分页（块级语法不被 3000 字腰斩）；.txt 保留字符分页
+- 无扩展名文档内容嗅探 looksMarkdown（头 2K 语法密度 ≥2 种标记）——llms.txt 全 markdown 正文不再平铺；论文提取文本/散文不误判（负例已验）
+- sanitizeLite 消毒面：剥 script/iframe/object/embed/link/meta + on* 事件属性 + javascript:/data:text/html 协议（marked 不消毒，采集文档不可信）；a[target=_blank]
+- #read=<filename> hash 深链直开阅读器（分享/验证入口——servo settle 内走完 fetch→render 异步链，截图/execute_js 都能验）
+
+**servo 工具判例补充**：execute_js 每次调用是独立新页面（window 全局不跨调用，window.__probe 下次调用即 undefined）——跨调用状态观察不可能；页内异步链验证 = hash 深链 + settleMs 等待 + 单次 execute_js 读取 DOM 真态（本次验证即此形）。
