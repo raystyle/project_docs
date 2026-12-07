@@ -112,3 +112,10 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 - **node 转系统包形**:apt nodejs v22.22.1 + npm 9.2.0(lan-linux /usr/bin/node 同形,舰队统一);kimi 为独立 ELF 不受影响
 - **PEP 668 不修系统 pip**:uv 0.12.22 在位即正解(uv 自管 python/venv)
 - 判例:lan-ubuntu 出 GitHub TLS reset(GFW 形)——远程装二进制先在本机下再 scp;fnm 遗留 root 属主 node_modules 需 root 面清
+
+
+## runtime 统一标准裁定(2026-12-07 14:30,t7g 发起三仓对齐)
+
+**fleet 实勘终态**(八机):lan-linux/lan-ubuntu apt node 22.x(正形)· lan-mac brew node 26.14 · lan-win node 26.14 · **lan-pve fnm 残留已清**(bashrc fnm 行 + 数据面全清,ps 面无 node 消费者零风险)· lan-linux2/tc-bj 无 node(无需求)。fnm 生态退役完毕(lan-ubuntu 上一节 + pve 本轮 = 最后两处)。
+
+**统一标准(三仓一致)**:官方包管理器源 + 最新稳定 LTS + 无版本管理器;python 例外形 = uv 为正门(自管 python/venv/PEP723,比 standalone 旁路更标准);特殊版本需求走用户级 tarball 旁路(同 PEP 668 形),不回版本管理器。
