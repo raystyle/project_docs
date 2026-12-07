@@ -69,3 +69,9 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 - registry 已加 fleet-proxy 两机条目(13→15 栈)
 
 剩余:s3.ts.d3fend.cn 仅只读浏览面确认(rustfs 9000 /minio/health/live 200 已通);(可选)TAT 救援流程沉淀为 runbook。
+
+
+## 后续沉淀(2026-12-07 12:50)
+
+- 带外救援道已成册:[[runbook-tc-bj-oob-rescue]](herdr-ccoe/ 顶层)——判死先验尸三信号、金库凭据分级表、TAT API 判例全录、恢复验证链五步
+- 全案状态:**闭环**(事故恢复 + 域名路由落地 + runbook 归档)
