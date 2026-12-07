@@ -77,3 +77,21 @@ eve-ops(运维管理中心,lan-mac)
 - **eve connections 只开 HTTP 门**:`McpClientConnectionDefinition` 类型唯 `url` 字段,无 command/args(dist 类型文件实证)——stdio 在 eve client 类型面上不存在,非配置技巧。设计因:eve 是常驻服务端框架(durable session/多实例),stdio 子进程生命周期绑 server 进程,HTTP 端点才可重连/跨机/多 agent 共享
 - **双形各司其职**:stdio 服务 CC/harness 侧(`.mcp.json` 消费面);`--http` 服务 eve agent(9200/9204)。直连少一跳,server 进程独立于 eve 存亡(重启 eve 巡检不断桥)
 - 一句话判例:不是我们选了 HTTP,是 eve 只开 HTTP 这扇门,而门已修好
+
+
+## 交接:子 agent 落地圈(用户已裁 A 形,待 impl 开工)
+
+**用户裁定:deploy 写面 = A 形(共享主 agent herdr-mcp 9204 WRITE 档)**——软边界起步,后续可平滑升级 B 形(只读+approval 门),不互斥。
+
+### 待落地清单
+1. scaffold 接线:主 agent 十连接已含 9200/9204,零改
+2. skills 拷入:ccoe_cli/skills/ 三件 → eve-ops agent/skills/ 原样(eve 兼容 Agent Skills 标准)
+3. 4 职能子 agent(agent/subagents/<role>/):observer(只读 never) / deploy(A 形经 9204,写面靠 instructions 约束) / resource(grant/secrets/costs) / security(key/mesh/routeos/openwrt/services)
+4. 生成器:fleet-registry.yaml → agent/skills/services/<service>.md,exception 逐字防呆(ccoe-oo pin 不可逆 / vuln-db init Exited(0) 正常态 / qh 手搓 / caddy pin)
+5. patrol schedule:agent/schedules/patrol.md,cron 每时,service_health 全量只读,正常静默
+6. 边缘节点实勘:tc-bj/tc-hk/pi/oob 的 hc core 存在性(edge-nodes 执行手定形)
+
+### 交接锚
+- 产物:ccoe_cli(9 commit,HEAD 7807cf2)/ eve-ops(6 commit,HEAD adca3f5)/ lan-linux srv 三目录 / 金库 47 键 / decision-0022 + 补注
+- 研究 agent 存有完整交付 brief(职能矩阵/authored tool 示例/sandbox 档位),可 SendMessage 索取
+- 常驻面重启纪律(launchd)挂账未裁
