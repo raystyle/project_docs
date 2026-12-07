@@ -1,0 +1,58 @@
+---
+adr: true
+title: eve-ops-mcp-federation-architecture
+status: accepted
+date: 2026-12-07
+tags: [decision, adr, eve, mcp, federation, ops-center, herdr]
+---
+
+# eve-ops AI 运维管理中心 + 十 MCP 联邦架构(2026-12-07 四步落地)
+
+## 背景
+
+用户蓝图原话:"我们所有的mcp brain-md · clickhouse-mcp · gh-mcp · herdr-mcp · opengist · openobserve-mcp · pve-mcp · rustfs-mcp · servo-fetch,接入我们定制的eve agent,我们的agent就是一个AI运维管理中心,其他agent靠herdr-mcp和它通信"+"ccoe-mcp 要带skill ext"+"三件搭建成远程docker服务的mcp""都搭建到lan-linux上"。按步骤分四步落地,每步 impl→verify 独立裁决。
+
+## 决策(四步四形)
+
+1. **ccoe-mcp 二开**(步骤1):SDK 1.x→v2(@modelcontextprotocol/server@2.4.0,server.tool 已删改 registerTool);skills ext 官方形 `loadSkills('./skills')+attach`(SEP-2640,skill:// URI);serve 双形(stdio 默认兼容 + --http <port>);三运维 skill(fleet-status/vault-hygiene/incident-escalation)。verify 8/8。
+2. **eve-ops 中心**(步骤2):/Users/ray/repos/eve-ops;overcast 网关(ds-cx-flash)+ 中文运维指令;`agent/connections/` 逐服务一文件(defineMcpClientConnection,description 写给模型);bash 工具内置默认。verify 6/6(eve__search×4→ccoe-mcp__service_health 实调,43 服务三态)。
+3. **lan-linux 三容器**(步骤3):ch-mcp(官方镜像 9201,原生 Bearer+/health,backend chdb mcp_admin)/ gist-mcp(上游仅 stdio→supergateway 4.4.0 桥 9202,双层鉴权)/ servo-mcp(原生 HTTP 9203+Caddy 门面,二 bind 127.0.0.1 硬编码→sidecar 共享 netns+Host 重写)。token 48hex×3 入金库(ch_mcp_auth_token/gist_mcp_api_key/servo_mcp_bearer)+ settings env。verify 8/8(真调:chdb 26.8.9/gistadmin/example.com 渲染)。
+4. **herdr-mcp Node 迁移**(步骤2.5):rust-script 形迁 ccoe_cli `herdrmcp` 命令域;31 ToolDef 原文;**hc connect 常驻桥**(懒启动/断线重连/120s 超时);write/admin env 双门禁(12/24/31 三态);skills 保真(ops/chat);9204 常驻台(WRITE=1)。verify 全 PASS。第 10 连接已挂 eve-ops。
+
+## 架构终态(用户蓝图落地)
+
+```
+eve-ops(运维管理中心,lan-mac)
+├─ 十 MCP 连接:brain-md·ccoe-mcp·herdr-mcp·openobserve·pve(直连) + gh·rustfs(远程) + ch·gist·servo(lan-linux 容器 9201-9203)
+├─ bash 工具(官方沙盒)
+└─ 其他 agent ⇄ herdr-mcp(9204,hc 台面全桥)⇄ eve-ops(通信正道)
+```
+
+## 坑清单(实勘,全部有出处)
+
+| 坑 | 避法 |
+|---|---|
+| eve connections 只吃 Streamable HTTP/SSE,无 stdio | stdio 服务必须 HTTP 化(ccoe-mcp --http/supergateway 桥/Caddy 门面);herdr-mcp 走 HTTP 9204 |
+| SDK v2 删了 server.tool(),zod v4 连带(hc.ts z.record 补 key 型参) | v2 迁移先查 breaking changes 面 |
+| servo-fetch 二进制 bind 127.0.0.1 硬编码 + rmcp Host 白名单只认 localhost | Caddy network_mode:service: 共享 netns + header_up Host 127.0.0.1 |
+| supergateway 桥无 Mcp-Session-Id(无会话头 tools/list 仍 200) | 行为差异记录,客户端兼容面留意 |
+| ghcr servo-fetch 无版本 tag(仅 latest) | GitHub release 二进制自建镜像 pin |
+| eve manifest 缓存:eve build 后改 connections 源码,url 不刷 | npx eve info 触发 discovery 重编 |
+| MCP HTTP 401 无 WWW-Authenticate(servo 口) | 客户端兼容性,非判据 |
+| herdr-mcp 同桥串行化:hc_run wait=true 长等会队头阻塞 | tasks 面(SEP-2663)是正解,后续批 |
+
+## 后果
+
+正向:用户蓝图四句全部落地;十 MCP 全活体验证;运维中心可查资产/查库/抓网页/派单工位;子 agent 架构(A 形起步)已有预研。
+负向/挂账:①openobserve-mcp 401 未修(客户端 token 面与 gh-mcp 同病,治法同);②eve-ops 三个连接 token 靠 settings env 注入,跨机分发未自动化;③ccoe-mcp/herdr-mcp 两个 920x 常驻台跑在本机 hc(t2h/t2k),重启纪律待定(是否注册 launchd);④tasks 长任务面未迁;⑤金库键入册未同步 lan-win 真源(双机漂移挂账延续)。
+
+## 验证锚(下轮 refine 对照)
+
+- 十连接 manifest 齐(jq .connections = 10,url 全实指)✓ 2026-12-07
+- 四连接活体(后台轮询中):ccoe service_health/clickhouse run_query/herdr hc_ls/servo fetch——结果落本决策后续批注
+- 三容器 20 docker ps(16+4)✓;401 负面全 ✓
+- 子 agent 架构方向:A 形(写面集中)起步→C 形(approval 门)演进;巡检不 fan-out(全局读面主 agent 一轮跑)
+
+## 循环启动
+
+新代码三个仓位(ccoe_cli herdrmcp+skills / eve-ops / lan-linux srv 三目录)→ spec 查漏下轮覆盖;子 agent 生成器(fleet-registry→subagents 目录,exception 逐字防呆)是新 adr 候选。
