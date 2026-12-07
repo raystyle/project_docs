@@ -1,47 +1,46 @@
 ---
-adr: ADR-0020
-title: hc-mcp:Rust 完整 MCP 薄层桥 + 插件形部署(三道选 B)
+adr: true
+title: herdr-app-lan-win-remote-lan-mac-space
 status: accepted
-date: 2026-12-06
-tags: [decision, adr]
+date: 2026-12-07
+tags: [decision, adr, herdr, remote, fleet]
 ---
 
-# hc-mcp:Rust 完整 MCP 薄层桥 + 插件形部署
+# lan-win herdr-app 正式远程连 lan-mac herdr core(远程 space 形态)
 
 ## 背景
 
-hc(herdr-core)原生已是 JSON-RPC API(`hc connect` stdin/stdout,35 方法 + `hc schema` 73KB 自描述),但非 MCP 协议——外部 agent(不装 herdr 插件的 CC/rdg-mcp 等工位)无法直接接入。用户令:用 Rust 做完整 MCP 薄层,以 Claude Code 插件形式安装部署。研究真源:[[research-hc-as-mcp]]。
+需求原话:"我们的herdr app在lan-win上,先正式远程连到lan-mac的herdr core上,本地的界面看不到"。事实:herdr-app GUI 只装在 lan-win;lan-mac 跑着 hc 会话(workspace w9,含 eve dev TUI);lan-win 界面看不到 lan-mac 的会话。第一方先例 = herdr-app 官方 skill 文档(`herdr-app --skill`)远程 space 章 + ops skill window manual 的 `--machine` 形。
 
 ## 决策
 
-1. **选 B 道自写 Rust 薄层**(否决 A 道 mcp2cli 配置绑定):核心理由 = attach 的 framed connection 门槛——hc 帧协议(首帧 paint + 活字节流,DATA/RESIZE/CLOSE 帧)≠ MCP stdio 信封,帧转换必须写代码;Rust 桥可把 attach 活流做成差异化能力,配置道够不到。
-2. **工具面 ~12**:hc_run/ls/read/send/wait/kill/exec/file_read/write/edit/machine_list/events;tools/list 走 rpc.discover 动态生成(免疫 schema 漂移)。
-3. **权限分级**:默认只读(read/ls/wait),写面(send/run/kill)per-project enable——hc bypassPermissions 判例延伸。
-4. **部署形**:harness-plugins 插件(.mcp.json 注册,gh-mcp 同形;远机 = ssh box hc connect 子进程转发)。
-5. **执行域**:harness-plugins 仓 t7g 工位,完整仓内 adr 流程(rmcp 先例 → 坑 → 实现 → 其仓决策);本仓验收。
+1. **远程空间形态**:`herdr-app do space.new --name "lan-mac eve" --machine lan-mac --folder /Users/ray`(第一方标准形)——folder 在远端,space 内 tabs/splits 全落远端机器;`--focus false` 可后台建不抢焦点。
+2. **机器层是前置**:远程 space 依赖 hc 机器注册(lan-win 的 hc 里 lan-mac 已 `state: connected`,经 `hc machine ls` 验);连接真身是 hc 的 ssh 道,herdr-app 只是显示面。
+3. **远程分格**:`herdr-app do pane.split --pane <远程pane址> --direction right`——pane 地址跨机带前缀(`lan-mac/p…`),split 落在远端;远端台从本机 hc 侧 `hc send <台>` 送命令同样通(同一 core)。
+
+## 坑清单(实勘)
+
+| 坑 | 根因 | 避法 |
+|---|---|---|
+| "本地界面看不到" ≠ 连接断 | hc 机器层 connected,但 herdr-app 无绑定该机的 space——**显示面与机器层是两层** | 建远程 space 即显,无需动 hc |
+| 旧 `herdr` 多路复用器 pane(如 w9:p2)在 herdr-app 里看不到 | herdr(旧 multiplexer)与 herdr-core(hc)是**两套系统**,herdr-app 只显示 hc 的台 | 要进界面的台用 hc/herdr-app 建,不用旧 herdr |
+| files/changes 面板空 ≠ 远程 bug | ccoe-files/ccoe-changes mod 数据源 = **聚焦 pane 的 cwd + git**;聚焦台 cwd=/Users/ray(非 git 仓)必空 | 聚焦切到 git 仓内的 pane,10s 内面板自动刷 |
+| ccoe-changes mod `watchFolder(root)` 不带 `on` 参数 | mod 代码次要缺陷:远程时文件夹监听失效,仅剩 10s 定时刷新兜底 | 可接受;后续修 mod 时给 watchFolder 补 on |
+| lan-win PowerShell 引号层层剥蚀 | ssh → pwsh → exe 参数转义丢引号 | exe 调用用 `cd $env:…; .\xxx.exe` 形,不用 `&` 内联引号串 |
+| `herdr pane split --current` 失败 | 需 HERDR_PANE_ID env(agent Bash 里没有) | 直传 pane_id 参数形 |
 
 ## 备选方案
 
-- A. mcp2cli YAML 配置绑定:否决(attach 帧转换够不到;但可作 B 道落地前的临时过渡)
-- C. 上游 herdr-core 加 --mcp 原生形:否决为本轮(挂账——hc schema 已为机器消费设计,上游顺手事;独立桥先跑,验证工具面后再推上游)
+- lan-mac 装 herdr-app GUI:否决——需求明说 GUI 在 lan-win,远程 space 是第一方标准形态。
+- 旧 herdr 多路复用器会话整树搬进 herdr-app:否决——两套系统,应新台走 hc。
 
 ## 后果
 
-正向:跨生态可达性(任何 MCP client 不装 herdr 插件即可派单);attach 活流面(read 的 -f 等价物进 MCP);插件市场分发渠道现成。
-负向:多一个 Rust 二进制的构建/发布面(cross-compile 或 ghcr 分发待 t7g 定);hc 协议升级时桥要跟(动态 tools/list 缓解大部分);写面权限管理是插件配置面新负担。
+正向:lan-win 一个界面统看全舰队(本机 + lan-mac + lan-linux + lan-ubuntu 全部远程 space 已在位);后续任何机器的会话同形接入。
+负向:ccoe-changes/ccoe-files 的 watchFolder 远程监听缺陷挂账(10s 轮询兜底可用);跨机 peek 后 keep-as-tab 有边角(上游 issue,ops skill 已记)。
 
+## 验证锚(下轮 refine 对照)
 
-## 补充裁定(2026-12-06,t7g 提名,用户侧确认)
-
-**MCP 名 = herdr-mcp**(域前缀形,与 gh-mcp/openobserve-mcp 同族;不叫 hc-mcp)。插件归属(独立小插件 vs 并入 context)由 harness-plugins 侧研究轮裁定后回报,herdr-ccoe 只验收。
-
-
-## 域名路由实施事故(2026-12-07,tc-bj 失联)
-
-**变更已落但验证受阻**:extra_records_path 启用 + 6 条 A 记录 json 落位 + headscale restart 命令发出——**重启窗口与 tc-bj 主机级失联重叠**(公网 ssh/443 全超时,tailnet relay 无回包;hs.d3fend.cn 健康检查跳 dnspod webblock = DNSPod 静态拦截实锤)。因果未证(容器重启正常但主机网络抖动 vs 云商侧问题)。
-
-**警示**:headscale 是 fleet DNS 中控,重启 = 全网域名面动作——应像 ch deploy 一样有前置快照 + 后置探活序列。此役节奏过快。
-
-**待办(tc-bj 恢复后)**:①容器状态核 ②config/records 落位验 ③MagicDNS 传播验 ④Caddy 反代落地(第二步)。
-
-**用户行动项**:腾讯云控制台带外查 tc-bj(VNC/救援终端)。
+- 远程 space 建立后 `herdr-app ls` 里 `machine: "lan-mac"` 且台址带 `lan-mac/` 前缀 ✓(2026-12-07 实证)
+- 视觉验收:lan-win 截屏见 eve TUI + 分割格 + Files/Changes 面板有数据 ✓(2026-12-07 截屏 /tmp/herdr-verify.png)
+- 聚焦切远程 git 仓 pane 后 10s 内 changes 面板出内容 ✓
