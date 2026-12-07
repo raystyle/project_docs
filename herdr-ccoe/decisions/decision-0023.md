@@ -52,3 +52,31 @@ ai-ccoe/(monorepo,单 git)
 ## 循环启动
 
 新结构(ccoe_cli/core + agent/lib 双库面)→ spec 查漏下轮覆盖;第二阶段(按 ccoe 功能域六面重划职能子 agent)排队;18 命令 core 迁移逐批。
+
+
+## 修订 2026-12-08:双役收口(六面子 agent + hc 通信中枢 + core 24/24 全迁)
+
+用户连裁:"做1、2"(六面重划+18 命令 core 迁)→ "hc工具呢?" → "缺失的都要加全,hc-core 是主 agent 的核心工具,它要接受消息给别人发消息"。
+
+### 六面子 agent(替代 4 职能形)
+
+tailnet(mesh 对等/在线判定,只读)/ intranet(主机 ops/路由器/ACL,**唯一全写面 22 件**)/ cloud(三云成本/实例)/ services(chdb/oo/rs/Docker 舦队)/ assets(三清单对拍)/ vault(金库健康,**零写工具,键值永不回显**——活体机密扫描实证)。六面公共底座:hc send/wait/read/events/doc_get(通信回路)。commits:a3bcb11/0b1b434/42fef6a。
+
+### hc-core = 通信中枢(24 导出函数,36 API 归并)
+
+- **收消息两道**:hc_events(事件窗流式收,execFile 超时窗掐断)/ channel(TUI);**发消息**:hc_send→hc_wait→hc_read 三步回路 + hc_run 起新工位;**结构化交接**:hc_doc_get/set(version 乐观锁,经 hc connect JSON-RPC——CLI 无 doc 子命令的补面)/ hc_file_read/write/edit(跨机)
+- terminal 补全(keys/interrupt/put/kill/label/keep/rm)+ machine list + file 三件 + templates/hello/serverStatus
+- 不封(头注记):attach(交互)/machine admin 四件/分块 put/server 管理/rpc.discover
+- 工具层 20 hc_*.ts + 6 ccoe_*.ts = 26 自著 + 7 eve 内建 = **Tools 33**
+
+### core 24/24 全迁(四批)
+
+批A 观测域(5aaa423:assets/runtimes/services/host 四 verb/dist)/ 批B 编排域(d091a25:fleet-core/orchestration/agent-core/tool-core)/ 批C 设备网络(33e304b:mesh-core/key-core/device-core)/ 批D 服务域(c57d418:observe/rs/grant/costs);mcp/herdrmcp serve 型注记不迁。src/core/ 19 模块,93 行桶导出。**行为零变实证**:8 命令改前后 --json diff 空;序列化 parity 坑(未装工具 version/path 用 undefined 不 null);守卫 grep 目标随本体移位。
+
+### final-verify 三合一 ACCEPT(12 PASS)
+
+活体三 turn:tailnet 13 台/eve__task_wait 实调、hc_doc_get 空键正确回报、vault 派单零键值回显(机密扫描);纯度门 core 零 console/exit/citty;patrol 六面路由;旧四名零残留;零进程零碎屑。人裁一项:hc-core 实勘 24 导出(判据 23)——**裁定以 24 为准**。
+
+### 运行态发现(下轮 refine 候选)
+
+① tailnet 探针面 12 host 全 no-reply(ccoe_tailnet_status 数据 vs 资产面 online 不一致——探针侧故障疑点);② ccoe_vault_status 工具返回体不含键名分组(数据缺口,不臆造如实报);③ esbuild INEFFECTIVE_DYNAMIC_IMPORT 信息级提示(动静导入并存)。
