@@ -91,3 +91,16 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 **修正**:前版 gh-mcp.ts 错配 8317(overcast 口,curl 200 实为 overcast 应答)——标准化轮修正至 8080 真身(401 token 认证面正常)。
 
 **流量结论**:域名体系零公网流量——DNS 查询字节级到 tc-bj;服务流量全走 tailnet 内网(100.64.0.4/5 直连),tc-bj 只出控制信令;内嵌 DERP(region 999)仅打洞失败时中继,LAN 内设备全 direct。
+
+
+## 余账清偿收轮(2026-12-07 13:40)
+
+用户令"不要余账",可自主动项全清:
+- **qh latest 例外形收编**:重建镜像 + `quake-mcp:0.2.4` pin 进 compose(registry latest 红线注记解除)
+- **ccoe-mcp `oo_query` 工具**(870e0a8):openobserve SELECT-only 查询动词(org+stream_type 全参;traces 检索正道,openobserve-mcp 吞 stream_type 判例的补偿面);实弹 harness_call 24h traces 426 spans
+- **opengist RESTIC_PASSWORD 字面值收口**(6a159b7):部署位 compose → `${RESTIC_PASSWORD:?from .env}` + .env 600 真值(金库轮换真源);restic 快照链复验 2 snapshots 健康
+- tc-bj 修后稳定 47min;config 临时备份清,dmesg 证据留 /root/ccoe-hang-evidence.txt
+
+**条件触发型待办(非挂账,记档封轮)**:
+- rustfs root 凭据重种——破坏性单独一轮,触发 = 用户点头;runbook 在 gh-mcp/runbook-rustfs-root-reseed.md
+- openobserve 升级清空壳 org(harness_plugins/herdr_telemetry)——触发 = 上游发版带 org deletion(main #17648)
