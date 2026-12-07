@@ -75,3 +75,19 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 
 - 带外救援道已成册:[[runbook-tc-bj-oob-rescue]](herdr-ccoe/ 顶层)——判死先验尸三信号、金库凭据分级表、TAT API 判例全录、恢复验证链五步
 - 全案状态:**闭环**(事故恢复 + 域名路由落地 + runbook 归档)
+
+
+## 域名结构标准化(2026-12-07 13:05)
+
+**标准定形**:`<服务名>.<类>.ts.d3fend.cn`,web 类省段:
+- **web**(浏览器 UI):gist / observe / brain
+- **mcp**(MCP HTTP 端点):gh-mcp / pve-mcp / quake-mcp / rdg-mcp
+- **gw**(LLM 网关):overcast
+- **api**(纯后端):vuln-db / s3 / rustfs / chdb
+- 不入反代:ch-gateway(mTLS 证书面,L7 反代破 mTLS,保持 9443 直连)
+
+**落地**:extra-records.json 6→12 域名(热加载零重启生效);两机 Caddyfile 重写按类分块;11 域名应用层全验(401/404/403 均为应用自身认证/路由行为,链路全通);仓内模板 12 服务同步(commit 32b7a91);registry 注域名标准注记。
+
+**修正**:前版 gh-mcp.ts 错配 8317(overcast 口,curl 200 实为 overcast 应答)——标准化轮修正至 8080 真身(401 token 认证面正常)。
+
+**流量结论**:域名体系零公网流量——DNS 查询字节级到 tc-bj;服务流量全走 tailnet 内网(100.64.0.4/5 直连),tc-bj 只出控制信令;内嵌 DERP(region 999)仅打洞失败时中继,LAN 内设备全 direct。
