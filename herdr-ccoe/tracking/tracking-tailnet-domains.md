@@ -56,3 +56,16 @@ MCP server skills 在网关认证(ANTHROPIC_BASE_URL+AUTH_TOKEN)下不加载 = C
 **剩余步骤**(原计划续走):Caddy fleet-proxy 反代落地(lan-linux + lan-linux2 各一,:80 Host 分流)→ S3 域名只读浏览确认。
 
 dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备查);config 备份在 /opt/desk/hs/config.yaml.bak-1207。
+
+## fleet-proxy 落地完成(2026-12-07 12:40)
+
+- **部署**:lan-linux(4 域名:gist:6157 / observe:5080 / gh-mcp:8317 / overcast:8317)+ lan-linux2(2 域名:brain:3000 / s3:9000);caddy:2-alpine,`network_mode: host`,:80 Host 分流,`http://` 前缀强制明文(Tailnet 已加密)
+- **仓内真源**:`ccoe_cli/infra/fleet-proxy/`(compose + {$VAR} 模板);域名真值只在部署位 Caddyfile(sensitive-scan 红线)
+- **验证**:六域名 http 应用层全绿(gist 302 登录跳 / observe 308→/web/ 自身跳 / gh-mcp·overcast·brain·s3 200)
+
+判例:
+- **Caddy 域名形站点默认自动 HTTPS(308 跳转+证书申请)**,内网明文须 `http://` 前缀站点块——首版漏此前缀
+- **brain.md HOST 白名单**:域名接入须在容器 env `ALLOWED_HOSTS` 追加;`docker compose -p ccoe-brain`(项目名≠目录名时按 label 对齐,不然容器名冲突)
+- registry 已加 fleet-proxy 两机条目(13→15 栈)
+
+剩余:s3.ts.d3fend.cn 仅只读浏览面确认(rustfs 9000 /minio/health/live 200 已通);(可选)TAT 救援流程沉淀为 runbook。
