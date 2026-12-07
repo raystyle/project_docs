@@ -104,3 +104,11 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 **条件触发型待办(非挂账,记档封轮)**:
 - rustfs root 凭据重种——破坏性单独一轮,触发 = 用户点头;runbook 在 gh-mcp/runbook-rustfs-root-reseed.md
 - openobserve 升级清空壳 org(harness_plugins/herdr_telemetry)——触发 = 上游发版带 org deletion(main #17648)
+
+
+## lan-ubuntu runtime 修复(2026-12-07 14:10,t7x SplashShell 报障)
+
+- **fnm 全退役(用户裁定:生态 runtime 已无 fnm)**:二进制丢→不补,fnm 数据面全清(share/fnm + state/fnm_multishells + cache,含 root 属主 pi/kimi npm 残留 18668 文件);.profile fnm 两行删(备份 .profile.bak-fnm)
+- **node 转系统包形**:apt nodejs v22.22.1 + npm 9.2.0(lan-linux /usr/bin/node 同形,舰队统一);kimi 为独立 ELF 不受影响
+- **PEP 668 不修系统 pip**:uv 0.12.22 在位即正解(uv 自管 python/venv)
+- 判例:lan-ubuntu 出 GitHub TLS reset(GFW 形)——远程装二进制先在本机下再 scp;fnm 遗留 root 属主 node_modules 需 root 面清
