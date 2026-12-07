@@ -95,3 +95,27 @@ eve-ops(运维管理中心,lan-mac)
 - 产物:ccoe_cli(9 commit,HEAD 7807cf2)/ eve-ops(6 commit,HEAD adca3f5)/ lan-linux srv 三目录 / 金库 47 键 / decision-0022 + 补注
 - 研究 agent 存有完整交付 brief(职能矩阵/authored tool 示例/sandbox 档位),可 SendMessage 索取
 - 常驻面重启纪律(launchd)挂账未裁
+
+
+## 第一阶段收官:ccoe/herdr 原生工具化(2026-12-07 深夜,verify 终验 ACCEPT)
+
+用户裁定原话:"我们不需要ccoe-mcp 给eve封装原生ccoe tool" + "我们也可用封装原生的herdr tool,不需要mcp" + "先慢慢来集成 ccoe/herdr 主 agent 接受需求,然后按 ccoe 功能分职能子 agent"。
+
+### 落地
+
+- **12 原生工具薄壳**(agent/tools/ + lib/ccoe-cli.ts execFile --json):ccoe_inventory/service_health/tailnet_status/vault_status/panel_snapshot/db_query + hc_ls/get/read/send/run/exec;db_query **自带 guardSql 只读守卫**(动词白名单+OUTFILE/DUMPFILE 拒,acrossai#293 判例移植——CLI ch query 服务端无读限,守卫必须在调用方;活体验证 CREATE 被拒零副作用,chdb 全库扫描零测试残留)
+- **两 MCP 连接退役**(根+子 agent 的 ccoe-mcp/herdr-mcp),终态八远程连接(brain-md/gh/pve/rustfs/openobserve/ch/gist/servo)
+- **框架发现**:eve declared 子 agent 零继承是全维度(connections+tools)——原生工具给子 agent 用必须目录内 re-export(observer 6/deploy 8/resource 4/security 3)
+- **920x 常驻台退役**(t2h/t2k kill+rm):原生化后零服务器依赖
+- 活体:ccoe_inventory 查 13 资产 12 在线、deploy hc_ls 报 3 台、守卫拒 CREATE;patrol/inventory-diff schedule 改口原生工具名
+- commits:b1d3d46/b0f0687/78d8107/decc516/c5adefc(HEAD)
+
+### 第二阶段待开(用户已定方向与节奏)
+
+按 **ccoe 功能域六面**重划职能子 agent(现 4 职能形 → tailnet/内网/云资产/基础服务/资产/密钥),映射 ccoe 24 命令域;节奏"慢慢来"——逐域落逐域验。
+
+### 判例沉淀
+
+- authored tool 薄壳 = A 形软边界正载体:approval 可挂,守卫可内嵌(db_query 实证)
+- eve 子 agent 零继承覆盖 tools 面——re-export 是挂载正道
+- "CLI 自带只读"不可信,守卫在调用方
