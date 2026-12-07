@@ -851,3 +851,18 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] P1 #4 TOC（已闭环）、#7 位置记忆（已闭环）；剩 #5 划词高亮（annotations 表挂账）
+
+## 追记 32（2026-12-07）：PoC-25 划词标注收官（c18ff16+d05e856+112ac5b 部署生产）
+
+**落地面**（差距清单 P1 #5——「唯一必须追平的人类交互面」闭环）：
+- annotations 表（entry_id+cfi 幂等键）；GET/POST/DELETE API——CRUD 全链验收（POST 建 → 同 cfi upsert 改色 → DELETE 删净）
+- 前端：划词 → getCFI → 顶栏下浮条（三色圆点 + 引文）；点色 POST + Overlayer.highlight 绘制；点高亮 → show-annotation → 改色/删
+- **修三连**：epub 翻页无反应（pager 被藏 text 态专属 + 按钮没接 renderer.next——节内翻页 page 1→2 验证）；标注跨节重绘（addAnnotation 未加载节静默跳过——create-overlay 重放全量；foliate 只重放搜索不重放标注）；axum DELETE+Optional<Json> 不满足 Handler（改 Query 形）
+
+**判例**：
+- paginator 的 overlayer SVG 挂在内部 View element（getContents()[n].overlayer.element）非 content doc——探测路径按 attach 链找
+- CFI /6/2!/4/2 → section index = !后首数/2-1（种子 CFI 指向节 1 首屏节 0，高亮"缺席"是跨节未重放非未绘制）
+- servo --js 对 promise：then 可挂但同表达式读不到 settled 结果（pageBefore/AfterSync 对拍法可验同步效果）
+
+## 相关
+- [[research-zotero-feature-gap]] P1 全闭环（#4 TOC/#5 标注/#7 位置记忆）；P2（列表编辑面）为下战役
