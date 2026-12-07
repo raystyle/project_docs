@@ -799,3 +799,21 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] P0/P1 差距清单（本战役=P0 组织面）
+
+## 追记 28（2026-12-07）：PoC-22 前后端分离（989d477+bfc59f5+c7c6768 部署生产）
+
+**B 档落地**（用户裁定，触发：shelf.html 979 行单文件 + UI 迭代须重建镜像）：
+- web/ 独立工程（Vite + marked npm 化）→ 构建产物 assets/web/ include_dir 内嵌——单镜像部署形态不破，产物指纹文件名长缓存、入口 no-cache
+- 部署形：改 UI 只跑 `cd web && npx vite build` + git 提交产物（cargo 不重编，include_dir 是编译期嵌入但 Rust 代码没动就不触发）
+- 开发回路：`npx vite` 热更新 + /api、/foliate 反代生产容器
+- marked vendored 文件 → npm 依赖，/vendor 路由删除
+- foliate 运行时 import：`/* @vite-ignore */ '/foliate/view.js'`（bundler 不解析运行时 URL）
+
+**判例**：①Vite bundle 在 outDir/assets/ 子目录——路由 handler `get_file` 要补 `assets/` 前缀（上轮 404 真因，误判 Docker 缓存启动了 no-cache 重建白烧 15 分钟，真因定位后 kill）；②误诊判例：先 grep 静态目录树对拍路由映射，再动构建缓存
+
+**验收**（servo 生产真浏览器全链）：书架 64 行 + 2 收藏夹 + 5 标签 chips + marked npm 形可用；markdown 深链 h1+367 链接；epub foliate 正文「Rust In 8 Hours」；PDF iframe 1030px 宽可视。bundle js 73KB(23KB gzip)/css 14KB。
+
+**CLAUDE.md 命令面**已补 web/ 构建回路。26 测试 + lint 五面绿。
+
+## 相关
+- [[research-zotero-feature-gap]] P2 战役序（下一步：阅读器二期 TOC/高亮，或列表编辑面）
