@@ -960,3 +960,35 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 4. **lance FTS 多词单查询无布尔组合面**——客户端多路查询 + 集合运算是 0.21 线的正解（0.43 execute_hybrid 才有原生面）
 
 **Zotero 差距清单终态：P0（组织）/P1（阅读器）/P2（列表编辑+高级检索）全部闭环**。P3 维持裁定不做（CSL/sync/connector）。rdg-mcp 现网 MCP 面：14 工具 + Resources + Tasks + 查询语法检索。
+
+
+---
+
+## 追记 36（2026-12-07）：扫描 PDF OCR 渲染战役——前置研究结论：前提不成立（负结果结案）
+
+**战役动机**：PoC-8 挂账「扫描 PDF 整页渲染」（hayro 兼容位）——当时 3 本书 chunks:0 疑似真扫描件。
+
+### 调查链（本日全跑）
+
+1. **hayro 兼容性重探**（上游 0.7→0.9 已发版）：
+   - hayro 0.8/0.9 自身 bytemuck 约束已放宽为 `^1` ✓
+   - **但** hayro → vello_cpu（全版本线 0.0.1-0.5）→ bytemuck `^1.23`+ → derive `^1.10.2`+，与 lancedb 0.21 钉死的 `bytemuck_derive >=1.8.1,<1.9.0` **仍然无解**——冲突只是从 hayro 层移到了 vello_cpu 层
+   - 结论：hayro 线在 lancedb 0.21 架构下全堵死，除非升 lancedb（0.43+ 线，大迁移）
+2. **语料真态调查**（改道「内嵌图像直提」前先看 3 本书画像）：
+   - 生产 shelf 面显示 **chunks:0 已不存在**（PoC-17/21 元数据对账后全部有 chunk 数）；最低 3 本 = Reading Windows-based Code Part2-4（2-3 chunks）
+   - 下载 Part2 深挖：19 页、Font 68、FlateDecode 106——**有完整文本层**
+   - pdf-inspector 与 pdf-extract 双引擎一致输出 ~3.7K 字符
+   - 每页画像：大背景图（`/Image4 Do` 720×540）+ 标题/代码表格浮层文本——**教学幻灯片书**（Dmitry Vostokov 2004），每页内容本来就只有标题+一个表
+   - 之前统计的「17.8 万 TJ 字符」是**图像像素流（300KB zlib）误撞括号字节的正则计数噪音**——逐流核验后真文本流 19 个、平均 2KB，与提取器输出吻合
+
+### 裁定（结案）
+
+- **OCR 整页渲染战役前提不成立**：语料里没有真扫描件。chunks:0 的历史三本（CLOUD HACKING PLAYBOOK / Software Trace Pattern / 安全相似系统学）在后续轮次已被清理或已有正确 chunk 数
+- 提取器（pdf-inspector + pdf-extract 兜底）**工作正常**——2-3 chunks 是幻灯片书的正确产出
+- hayro/lancedb 冲突判例升级：冲突链实为 **vello_cpu（渲染器通用依赖）× lancedb 0.21**——不只 hayro，任何走 vello_cpu 渲染的 PDF 库都进不来。真有扫描件需求时：要么升 lancedb 0.43 线，要么 pdfium-render（FFI，零 Rust 依赖树冲突）
+- 案例价值：**「chunks:0 = 扫描件」的归因是错的**——深挖前先验画像（字体数/流数/图像对象），图像流会污染字节级正则统计，文本量真源 = 双引擎提取输出
+
+### 当前真遗留（更新）
+
+- PDF 首页渲染封面（`/api/cover` PDF 档）——同为 vello_cpu 阻塞面，结案同判
+- 遥测面板（OO dashboard）、Bearer 认证——非渲染面，不受影响
