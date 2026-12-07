@@ -917,3 +917,46 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 **遗留**：#12 高级检索（query 语法 AND/OR/字段限定——MCP search_content 同享）；批量删除的 S3 原件清理（rclone 面会话内无凭据，一次性运维任务）；web-library column-selector 的列重排（拖拽序）未做（只做了显隐）。
 
 **P2 战役收官——Zotero 差距清单 P0/P1/P2 全闭环**。剩余 P3 裁定项（CSL 引用/sync/connector 均不做）。
+
+
+---
+
+## 追记 35（2026-12-07）：PoC-27 高级检索——查询语法全绿（f90e130+3f7a359 部署生产）
+
+**差距来源**：[[research-zotero-feature-gap]] P2 #12（高级检索——差距清单最后一项，P0-P2 全清）。
+
+**查询语法面（rdg-core search/query.rs，解析器 + AST）**：
+- 布尔：`AND`（缺省算符——a b = a AND b）/ `OR` / `NOT`、括号分组、`"引号短语"`、`&&`/`||`/`!` 符号形
+- 字段限定：`file:<name>`（chunk id 前缀）/ `ext:<pdf|epub|md>`（扩展名），未知字段宽容入词（foo:bar 当普通词）
+- 宽容策略：解析失败（括号不闭合等）回落整体自由文本——检索框不是语法课
+- 嵌入向量按 free_text 算（field 词不污染语义向量）
+
+**执行面（lance.rs）**：
+- 单词/短语快路径直通 FTS（旧 search_keyword 语义 100% 保留——纯单词查询零变化）
+- 布尔组合：叶词各查一路 FTS（带 SQL only_if 过滤）→ 客户端按 AST 集合运算（AND 交/OR 并去重/NOT 结果集减法）
+- NOT 语义注记：检索域 = 叶词命中并集非全表（lance FTS 无 negation 面）——「排除噪声」用户意图已足
+- vector 路支持 SQL 预过滤（vector_search().only_if——file:/ext: 对语义检索同样生效）
+
+**MCP search_content 与 /api/search 同享**（工具描述已更新语法示例）。
+
+**验收（生产 8791）**：
+
+| 查询 | 结果 |
+| 向后兼容（纯单词） | borrow checker → 命中不变 |
+| AND | rust AND programming → 1 chunk 两词同现 ✓ |
+| OR | heap OR spray → 两词并集 ✓ |
+| NOT | rust NOT lifetime → 结果全无 lifetime ✓ |
+| file: | file:5236575 borrow → 全部 5236575.pdf 内 ✓ |
+| ext: | ext:epub → 全部 .epub chunks ✓；ext:pdf AND 词 ✓ |
+| vector+file: | 语义检索限定单书 ✓ |
+| MCP 真客户端 | JSON-RPC search_content 布尔+字段 ✓ |
+
+34（rdg-core，+10 新解析器单测）+ 29（rdg-app）测试全绿；lint 五面绿。
+
+**判例（本轮新增）**：
+1. **chunk id 形如 `name.ext#N`——ext 后缀 LIKE 必须带 `#` 尾判据**（`%.pdf#%`），纯 `%.pdf` 后缀匹配全空（id 尾是 #N 不是 .pdf）。与 file: 前缀 LIKE（`rust%`）不对称——前缀无此问题。真数据验收抓到（单测语料 id 形态想当然）
+2. **递归下降解析器子树返回 Option<BoolNode>**——纯 field: 过滤词在 AND 邻接中必须透明传播（None 吸收），否则 `file:rust kernel` 解析出带空 And 节点的树（占位 True 形）泄漏到快路径匹配失败
+3. **lance VectorQuery 也走 QueryBase::only_if**（0.21 HasQuery 对 Query/VectorQuery 双实现）——SQL 预过滤对语义路零成本可用
+4. **lance FTS 多词单查询无布尔组合面**——客户端多路查询 + 集合运算是 0.21 线的正解（0.43 execute_hybrid 才有原生面）
+
+**Zotero 差距清单终态：P0（组织）/P1（阅读器）/P2（列表编辑+高级检索）全部闭环**。P3 维持裁定不做（CSL/sync/connector）。rdg-mcp 现网 MCP 面：14 工具 + Resources + Tasks + 查询语法检索。
