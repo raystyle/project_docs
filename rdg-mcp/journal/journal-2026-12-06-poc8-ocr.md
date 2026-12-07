@@ -880,3 +880,40 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 
 ## 相关
 - [[research-zotero-feature-gap]] 战役推进表
+
+
+---
+
+## 追记 34（2026-12-07）：PoC-26 P2 列表编辑面收官（dc3bf0b+b1e9573 部署生产）
+
+**落差来源**：[[research-zotero-feature-gap]] P2 战役（#8-#11 全落，#12 高级检索后置）。
+
+**后端（entries_api.rs 新控制器）**：
+- `PATCH /api/entries/{id}`：行内编辑元数据（title/creators/pub_date/publisher/doi/url；空串=清字段，Option 表「未提交」）
+- `POST /api/entries/batch`：批量组织（循环 organize 管线）+ 批量删除（lance 前缀删 → item_collections/item_tags/annotations/entries 行清理；S3 留档不动——delete_document 同语义）
+
+**前端（P2 四件）**：
+- 行内编辑：双击 title/作者/年份单元格 → input → Enter 提交/Esc 取消（作者逗号分隔 ↔ creators JSON 数组互转）
+- 多选批量：ctrl 单切 / shift 范围选 / 空格键盘选；批量条（打标/归类/删除/清选）
+- 列显隐：列头右键面板（6 列勾选，localStorage rdg-colvis 记忆）
+- 键盘导航：↑↓ 移动选择、Enter 进阅读器、Del 删当前、空格多选（INPUT/SELECT/BUTTON/A 聚焦时让位）
+
+**验收（生产 8791 全链）**：
+| 面 | 结果 |
+| API PATCH | 设值/空串清/404 三态全对（curl ASCII body） |
+| API batch | 打标 done:1；删除 deleted_chunks:1 + entries 行净 + 检索无残影（FTS 重建随删跑） |
+| UI 行内编辑 | servo 原生事件链：dblclick→input→Enter→PATCH→落库→重渲（API 对拍 title 落库） |
+| UI 多选/批量条 | ctrl 点 1 行 bar「已选 1 项」+ .multi 类同步；shift 范围 3 行 |
+| UI 列显隐 | 右键面板 6 勾选；取消年份列 th display:none + localStorage 落 |
+| UI 键盘导航 | ArrowDown×2 → 选中第三行 + 详情面板同步 |
+| 回归 | 29 测试全绿（26 旧 + 3 新 entries_api 请求级测试）+ lint 五面绿 |
+
+**判例（本轮新增）**：
+1. **servo async IIFE 返回 {} ≠ 没执行**——读不到结果但副作用已落（上轮 Enter 提交实际 PATCH 成功，API 对拍才发现）。async 验证后必须服务端对拍，别信 {} 假死
+2. **多选视觉反馈必须在 syncBatchBar 同步行类**——ctrl 点击不走 render（select 不重渲），render 时挂的 .multi 类不会更新；状态变更与视觉变更要在同一函数闭环
+3. curl 中文 body GBK 有损判例再次复现（PATCH title 中文 → 400 Bad Request）；ASCII body 直发即通——中文一律 UTF-8 临时文件 --data-binary（本轮临时文件路径 /tmp 在 Git Bash 侧失配，ASCII 验收绕过）
+4. sea-orm ActiveModel insert 是 ActiveModelTrait 方法（判例第三次撞：import 域问题，测试文件单独 use）
+
+**遗留**：#12 高级检索（query 语法 AND/OR/字段限定——MCP search_content 同享）；批量删除的 S3 原件清理（rclone 面会话内无凭据，一次性运维任务）；web-library column-selector 的列重排（拖拽序）未做（只做了显隐）。
+
+**P2 战役收官——Zotero 差距清单 P0/P1/P2 全闭环**。剩余 P3 裁定项（CSL 引用/sync/connector 均不做）。
