@@ -842,3 +842,12 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] 封面差距项闭环；PDF 首页渲染封面维持挂账（hayro）
+
+## 追记 31（2026-12-07）：PoC-24 阅读器二期——TOC 侧栏 + 位置记忆（9cc477c+396b856+db11c9a 部署生产）
+
+- **TOC 侧栏**：vendored foliate ui/tree.js `createTOCView`——真书 11 章 68 链接 ARIA 树；☰ 按钮切换 220px 抽屉（CSS transition）；relocate 时 `setCurrentHref` 高亮当前章；`#read=x&toc` 深链自动开（验证/截图入口）
+- **位置记忆**：entries.last_location（migration 000007，CFI 锚点）；relocate 800ms 防抖 PUT /api/entries/{id}/location；open 时 `init({lastLocation})` 恢复——闭环验证：CFI `epubcfi(/6/2!/4/2,,/24)` 已存库并回读
+- **判例**：createTOCView 返回 `{element, setCurrentHref}` 包装对象非裸 DOM——replaceChildren(tocView) 序列化成 `[object Object]` 字符串（挂 .element）；servo transition 起点 rect 快照假象（computed 0px 但去 transition 即 220px——验证 UI 时先排 transition 再读）
+
+## 相关
+- [[research-zotero-feature-gap]] P1 #4 TOC（已闭环）、#7 位置记忆（已闭环）；剩 #5 划词高亮（annotations 表挂账）
