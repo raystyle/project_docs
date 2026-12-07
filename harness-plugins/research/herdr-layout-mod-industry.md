@@ -60,3 +60,9 @@ tags: [research, herdr, layout-vs-mod, industry, gallery]
 - **watchFolder 远程缺陷确认**:watch() 在 on!=null 直接 return——引擎 watchFolder 无 on= 路由,官方同缺;我侧轮询兜底,官方扫描机兜底
 
 **升级纪律**:无 clone 链,官方更新不跟;rebase 须人工对拍;同 [[herdr-layout-mod-industry]] 二分判例的第三形态(自建衍生入仓 + sync.sh 部署)。
+
+
+## 溯源回执引出的改进挂账(2026-12-07,t29 合议)
+
+1. **watchFolder 引擎级缺口报上游**:引擎 watchFolder 无 `on=` 机器路由,官方与 ccoe 双缺(硬缺口,mod 层无解)。若 herdr-app 上游有 issue 面值得报;报前先查官方是否已知。
+2. **重复扫描代价**:砍掉 repoStatus v2 共享扫描机后,多 files pane 并开各自内联 git status + 各自 10s 轮询——单 pane 无感,并开才有重复扫描。轻量解法:globalThis Symbol 单例扫描闸(官方形的思想,不带退避机);重解法:整块回补。触发条件:实际并开 ≥2 files pane 时再做。
