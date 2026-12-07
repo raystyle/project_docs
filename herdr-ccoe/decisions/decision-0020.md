@@ -34,3 +34,14 @@ hc(herdr-core)原生已是 JSON-RPC API(`hc connect` stdin/stdout,35 方法 + `h
 ## 补充裁定(2026-12-06,t7g 提名,用户侧确认)
 
 **MCP 名 = herdr-mcp**(域前缀形,与 gh-mcp/openobserve-mcp 同族;不叫 hc-mcp)。插件归属(独立小插件 vs 并入 context)由 harness-plugins 侧研究轮裁定后回报,herdr-ccoe 只验收。
+
+
+## 域名路由实施事故(2026-12-07,tc-bj 失联)
+
+**变更已落但验证受阻**:extra_records_path 启用 + 6 条 A 记录 json 落位 + headscale restart 命令发出——**重启窗口与 tc-bj 主机级失联重叠**(公网 ssh/443 全超时,tailnet relay 无回包;hs.d3fend.cn 健康检查跳 dnspod webblock = DNSPod 静态拦截实锤)。因果未证(容器重启正常但主机网络抖动 vs 云商侧问题)。
+
+**警示**:headscale 是 fleet DNS 中控,重启 = 全网域名面动作——应像 ch deploy 一样有前置快照 + 后置探活序列。此役节奏过快。
+
+**待办(tc-bj 恢复后)**:①容器状态核 ②config/records 落位验 ③MagicDNS 传播验 ④Caddy 反代落地(第二步)。
+
+**用户行动项**:腾讯云控制台带外查 tc-bj(VNC/救援终端)。
