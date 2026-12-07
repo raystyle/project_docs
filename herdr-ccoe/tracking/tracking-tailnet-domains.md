@@ -35,3 +35,24 @@ Tailnet 内服务独立域名(6 服务/2 host):gist/observe/gh-mcp/overcast.ts.d
 MCP server skills 在网关认证(ANTHROPIC_BASE_URL+AUTH_TOKEN)下不加载 = CC 客户端侧限制(官方 docs mcp 页明确列不支持形,anthropics/claude-code#113782 已定性),overcast 网关无责;过渡道 = skill 落本地 .claude/skills(不走 skills/list)。
 
 - **金库凭据分级判例(此役踩坑)**:金库存三副腾讯凭据——`tencent_secret_*`(只读面,无 tat:CreateCommand / lighthouse:RebootInstances 权限,之前 costs.ts 只用读面所以从未暴露)、`tencent_write_secret_*`(写面,救援此役用这副成功)、`tencent_master_secret_*`(主凭据,备而未用)。云侧写动作前先换 `tencent_write_*`,别在只读 key 上反复试授权。
+
+## 事故闭环(2026-12-07 12:20)
+
+**根因链**:`docker restart headscale` 时 config.yaml 同时存在 `dns.extra_records: []`(空内联块)与 `dns.extra_records_path`——headscale 判互斥不管空值,容器进入 exit-1 restart loop;中控宕导致全 tailnet 节点 logged out(502)。早前"主机挂死"实为 headscale 中控死 + TAT agent 僵尸态(SUCCESS 假回执,start==end 同秒零输出)叠加的误判。
+
+**恢复动作**(TAT 带外道 + Lighthouse API,全走 `tencent_write_*` 凭据):
+1. RebootInstances 强制重启(ACPI 阶段慢,云侧最终硬切,boot 12:09:09)
+2. TAT 下发修复:`cp config.yaml config.yaml.bak-1207 && sed -i "346d"`(删内联空块)+ `docker restart headscale`
+3. 容器起(8080/3478/9090 监听),节点面 reconnect(lan-pve/lan-win online)
+
+**验证全绿**:ssh/uptime ✓;MagicDNS 六域名全解析(gist/observe/gh-mcp/overcast→100.64.0.4,brain/s3→100.64.0.5)✓;四服务端口全通(opengist 6157/openobserve 5080/gh-mcp 8317/brain 3000)✓。
+
+**判例沉淀**:
+- headscale config 判互斥不看空值:`extra_records: []` + `extra_records_path` 共存即 fatal——改 path 形须删净内联键
+- TAT agent 僵尸态:心跳照报 Online 但命令零执行,回执 SUCCESS + start==end 同秒 + 无 Output = 假回执,须先强重启再说
+- Lighthouse API 带外三件套:DescribeAutomationAgentStatus(探活)/ RebootInstances(强启)/ TAT CreateCommand+InvokeCommand(修配置);凭据走金库 `tencent_write_*`
+- Lighthouse 防火墙 DescribeFirewallRules 必传 InstanceId,漏传不是报错而是空集——报空先验参
+
+**剩余步骤**(原计划续走):Caddy fleet-proxy 反代落地(lan-linux + lan-linux2 各一,:80 Host 分流)→ S3 域名只读浏览确认。
+
+dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备查);config 备份在 /opt/desk/hs/config.yaml.bak-1207。
