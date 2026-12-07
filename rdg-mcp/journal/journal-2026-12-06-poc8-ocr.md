@@ -817,3 +817,18 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] P2 战役序（下一步：阅读器二期 TOC/高亮，或列表编辑面）
+
+## 追记 29（2026-12-07）：web-library 官方先例对照 + 封面差距开工
+
+**Zotero web-library 官方形**（用户指路 github.com/zotero/web-library）：
+- React + Redux 全家桶（278 文件：reducers/actions/component 三层），列选择器/tag-picker/creators 编辑器全套先例代码可抄（tag-picker.jsx 的 suggestions 面是我们 chips 编辑的下一态）
+- **判例：官方 web reader 的 PDF 标注面长期缺失**（issue #517 2023 用户催，维护者「planned」关单；#561 显示 WS 同步只到「增不删」）——重度标注是桌面/移动端的能力。我们的 foliate-js 线反而领先官方 web 侧（EPUB 真排版已通，addAnnotation/CFI API 全在）
+- 结构裁定维持：我们的 web/ Vite 轻形（无 React/Redux）对 PoC 规模够用；web-library 是交互面参考库不是架构模板
+
+**封面差距（用户指出）开工**：
+- 生成型封面：CSS 书形排版（渐变书脊 + title 竖排 + 作者/年份 + kind 徽标），64 本全量立即受益
+- EPUB 真封面：rdg-core cover.rs（zip 9.9 经 anydoc 已在树——OPF 判据序：properties="cover-image" → meta name=cover id 映射 → 首个 image item 兜底；判据已对真书 16800422.epub 验证：OEBPS/Image00004.jpg）
+- PDF 首页渲染封面挂账（hayro 渲染器判例维持）
+
+## 相关
+- [[research-zotero-feature-gap]] 封面模式差距项
