@@ -96,3 +96,11 @@ lan-mac 首验失败暴露第三笔:rust-script 未装(cargo install rust-script
 - CC 337 已支持 MCP skills 扩展(server:skill 形式,SEP-2640),但 **gateway 认证模式(ANTHROPIC_BASE_URL+AUTH_TOKEN)下不加载**——bug #113782(2.1.335 报告 open);全舰队走 overcast 网关全命中,`/skills` 无 herdr-mcp 条目实证
 - 相关坑 #112932:插件 native skills + 自家 MCP server 同 skills 会**重复列出**(cloudflare 同构案例)
 - **裁定**:herdr 插件 native 注册(chat/ops/dev)继续是唯一工作面不裁(gateway bug 下 MCP 面加载不了,裁 = 技能全消失);ext-skills 面保留 gated——**触发条件 = CC 修 #113782 且 #112932 净**,升级 CC 时查 changelog 这两条
+
+
+
+## 追记:gateway skills 限制官方定性(t79 回执,2026-12-07)
+
+- **归属定案**:CC 客户端侧限制,网关无关——官方文档(code.claude.com/docs/en/mcp "MCP skill availability")定性:MCP server skills 需 **claude.ai 直连**(拉组织 policy/feature-flag);ANTHROPIC_BASE_URL+AUTH_TOKEN / apiKeyHelper / `claude -p` 明确列为不支持形;网关透传什么都救不了
+- **过渡道**(网关会话可用的 skills 投递形):本地 skill(`~/.claude/skills` 或 `.claude/skills` 的 SKILL.md)不走 skills/list,网关会话照常可用——要给网关舰队投递技能时走本地注册,不走 MCP ext-skills
+- herdr 插件维持:native 注册(插件 skills/ = 本地注册形)是唯一工作面;ext-skills 面保留 gated(触发 = CC 官方支持 gateway 模式,查 changelog/#113782)
