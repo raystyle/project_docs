@@ -992,3 +992,27 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 
 - PDF 首页渲染封面（`/api/cover` PDF 档）——同为 vello_cpu 阻塞面，结案同判
 - 遥测面板（OO dashboard）、Bearer 认证——非渲染面，不受影响
+
+
+---
+
+## 追记 37（2026-12-07）：PoC-28 遥测面板——OO dashboard 落地（PoC-9 遗留闭环）
+
+**落地**：OpenObserve dashboard「rdg-mcp 工具调用遥测」（org `rdg_telemetry`，id 7535700640115195904，5 面板，60s 自动刷新，默认时间窗 30d）：
+- 指标卡：总调用数 / 错误 span 总数
+- 面积图：每日调用趋势（histogram 1d）
+- 表格：工具调用排行（operation_name × calls/avg/max/errors——`sum(case when span_status='ERROR'…)`）
+- 柱图：平均延迟排行
+
+**数据面（30 天 346 span 实证）**：search_content 108 次 avg 178ms；delete_document 37 次 avg 4.8s；zlib_ingest 2 次 avg 36s（下载+嵌入重活）；normalize_metadata 17s。错误 4 span（collect_start/zlib_search/ingest_text 各 1——历史窗口期失败，语义正确）。**traces 数据源在 `rdg_telemetry` org 的 `default` 流**（OTLP 端点 `/api/rdg_telemetry` 的 default stream——非名为 traces 的流，探路时踩过两道 404/组织未找到）。
+
+**判例（本轮新增）**：
+1. **OO dashboard JSON：`fields.stream/stream_type` 是必填字段**（SQL 面板也要填）——MCP CreateDashboard 工具 schema 描述了 x/y/z/filter 但 stream 藏在 fields 根层；REST 直构 `POST /api/{org}/dashboards` 报 "missing field stream" 即此
+2. **layout.i 必须整数**（panel_id 字符串形式被 schema 拒——用数字 id）
+3. OO 的 `span_status` 是字符串（"UNSET"/"ERROR"）非数字 code——`case when span_status='ERROR'` 正确（数字 2 会静默空结果）
+4. dashboard 面板 SQL 面板与 `_search` API 同语言——面板查询可以先在 `_search` 打真验再入面板（本轮 5 个查询全部先验证后建板）
+5. servo 截 OO 页面撞 401（Basic auth 头未带）——UI 截图验证需带凭据的浏览器会话；API 回读（dashboards/{id}）+ `_search` 打真验面板查询是 dashboard 验收的替代路径
+
+**PoC-9 遥测挂账全清**：logs ✓（PoC-9）traces ✓（PoC-9）dashboard ✓（本轮）——metrics 信号仍挂账（未埋 OTel metrics 指标）。
+
+**剩余长期挂账**：Bearer 认证、metrics 信号、浏览器 connector（P3 后置裁定维持）。
