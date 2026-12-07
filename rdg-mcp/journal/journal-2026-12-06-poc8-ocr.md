@@ -866,3 +866,17 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 ## 相关
 - [[research-zotero-feature-gap]] P1 全闭环（#4 TOC/#5 标注/#7 位置记忆）；P2（列表编辑面）为下战役
+
+## 追记 33（2026-12-07）：划词标注高亮绘制终验（112ac5b 生产）
+
+**高亮绘制闭环**：种子标注（真书 CFI `epubcfi(/6/2!/4/2,,/24)` 绿色）→ 打开 EPUB → overlayer SVG **25 个 rect、fill #81c784** 真实上屏。CRUD API（POST/upsert 改色/DELETE）三轮全部验收过。测试数据已清。
+
+**验收踩坑判例**（比代码更有价值）：
+1. **entry id 认错**：种子打了 entry 65（test-poc.md）而书是 entry 7——EPUB 打开拉 7 的标注（空）「看起来没画」。验收前先对拍 `id ↔ filename` 映射
+2. **CFI 形三态**：relocate 存的双逗号形 `/4/2,,/24` 可解析；手工造的单逗号 `/4/2,/24` 触发 epubcfi.js parser 崩（`b is undefined`）——**种子数据一律用引擎真产的 CFI，不手造**
+3. 标注在节 0 上 rectCount 0 是**预期**（CFI 指向节 0 内的 range——本例真产 CFI 就在节 0，25 rect 直接可见）
+
+P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役：P2 列表编辑面（行内编辑/列显隐/多选批量/键盘导航——web-library column-selector 先例已读）。
+
+## 相关
+- [[research-zotero-feature-gap]] 战役推进表
