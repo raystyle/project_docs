@@ -1016,3 +1016,29 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 **PoC-9 遥测挂账全清**：logs ✓（PoC-9）traces ✓（PoC-9）dashboard ✓（本轮）——metrics 信号仍挂账（未埋 OTel metrics 指标）。
 
 **剩余长期挂账**：Bearer 认证、metrics 信号、浏览器 connector（P3 后置裁定维持）。
+
+
+---
+
+## 追记 38（2026-12-07）：PoC-29 metrics 信号收官——OTel 内部导出 task 静默死判例（679f088+e082653+c4fbfa5 部署生产）
+
+**落地面**：
+- `mcp.tools.calls`（Counter，attr tool）+ `mcp.tools.duration_ms`（Histogram）——ToolSpan start 计数/Drop 报时延，traces 守卫顺手收割零新埋点面
+- SdkMeterProvider + rt 形 PeriodicReader（60s interval）
+- **自管导出泵**：init 末尾 tokio::spawn 60s loop 对 tracer/meter 两 provider force_flush 兜底
+- OO dashboard 加「metrics 信号」tab（3 面板：调用次数柱图 ×2 + 时延趋势面积图）
+
+**验收（生产）**：mcp_tools_calls 落库（search_content=4 与打点一致）；duration_ms 全套 histogram 流到齐（bucket/count/max/min/sum——OO 自动展开）；连续 3 周期每分钟出数据点；traces 面连带复活（30min 5 span）。
+
+**本轮最大坑（判例级——比功能本身更有价值）**：
+
+1. **OTel SDK 0.33 metrics 的默认 PeriodicReader 是 std 线程 block_on 形**——async reqwest exporter 直接 panic「there is no reactor running」。须 feature `experimental_metrics_periodicreader_with_async_runtime` + `PeriodicReader::builder(exporter, runtime::Tokio)` rt 形（与 PoC-9 logs/traces 的 Batch processor 同病——同一判例第三次撞，OTel 的「默认构造在 tokio 外炸」是全信号面的通病）
+
+2. **rt 形修完 panic 后又一层静默死**：生产容器内 PeriodicReader ticker 与 BatchSpanProcessor **静默不 fire**（零 metrics 包、traces 4h 仅 2 span）；logs 的事件驱动批活着（559/4h）。三探针对拍隔离：裸 `#[tokio::main]` 下同代码 ticker 全通（5s/60s interval/纯 ticker 路径都出包 200）——**代码全对，死的是 Loco boot 形态下 OTel 内部 spawn 的 task**。解法：自管导出泵（自己 spawn 的 task 确定活——探针验证 force_flush 链 200）绕开，不追 OTel 内部死因（收益低）
+   - **判例核心：OTel 依赖内部 runtime spawn 的导出面（ticker/batch）在框架宿主（Loco boot）下不可信——事件驱动面（logs appender）可信。框架宿主接 OTel 直接自管 flush 泵，别赌内部 task**
+
+3. **首数据点前的空集跳过**：PeriodicReader collect 到空 scope_metrics 时静默 return（NoMetricsToExport debug 级）——「部署后 metrics 流不出现」先确认有数据点再怀疑管道
+
+4. OO dashboard PUT 判例：body 顶层要 title（无 v8 包裹）；panel queries 的 `fields.stream/stream_type` 必填（三道 500 报错逐一破：missing hash → should have title → missing field stream）；hash 走 `?hash=` query 参数从 GET 响应取
+
+**PoC-9 遥测三信号全闭环**：logs ✓ traces ✓ metrics ✓ + dashboard 双 tab。rdg-mcp 遥测战役收官——剩余挂账仅 Bearer 认证（用户裁定先不做）与 P3 项。
