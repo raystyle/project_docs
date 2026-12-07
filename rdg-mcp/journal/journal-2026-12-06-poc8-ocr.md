@@ -782,3 +782,20 @@ URL 全通）。真实浏览器无此限制——fetch 正常 settle。
 
 **markdown 全链验收**：test-poc.md 经 /api/upload 入库（1 chunk 嵌入）→ /api/search 中文混合检索命中 test-poc.md#0 → #read 深链渲染。
 **判例**：Git Bash curl 发中文 JSON 走 GBK 有损（「invalid unicode code point」400）——中文 body 写 UTF-8 临时文件 `--data-binary @file` 发
+
+## 追记 27（2026-12-07）：PoC-21 组织面收官（ecfcd37 部署生产）
+
+**落地面**（Zotero 差距研究 P0 裁定）：
+- migration 000006 四表：collections（parent_id 树）、item_collections、tags（origin: auto|manual）、item_tags
+- API：/api/organize 总面（含 entry_tags 关系聚合——前端免 N 次往返）、collections CRUD（删=条目不动+子提顶层）、/api/entries/{id}/organize 指派管线（HTTP/MCP 共用）
+- MCP 两工具：organize_item（agent 打标 origin=auto）、list_organize——工具面 12→14
+- Web：左栏收藏夹树（右键重命名/清空名=删）+ 标签选择器（OR 过滤）+ 中栏行拖入收藏夹指派 + 详情面板 chips 编辑
+
+**验收全链**：26 测试 + lint 五面绿；API 创建 2 collections/2 entries 打标；servo 真浏览器树+chips 渲染、tag/collection 过滤 1 行命中；MCP 真客户端（curl JSON-RPC + mcp-session-id 头）list_organize/organize_item 双通，agent 打的 auto 标经 /api/organize 回读验证；测试数据已清。
+
+**判例**：loco `Error::Message` 映射 500——「entry 不存在」类用户错误应走 Error::NotFound（本轮 entry 1 查无报 500，日志定位是测试 id 拿错非 bug，但错误码面后置修）。
+
+**下一战役（用户裁定 B 档）**：前后端分离——UI 独立静态面（Vite/TS 或轻形 no-build），后端只供 /api/*。触发原因：shelf.html 已 979 行单文件，UI 迭代要重建镜像（今日十几轮修复回路）；分离后 UI 改动免 cargo build。
+
+## 相关
+- [[research-zotero-feature-gap]] P0/P1 差距清单（本战役=P0 组织面）
