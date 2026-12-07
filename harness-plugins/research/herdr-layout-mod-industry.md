@@ -47,3 +47,16 @@ tags: [research, herdr, layout-vs-mod, industry, gallery]
 | 我们的"绝不改布局文件"铁律 | 与官方一致(官方更进一步:改了会被自动挪走)——已有语义,可补"官方保护机制"一句 |
 
 出处:~/.config/herdr-app/AGENTS.md(权威 0.1.20);herdr-app commands 869 行;herdr.dev/gallery(curl 抓取 1017 仓);ArthurRAmaral/herdr-worktree-board RECIPE 实读
+
+
+## ccoe-files mod 溯源(2026-12-07 15:00,t29 派单)
+
+**定性**:自建衍生副本(官方 shipped files 的精简重写),非 mod.clone——mod.json 无 cloned_from;真源 herdr_mods/ccoe-files(git 管),装位另存官方本体(~/.config/herdr-app/mods/files/)与历史 clone 残留(files-edited/-2,非在役)。
+
+**与官方对拍**(290 行官方 vs 185 行仓内):
+- 同源:location() on= 远程路由、directory() Windows PowerShell 目录列举(UTF-8/curly-quote 转义/501 上限)、sh 兜底、PER_FOLDER 500/TOTAL 5000 限额
+- 我侧增:props().cwd 优先注入(main.js:10,布局 stack 可指定 cwd)
+- 我侧砍:settings().wsl 分支;官方 95 行 repoStatus v2 共享扫描机(globalThis Symbol 跨 copy 去重 + watchAt/pollAt 指数退避)→ 内联 git status + cx.timer.every(10000) 轮询
+- **watchFolder 远程缺陷确认**:watch() 在 on!=null 直接 return——引擎 watchFolder 无 on= 路由,官方同缺;我侧轮询兜底,官方扫描机兜底
+
+**升级纪律**:无 clone 链,官方更新不跟;rebase 须人工对拍;同 [[herdr-layout-mod-industry]] 二分判例的第三形态(自建衍生入仓 + sync.sh 部署)。
