@@ -70,3 +70,10 @@ eve-ops(运维管理中心,lan-mac)
 - **粒度**:每服务一个成立;fleet-proxy 双节点合一;edge-nodes(tc-bj/tc-hk/pi/oob)起步一个——但其 hc core 存在性未证(修复手走 ssh,tools 面不同构,需实勘)
 - **基建缺口已闭**:研究时 herdr-mcp stdio 挂不进 eve——本决策步骤 2.5 已落 HTTP 9204 并挂第 10 连接(研究结论的最新事实已超前)
 - 升级出口收主 agent 单点(子 agent 不带 hc send,防并发升级同工位)
+
+
+## 架构判据补遗(eve HTTP-only 的类型级证据)
+
+- **eve connections 只开 HTTP 门**:`McpClientConnectionDefinition` 类型唯 `url` 字段,无 command/args(dist 类型文件实证)——stdio 在 eve client 类型面上不存在,非配置技巧。设计因:eve 是常驻服务端框架(durable session/多实例),stdio 子进程生命周期绑 server 进程,HTTP 端点才可重连/跨机/多 agent 共享
+- **双形各司其职**:stdio 服务 CC/harness 侧(`.mcp.json` 消费面);`--http` 服务 eve agent(9200/9204)。直连少一跳,server 进程独立于 eve 存亡(重启 eve 巡检不断桥)
+- 一句话判例:不是我们选了 HTTP,是 eve 只开 HTTP 这扇门,而门已修好
