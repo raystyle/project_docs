@@ -33,3 +33,5 @@ Tailnet 内服务独立域名(6 服务/2 host):gist/observe/gh-mcp/overcast.ts.d
 ## t7g 问询(2026-12-07,同窗裁定)
 
 MCP server skills 在网关认证(ANTHROPIC_BASE_URL+AUTH_TOKEN)下不加载 = CC 客户端侧限制(官方 docs mcp 页明确列不支持形,anthropics/claude-code#113782 已定性),overcast 网关无责;过渡道 = skill 落本地 .claude/skills(不走 skills/list)。
+
+- **金库凭据分级判例(此役踩坑)**:金库存三副腾讯凭据——`tencent_secret_*`(只读面,无 tat:CreateCommand / lighthouse:RebootInstances 权限,之前 costs.ts 只用读面所以从未暴露)、`tencent_write_secret_*`(写面,救援此役用这副成功)、`tencent_master_secret_*`(主凭据,备而未用)。云侧写动作前先换 `tencent_write_*`,别在只读 key 上反复试授权。
