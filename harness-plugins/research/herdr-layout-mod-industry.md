@@ -66,3 +66,17 @@ tags: [research, herdr, layout-vs-mod, industry, gallery]
 
 1. **watchFolder 引擎级缺口报上游**:引擎 watchFolder 无 `on=` 机器路由,官方与 ccoe 双缺(硬缺口,mod 层无解)。若 herdr-app 上游有 issue 面值得报;报前先查官方是否已知。
 2. **重复扫描代价**:砍掉 repoStatus v2 共享扫描机后,多 files pane 并开各自内联 git status + 各自 10s 轮询——单 pane 无感,并开才有重复扫描。轻量解法:globalThis Symbol 单例扫描闸(官方形的思想,不带退避机);重解法:整块回补。触发条件:实际并开 ≥2 files pane 时再做。
+
+
+## 出口代理端口轮换(2026-12-07 19:15)
+
+**触发**:用户报"代理劣化"。net-ops 五层定位法全走:wrt 出口/CPU/LAN→5330 全好,tc-hk 节点 xray active 零错,ICMP 0% 丢/64ms——sing-box 日志三波 dial i/o timeout(06:41×38 / 09:00×27 / 10:21×9,全打 43.161.248.154:8443)= 线路对 8443 端口间歇性干扰,定性 GFW/运营商干扰非节点死。
+
+**处置(端口轮换 8443→2053)**:
+1. 云防火墙 Lighthouse CreateFirewallRules 开 2053(参数名 `FirewallRules` 非 `Rules`)readback 验证
+2. tc-hk xray config 切口(备份 config.json.bak-port8443),2053 监听
+3. wrt **正道 = uci 真源**:`uci set homeproxy.<node>.port='2053' && uci commit && /etc/init.d/homeproxy restart`——**sed 直接改 /var/run/homeproxy/sing-box-c.json 会被 homeproxy 重启时重渲染覆盖回旧值**(此役踩坑实证)
+4. 验证:LAN→5330→2053 三发 204(0.29-1.33s),日志零 ERROR
+5. 收旧口:DeleteFirewallRules 删 8443(正参最小四字段 Protocol/Port/CidrBlock/Action;回读现 6→5 规则:2053/443u/443/80/ICMP)
+
+net-ops skill 拓扑真相源已更新(2053 + 轮换判例注记)。
