@@ -158,3 +158,68 @@ tags: [tracking, telemetry, openobserve, fleet]
 |---|---|---|
 | 遥测 ingest | OO root / ingest header(部署面 env:`OO_ROOT_EMAIL` / `OO_ROOT_PASSWORD` / `OO_INGEST_HEADERS`) | 任何面只能引用变量,**禁止 `ps -E` / `ps eww` / `/proc/<pid>/environ` 整行输出**;取 env 只报键名 + 长度 |
 | MCP 网关 | context-gateway 侧 `.env`(`GH_MCP_BEARER_TOKEN` / `GIST_API_KEY`,明文 0600,待收金库)`;agentgateway 侧同形 | 客户端侧零认证,攻击面 = 尾网内任一进程(已按「尾网可信但服务最小暴露」基线接受) |
+
+## 8. 关键度分级与遥测覆盖(定位升级:本笔记 = **运维命脉面台账**,不是清点文档)
+
+**覆盖判据(可证形)**:「有」= 七 org 里存在该服务的对应流且**活写**(§2 有 last_ts);「无」= 七 org 里**找不到对应流**(可证,不代表该服务没有未接入的指标端点);「部分」= 有流但面不全或已停写。
+
+### 8.1 P0(命脉:挂了影响全网或全 agent)
+
+| 服务 | 位 | 遥测覆盖 | 依据/备注 |
+|---|---|---|---|
+| **headscale**(控制面) | tc-bj 62.234.186.128:443 | **无** | 七 org 零流;**且无 `/derp` 426 断言探针**(今日 7~10min 断网就是靠人报障才发现的) |
+| **headscale-derp-stun** | tc-bj:3478/udp | **无** | 同上;单点 DERP 的 relay 健康无任何指标面 |
+| **vault** | lan-linux2:18200 | **无** | 只有 audit 文件落盘,无指标/日志流进 OO |
+| **openobserve**(本体) | lan-linux:5080 | **部分** | 它是台账载体本身;自身 health/**自监控指标未成流** ⇒ 盲区最深的一个(载体死了没人报) |
+| **fleet-proxy@lan-linux** | lan-linux:80 | **无** | caddy admin `127.0.0.1:2019` 有本地指标面,**未接入 OO**;今天 2a 的域名面全靠人工 curl |
+| **fleet-proxy@lan-linux2** | lan-linux2:80 | **无** | 同形(六个 tailnet 域名走它) |
+| **overcast**(LLM 网关) | lan-linux:8317 | **有** | `llm_telemetry/llm_gateway_request` 活写(3s 内) |
+
+### 8.2 P1(核心:挂了影响大半个域)
+
+| 服务 | 位 | 遥测覆盖 | 依据/备注 |
+|---|---|---|---|
+| **gh-mcp** | lan-linux:8080 | **有** | `gh_mcp` 15 流活写 |
+| **rdg-mcp** | lan-linux:8791 | **部分** | metrics 活;**logs+traces 双停 3.4~3.5h**(§5-1) |
+| **pve-mcp** | lan-linux:8766 | **部分** | logs 1210 条/5min、admin metrics 活;**traces 停 24.9h**(§5-2) |
+| **chdb**(http/mtls/native) | lan-linux:8123/8443/9440 | **无** | 无 CH 指标流;查询失败/慢只能到机器上看 |
+| **rustfs-s3 / console** | lan-linux2:9000/9001 | **无** | 对象存储无指标流 |
+| **brain**(brain-md) | lan-linux2:3000 | **无** | 知识库无指标流(它写的是文档,不是遥测) |
+| **agentgateway** | lan-linux2:15021/15020/9100 | **部分** | `:15020` 有 `agentgateway_*` 指标面(§7),但**未入七 org**,需抓取/转发才能上表 |
+| **context-gateway** | lan-linux:3900 | **无** | 无指标/日志流 |
+
+### 8.3 P2(辅助)
+
+opengist/gist、quake-mcp、gist-mcp、servo-mcp、ch-mcp、vuln-db、garage 系、sing-box 系、rustdesk 系、pikvm、pve-web、falco、dns/dnsmasq → 当前无专流(不阻工;但 falco 本身是告警面,建议列入下一批补覆盖)。
+
+---
+
+## 9. 遥测缺口清单(P0/P1 优先,按关键度排)
+
+| 优先级 | 缺口 | 现状 | 补法方向(待立项) |
+|---|---|---|---|
+| **P0-1** | headscale `/derp` 健康断言(426 vs 502) | 完全无探针,今日断网全靠人报 | 巡检加一条 HTTP 断言探针(期望 426;今天是 502 + `/machine/map` 5xx);告警口径写进 fleet-status |
+| **P0-2** | headscale / DERP 的 relay 与节点连接指标 | 无 | 服务侧 exposer → 新流(或 prom 抓取转 OTLP),至少要有 `relay connected / connGen / 在线节点数` |
+| **P0-3** | openobserve 自监控 | 无自监控流(载体盲区) | OO 自身 `healthz` + 存储/查询指标入库(可用另一个轻网关或外部探针推,不能自己推自己就上主机探针) |
+| **P0-4** | vault 健康 | 只有 audit 文件 | `sys/health`(seal 状态/standby) 与 `sys/metrics` 成流;seal 即全 agent 断凭据,必须报警 |
+| **P0-5** | fleet-proxy ×2 | 无指标入库 | caddy admin `:2019/metrics` → 抓取转 OTLP;至少 upstream 健康与 5xx 计数(今天 rdg 502 就是这样漏的) |
+| **P1-1** | rdg_telemetry logs/traces 停写 | 停 3.4~3.5h,metrics 健在 | 查 rdg 侧 collector/exporter(半死形态) |
+| **P1-2** | pve_mcp traces 停写 | 停 24.9h,logs/metrics 活 | tracer 初始化/采样面核查 |
+| **P1-3** | agentgateway 指标未入库 | `:15020` 有面未上表 | 抓取转发到新 org;MCP 网关挂了的发现手段目前只有探活 |
+| **P1-4** | chdb 指标 | 无 | CH 自带 `system.metrics` / prometheus 端点 → 成流(慢查询/失败率最小集) |
+| **P1-5** | rustfs / brain / context-gateway | 无 | 各自 `/health*` + 最小指标集;brain 至少请求数与错误率 |
+
+---
+
+## 10. agent 遥测健康流清单(每个 org 至少要有心跳/错误流)
+
+| 属主/org | 心跳面 | 错误面 | 判定 |
+|---|---|---|---|
+| CC(`cc_telemetry`) | `claude_code_session_count` / `active_time_total` 活写 | `code_edit_tool_decision`(决策面,非错误) | **有**(无专职错误流;可接受) |
+| eve(`cc_telemetry` → 待迁 `eve_telemetry`) | `eve_traces` 活写 + `eve_ops_tools` | span status / 工具失败事件 | **有** |
+| `llm_telemetry` | `llm_gateway_request` 活写 | 同流内看 error 字段 | **有** |
+| `gh_mcp` | metrics 15 流活写 + traces | `mcp_requests` 可算错误率 | **有** |
+| `vuln_db_server` | traces + `vuln_db_api_requests` | 同流 | **有** |
+| `harness_call` | 仅 traces 面(8s 内) | span status | **部分**(无 logs/metrics,仅 span 心跳) |
+| `pve_mcp` | logs/metrics 活 | traces 停了 | **部分** |
+| `rdg_telemetry` | metrics 活 | logs/traces 停 ⇒ 错误面缺 | **部分** |
