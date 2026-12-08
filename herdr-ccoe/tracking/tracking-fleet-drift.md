@@ -69,3 +69,14 @@
 - 双面互检价值:两实现查同流不一致即暴露数据路径错——收编时保留 REST 直打兜底道
 
 **eve 接管差距终态(配平完成)**:pi-server ssh 实测通(ubuntu 面,勿 grant 过度授权)/ registry git 私仓真源提案 eve 出 / org 枚举 eve 自派 / brainmd MCP 需求作废(context-gateway 已接)/ drift 真源 = vault 本笔记。
+
+
+## lib 上提契约定案(2026-12-08,eve 七条 + t79 前置验证)
+
+**前置验证结论(panel 语义实勘)**:panel 唯一消费点 llmGateway(),两处 ooSearch 硬编码正确流名(llm_telemetry/llm_gateway_request/logs),被顶层 Promise.all 直取无 catch——**panel 现状就依赖"流在所以不抛"**,防呆上提只是把抛错时机提前不改变语义;opt-out(strictStreamCheck)不需要;真正的必须项 = **枚举失败降级放行**(防呆查询自身失败时放行到服务端,否则网络抖放大成 panel 炸)。
+
+**契约七条(eve 定)**:①assertOoOrg 七 org 白名单,非法附清单(含"default 不是遥测 org 实测 0 流勿用")②ooStreams 按传入 org 枚举绝不回落 default③streamsInSql 解析 FROM/JOIN 取 (schema,name) 对排除字面量/注释/子查询④流不存在按 (name, stream_type) 对报错附该 org+type 可用清单(比对键必须是配对,不能裸 name——同名流不同 type 各有解析判例:gh_mcp default 在 traces 2777 行/logs 9 行)⑤枚举失败降级放行(防呆不作新单点)⑥ooSearch 第 5 参 type 默认 logs 向后兼容⑦guardSql 三消费面全过(panel 现在不过,硬编码常量补守卫零成本)。
+
+**纪律**:防呆层任一失效必须有 REST 直打兜底道(带 type/org 不经客户端校验)——流名闸/org 闸/type 闸错判都伪装成"流不存在",REST 直打唯一证伪通道(eve 侧 --raw 开关,t79 侧 ooSearch 本就是 REST 直形)。
+
+**七 org 实测口径表(eve type 闸全验后)**:cc_telemetry 10 流(m8/l2,主 eve_ops_tools@logs+claude_code_*@metrics)· llm_telemetry 1 流(l1,主 llm_gateway_request)· gh_mcp 26 流(m23/t1/l1/md1,主 mcp_requests@metrics+default@traces)· vuln_db_server 4 流(主 vuln_db_api_requests@metrics)· harness_call 2 流(仅 traces+metadata,无 logs/metrics——span 面)· pve_mcp 4 流(主 pve_mcp_admin_requests@metrics)· rdg_telemetry 14 流(m10/l2/t1/md1)。metadata 面不开第四 streamType(OO 内部 trace 索引,稀释工具面)。
