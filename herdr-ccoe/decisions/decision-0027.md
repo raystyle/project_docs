@@ -69,3 +69,41 @@ tags: [decision, adr, vault, infisical, experiment]
 1. 首启 bootstrap(建管理员账号/首个 org)——写操作,待 owner 口径。完成后才能做 ENCRYPTION_KEY/AUTH_SECRET 的端到端加解密往返验证(boot 级 ok 已验)。
 2. SMTP 配置(若要邀请/告警邮件),值从现役金库取。
 3. 对外暴露面维持 tailnet-only;域名化/证书/反代另立单。
+
+
+
+## 试验观察面(2026-12-08 日间轮;owner 评价 + 本轮实测体验)
+
+> 本节只记**观察**,不改本 ADR 的 decision 段与 0006 的状态;三条触发器的结论仍待逐项落纸。
+
+### owner 原话(要点)
+
+「商业化气息太浓,没有 HashiCorp Vault 好用。」—— 评的是**产品形态**,不是我们的用法错误。
+
+### 支撑该判断的实测证据(本轮亲测)
+
+1. **路径级 ACL / 角色 / IP 白名单被 plan 卡在社区版之外**:项目级成员只有粗粒度角色(admin / member 等),路径条件、时间条件、IP 白名单属企业面 ⇒ 直接对应 0006 触发器②(按路径 ACL)在社区版**不成立**。
+2. **API 面版本混杂、死路由多**:v1/v2/v3 并存且大量 404/500 —— `/api/v2/workspaces`、`/api/v3/projects`、`/api/v1/workspace/{id}/environments` 均死;建项目实际在 `/api/v1/projects`(`POST /api/v1/workspace` 404),而文档侧多处指向 workspace;`DELETE /api/v3/secrets/raw/{name}` query 形 422,必须走 batch body 形。
+3. **登录形混乱**:username 与 email 两条登录面并存;UCS 只吃驼峰 `clientId/clientSecret`(snake_case 422)。
+4. **机器身份只有 UCS 一条可用道**:K8s / GCP / Azure / AWS / OIDC Auth 全属企业面或无对应身份面;SSO / LDAP / SCIM 同理 —— 排除表已写进 `app/agent/lib/infisical-core.ts` 文件头,防止后来人重复评估。
+
+判读:**「核心能力留企业版」的形态明确**。社区版实际可用面 ≈ 「多项目多环境的静态密钥存储 + 一条 UCS 机器身份」,比现役 SOPS 多出的主要是**分发便利**,而不是 0006 触发器要的「动态凭据 / 细粒度 ACL」。
+
+### 换底的架构冗余(本试验的实际收获之一)
+
+- **SOPS 唯一真源,Infisical 只是分发副本** ⇒ 换底成本被压到「重写 API 层」:34 键同步逻辑、8 个工具面、cron 全复用。
+- 接缝已经是对的:`ccoe_cli/src/core/infisical-sync.ts` 里**纯逻辑**(键表 / 读取作用域 / `buildSyncDiff` / diff 面)与**传输面**(token 解析 / apply / prune)分离 —— 换后端只替换传输面那几个函数 + `infisical-core` 的 API 层。
+- 这也正是 sync-infisical「案 2」的价值:**它验证的是「单向幂等同步」这个与后端无关的机制**,不是验证 Infisical 这个产品。
+
+### 挂账:HashiCorp Vault 自托管作为替代(未立项、不预研、不排期)
+
+- 依据(t3x 侧记录):Vault community(MPL)单机够用;**KV v2 引擎 + AppRole 机器身份 + policy ACL 均在社区版**,恰好补上 Infisical 社区版的三个短板(路径级 ACL / 机器身份单一 / API 面混乱)。
+- 触发条件:**owner 表态要换时再立项**。本 ADR 不做任何动作。
+
+## 实施状态(第 2 段,2026-12-08 日间轮)
+
+- bootstrap 完成(前节待办①已闭环);项目 `ccoe`(slug `ccoe-main`,id `7f2cec79-9720-43e5-8f10-280e98933686`)按 **API 原生形**重建(3 env + 3 root folder + membership),当初的 DB 手工行已清(根因 = 缺 project 级 membership 行 + 缺 env root folder);全库备份 `/opt/infisical/backup/infisical-full-20261208-122407.sql.gz`(193513B)。
+- 分发副本:**SOPS 53 键 = 迁出 34(33 SOPS + `rdg_api_key` 文件) + 留守 20**,逐键长度对拍 `match 34 / mismatch 0`,幂等复跑 `updated=34`;`--env` 口径 = **prod**(生产在役凭据不放 dev)。
+- 域名:`infisical.ts.d3fend.cn` 提级(headscale extra-records 热载 + fleet-proxy 反代 `100.64.0.5:8080`,**零重启**;实探 200 / 23472),登记面 domain 已入册。
+- 同步器:`ccoe vault sync-infisical` 三档(dry-run diff 面 / apply 幂等 / prune 显式)已落并经真跑验收;`rdg_api_key` 归 `unmanaged` 类(永不被 prune)。
+- 仍挂:SMTP 未配;`ENCRYPTION_KEY` 形态偏差未处置(升级前必复核);对外暴露维持 tailnet-only + 反代域名。
