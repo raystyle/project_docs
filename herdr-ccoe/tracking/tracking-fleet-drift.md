@@ -103,3 +103,9 @@
 
 
 **注记(ssh 统一案,t3x 修正)**:fleet.ts 锚点两仓差异——herdr-ccoe = commands/fleet.ts 单体(sshJson L44-46);ai-ccoe/eve-ccoe = core/fleet-core.ts(L44/L46 真消费点)+ commands/fleet.ts citty 薄壳重构形。两仓同源不同构,引用锚须标明属仓。lan-linux 侧 omc→fleet 兼容软链一周期(在飞过渡)。
+
+## 未决补记(2026-12-08 目录改名轮,eve 记)
+
+- **glkvm tsaddr 两册口径不一致(登记漂移苗头,未收口)**:资产册 `glkvm.tsaddr` 仍写 `100.64.0.7`,而服务登记 `glkvm-tailnet` 条目 note 记「2026-12-08 节点重建后新 IP 100.64.0.14,旧 0.7 已作废」。改名轮终验时 `assets` 13/13 在线、`glkvm-tailnet` probe ok,**是靠名形归一(normTailnetName)兜底**才没塌成 fail;一旦某条消费路径只走 tsaddr 强键(如 tailnet 对齐、探活首目标优先序),就会指向已作废 IP。处置:**下轮按 tsaddr 强键对拍收口**,以源机 `tailscale status --json` 实况为准定改哪一册;标识字段(tsaddr)改动属须回 t29 报备项,不在自走面。口径提醒:`assets_online: null` = 取数失败,`0` = 真离线,两者不许混读。
+
+- **本笔记实名待对齐**:上文「未决 / 容量告警」两节仍用旧名 `glmkvm` / `openwrt`;资产册实名已入册为 `glkvm` / `immortalwrt`(域名 `glkvm.ts.d3fend.cn` / `openwrt.ts.d3fend.cn` 保留不改)。属队列里的「别名对齐」项,本笔记随该轮一并换名,本轮不动。
