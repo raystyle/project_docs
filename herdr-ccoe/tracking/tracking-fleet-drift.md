@@ -89,3 +89,14 @@
 **t79 立场(已交底 eve)**:协助不阻塞,三件——①金库全景交底(~/.ccoe 多机副本,60+ 键,唯一消费 CLI = ccoe_cli vault.ts loadVaultTree,消费点散 costs/openobserve/observe/fleet);②决策轨迹须留:ADR-0006 翻案要在 vault 落新决策(更新 0006 或另立);③迁移设计稿先行:Infisical 项目结构映射现有键 + loadVaultTree 兼容层 + 双轨灰度期——金库是真源,断 loadVaultTree 即炸 fleet,一把梭哈不可接受。
 
 **待 eve**:迁移设计稿(vault 评审)→ 双轨灰度 → 切换。旧 SOPS+age 副本在切换验证前不撤。
+
+
+## ssh/机器接入面三机统一(2026-12-08,t29/t3x 派单,t79+t29 分工收口)
+
+**三键正形(三机一致)**:`id_ed25519`(人机)/ `id_ed25519_fleet`(自动化,omc/actl 同物异名实勘定名)/ `github_id_ed25519`(repo,真源 lan-win)。设备键(immortalwrt/routeos)= 目标侧认钥约束注记,非家族;rasa_geelib 遗留清档 .archive/。
+
+**落地**:win(fleet 改名+config 5 处+HashKnownHosts+备份 .archive/config.bak-20261208)/ mac(8 处替换+omc 归档+14 Host 全绿)/ lan-linux(2 处+glkvm 实弹通)。fleet 命令全链实弹(19+5+6 容器)。
+
+**两册边界定案(判例)**:ssh config 管"怎么连"(fleet.ts:44 别名消费+BatchMode),hc machine 册管"hc 管辖面"——不合并,连接层与 agent 运行时解耦(tc-bj 失联时 ssh 面全死带外道可救的价值);8 台不在册零影响,按需单台入。
+
+**待办**:③known_hosts 重置渲染脚本(t29 备,金库 ssh_host_fingerprints TOFU 键 owner TTY 面后)④config 模板入 ccoe_cli/infra/(角色代称形,跟 t3x registry 迁移同窗)。
