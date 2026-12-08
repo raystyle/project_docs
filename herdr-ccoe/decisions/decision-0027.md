@@ -107,3 +107,12 @@ tags: [decision, adr, vault, infisical, experiment]
 - 域名:`infisical.ts.d3fend.cn` 提级(headscale extra-records 热载 + fleet-proxy 反代 `100.64.0.5:8080`,**零重启**;实探 200 / 23472),登记面 domain 已入册。
 - 同步器:`ccoe vault sync-infisical` 三档(dry-run diff 面 / apply 幂等 / prune 显式)已落并经真跑验收;`rdg_api_key` 归 `unmanaged` 类(永不被 prune)。
 - 仍挂:SMTP 未配;`ENCRYPTION_KEY` 形态偏差未处置(升级前必复核);对外暴露维持 tailnet-only + 反代域名。
+
+
+
+### 挂账补充 · Vault 的 TS 生态道(2026-12-08,owner 供线;并入上面「试验观察面 → 挂账」节,同样**不立项**)
+
+- 情报:hashicorp 官方有 **vault-client-typescript**(`github.com/hashicorp/vault-client-typescript`,**MPL-2.0**),仍在维护但活跃度一般、star 少;官方主力是 **Go / Python SDK**,TS 属**二线维护**。
+- 对换底评估的实际影响:若走 Vault,TS 侧有官方 SDK 可用但**成熟度一般**;真正的备选是**直接打 HTTP API** —— Vault 的 REST 面非常稳定,**KV v2 就是 CRUD**,而我们 `infisical-core` 这种**薄 HTTP 层**的写法可以平移,**不强依赖 SDK**。
+- 判读:换底成本清单里「SDK 成熟度」这一项**不构成阻塞** —— 主路 = 薄 HTTP 层 + REST,SDK 只当作可选项(有则用、无则自己封一层)。这也反向印证了当前的接缝设计是对的:把能力压在 **API 层**而不是某个客户端库上,换底才是「重写传输面几个函数」而不是「换一套依赖生态」。
+- 状态:仍为**未立项 / 不预研 / 不排期**,触发条件 = owner 表态。
