@@ -150,3 +150,14 @@
 - **主机层干净**:dmesg 无 oom-killer / 无盘满 / 无 ext4 错;`/` 40G 用 31%。`RestartCount=0 / ExitCode=0 / OOMKilled=false` ⇒ 人为/编排重启,非崩溃非 OOM。
 - **oob 三条实况与裁定一致**:`dns-oob` `is-enabled=disabled / is-active=inactive`;`poc-web` `Exited(0)` 且 `RestartPolicy=no`、无 compose labels;本机 53/9999/8080 均 closed、`ss` 空。**但有个残留口子**:`dns-oob.service` 的 vendor preset 仍为 `enabled`(`list-unit-files` 显示 disabled/enabled),将来跑 `systemctl preset-all` 会被重新置 enabled → 硬保障需 `systemctl mask`(待批)。
 - **可观察性缺口**:本次 7 分钟全靠用户侧报障才发现——探活面只有 TCP,`hs.d3fend.cn/derp` 需要一条 **426 断言**才能提前发现(建议项,未做)。
+
+
+
+### 技术结论封案 · headscale 8080 为何必须绑 0.0.0.0(2026-12-08,t29 实测定论;入档备查)
+
+- 实测拓扑:registry-caddy 是**容器网络**客户端,其 upstream 指向 `172.19.0.1:8080`(**docker 网桥网关**);而 headscale 是**host 网络**模式。
+- 因此:headscale 一旦改绑 `127.0.0.1:8080` 或 `100.64.0.8:8080`,网桥网关的 8080 就**无人听** → Caddy upstream 失败 → `/derp` 与 `/machine/map` 同时 502 → 单点 DERP 断、全云机 relay 断。**与 12:24 事故同型,不是偶发。**
+- 真要收私网的唯一正解(本次不移):把 headscale 也改成容器网络模式,让 caddy upstream 走**服务名**;隔离才成立。
+- 裁定:为一个单点 DERP 做这个改造**不值得**(动 DERP = 动全网),所以**封案不动**。
+- 现状即安全且稳:headscale 绑 `0.0.0.0:8080` + 云防火墙**无 8080 放行规则** ⇒ 公网不可达,安全由防火墙层兜底。
+- 判例联动:`bind_change/upstream_enum`(改绑定先枚举消费方)。本结论是该判例的反向注记 —— **有些绑定看上去是改宽了,实际是消费方拓扑决定的唯一可行面**;收窄前必须先改拓扑,否则就是给自己造断网。
