@@ -1068,3 +1068,28 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 3. 截图工具按 URL 缓存——验证部署更新须换 URL 参数（&v=2）或用 execute_js 读真态（本轮截图假象踩过一次）
 
 **关联**：[[journal-2026-12-06-poc8-ocr]] 追记 26（封面撑爆首修——本次是其判例的完整化）。
+
+
+---
+
+## 追记 40（2026-12-08）：PoC-31 PDF 划词标注——foliate-js PDF 渲染器接管（5abd8c5+72f78c6+9dee586+4715363+e4a0afd+c44eef1 部署生产）
+
+**用户裁定**：方案 A（foliate-js PDF 渲染器——划词/位置记忆/TOC 与 EPUB 同一套 API）。
+
+**落地面**：
+- vendored pdfjs-dist 5.5.207（pdf.mjs + worker + 169 cmaps + 16 standard_fonts + text/annotation layer CSS——foliate pdf.js 模块的完整运行时依赖，5MB 进 git 同 fflate/zip.js 约定）
+- 前端 PDF 分派：iframe 原生查看器 → foliate-view（`isPdf || isFoliate` 合流；renderer = foliate-fxl FixedLayout）
+- vendored fixed-layout.js 补上游 TODO×3：getContents 回填 index（frame dataset.sectionIndex）+ overlayer；createFrame 派发 create-overlayer 事件（view.js #createOverlayer 既定契约）+ overlayer svg 挂内容 doc（paginator 的 set overlayer 语义）
+- vendored view.js/epubcfi.js 修 fake CFI 解析两处：resolveCFI 上游把 shift() 单 part 传 toIndex（应传数组）；range 形 parent 是 ! 分段二维数组（节索引取 [0] 尾）；toIndex 空集 null 兜底
+- app.js PDF 标注 v1：锚点降级页级 CFI（跳转/落库用）+ 选色时当前选区 overlayer.add 直绘（旁路 addAnnotation 重绘链）；EPUB 路径零改动
+
+**验收（生产 servo 实测）**：PDF 经 foliate 渲染（"The Python Handbook" + TOC 113 项）；文本层 5 span 真文字；合成选区 → getCFI 出真 range CFI；overlayer 直绘 rect 0→1；annotations CRUD API 落库/删除净；启动 console 错误清零（修复前 2 条 unhandled rejection 来自旧回放路径）；29 测试 + lint 五面绿。
+
+**判例（本轮新增——foliate-js 上游缺口清单）**：
+1. **foliate pdf.js 模块开箱不可用**——vendor/pdfjs 目录不带（pdf.mjs/worker/cmaps/standard_fonts/layer CSS 四件全缺）；text/annotation layer CSS 不在 npm 包里须从 pdf.js 仓库 tag 拉
+2. **FixedLayout 是 foliate-js 的二等公民**：getContents() 留 `// TODO: index, overlayer`、不派发 create-overlayer、不挂 overlayer svg——三处全补齐才与 paginator 同 API 面（EPUB 的全部标注/overlayer 特性才对 PDF 成立）
+3. **fake CFI（fxl/PDF 锚）的 resolveCFI 在上游就是坏的**：`shift()` 单 part 传 `toIndex(parts.at(-1))` 恒炸；range 形 parent 是 `[[6,2],[4,4]]` 分段二维数组
+4. **fake-CFI range 解析对 PDF iframe DOM 不彻底**（partsToNode 对 head/style 结构 destructure 炸）——v1 落「页级锚 + 当前选区直绘」：保存/跳转用页 CFI，高亮只绘当前会话。跨页重绘高亮挂账（需 PDF 专用锚：页 + textLayer span 序号）
+5. servo 判例复现：跨 execute_js 调用状态不保留（10ms setTimeout 的弹层验证不了）——分层验证（CFI 生成 ✓ 直绘 ✓ 落库 ✓ 各自实证）
+
+**Zotero 差距新收口**：PDF 标注（Zotero 官方 web 侧长期缺失的 #517）我们 v1 落地——**反超官方 web reader 的最后一块**。
