@@ -116,3 +116,16 @@ tags: [decision, adr, vault, infisical, experiment]
 - 对换底评估的实际影响:若走 Vault,TS 侧有官方 SDK 可用但**成熟度一般**;真正的备选是**直接打 HTTP API** —— Vault 的 REST 面非常稳定,**KV v2 就是 CRUD**,而我们 `infisical-core` 这种**薄 HTTP 层**的写法可以平移,**不强依赖 SDK**。
 - 判读:换底成本清单里「SDK 成熟度」这一项**不构成阻塞** —— 主路 = 薄 HTTP 层 + REST,SDK 只当作可选项(有则用、无则自己封一层)。这也反向印证了当前的接缝设计是对的:把能力压在 **API 层**而不是某个客户端库上,换底才是「重写传输面几个函数」而不是「换一套依赖生态」。
 - 状态:仍为**未立项 / 不预研 / 不排期**,触发条件 = owner 表态。
+
+
+
+### 勘误 · Vault 许可证口径更正(2026-12-08,以 blob 级实读为准)
+
+- **上文「试验观察面 → 挂账」节里写的「Vault community(MPL)单机够用」应读作本勘误**:Vault 自 **1.15.0** 起为 **BUSL-1.1**(Business Source License),**不是 MPL-2.0**。
+- 证据:`github.com/hashicorp/vault` 主分支 `LICENSE`(blob `9017076a38c3`,92 行)——`Licensor: International Business Machines Corporation (IBM)`、`Licensed Work: Vault Version 1.15.0 or later`、`Change License: MPL 2.0`、`Change Date: Four years from the date the Licensed Work is published`。
+- Additional Use Grant(原文要点):允许 production use,前提是不将 Vault 作为托管/嵌入形态提供给第三方与 IBM 付费版竞争;并明写 `Hosting or using the Licensed Work(s) for internal purposes within an organization is not considered a competitive offering`。
+- 三条判读(定稿):
+  1. **内部自托管被覆盖**——单 org 内部凭据面、不对外卖托管 ⇒ 落在 Grant 内,合规可用;
+  2. **它不是 OSI 开源许可**——不得对外宣称「开源 / MPL-2.0」;
+  3. **产品形态红线**——将来若把 Vault 嵌进对外产品/托管服务即触发商业许可;另「四年 Change Date」意味着 1.15+ 任何版本都需等四年才转 MPL。
+- 处理方式说明:本 ADR 为共享文档且仍在滚动更新,故以**勘误节**而非改写原行方式更正(保留口径变迁轨迹,避免整篇重写带来的覆盖风险);**冲突时以本节为准**。
