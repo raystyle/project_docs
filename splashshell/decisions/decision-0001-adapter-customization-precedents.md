@@ -33,3 +33,9 @@ SplashShell fork(raystyle/SplashShell)需要让用户在应用数据目录自定
 - 负面/成本:外部覆盖 YAML 必须是全量定义(无增量 patch),升级 fork 时需与内嵌 YAML 人工对齐;`SPLASHSHELL_PRELOAD` 是约定不是 schema 字段,新脚本型适配器要自觉实现;重库预载推迟 ready(prompt_start 不限时等待,天然免疫但不报错)。
 - 测试锚(下轮 refine 验证):`--test` 内 18 项新断言(优先级 6 + 缺目录 3 + 机制内容门 9);`--adapter-tests` 契约 python 6 / node 5 / bun 6 / pwsh 9;端到端预载四家 + SPLASHSHELL_ADAPTERS_DIR 全链路已验。
 - 实现落点:master @ 1bc487a + 33eb900(机制与先例修复)、测试 commit(本轮);上游同步时 npm/ 与 release.yml 保持零改动。
+
+## 改名判例(2026-12-08,t7x 通告)
+
+SplashShell → **ActShell**(CodeAct + Shell):GitHub raystyle/ActShell(旧 URL 重定向)、本地 D:\repos\actshell、二进制 actshell.exe 0.16.0(tag act-v*)、env ACTSHELL_PRELOAD/ACTSHELL_ADAPTERS_DIR、配置 ~/.actshell/、部署 %LOCALAPPDATA%\Programs\actshell。改名提交 f3fd649。
+
+**对 vault 的意义**:本笔记域(splashshell/)与 [[decision-0022-uv-only-managed-python]]、[[tracking-tailnet-domains]] 里的 "SplashShell" 是改名前历史语境——引用时知道它就是 ActShell 即可,**不做批量改名**(vault 是 append-only 历史,改名会断 [[wikilink]] 语义);新笔记一律用 ActShell 名。三仓 runtime 统一标准(2026-12-07 定稿)的第三仓即此仓。
