@@ -80,3 +80,16 @@ tailnet(mesh 对等/在线判定,只读)/ intranet(主机 ops/路由器/ACL,**�
 ### 运行态发现(下轮 refine 候选)
 
 ① tailnet 探针面 12 host 全 no-reply(ccoe_tailnet_status 数据 vs 资产面 online 不一致——探针侧故障疑点);② ccoe_vault_status 工具返回体不含键名分组(数据缺口,不臆造如实报);③ esbuild INEFFECTIVE_DYNAMIC_IMPORT 信息级提示(动静导入并存)。
+
+
+## 验收测试记录(2026-12-08,TUI 对话式四组,全过)
+
+用户裁定:"验收测试需要 eve 用 herdr 工具回复我们,对话式的测试"——验收形=对话回路(hc send 派题 → eve 答题 → hc_send 主动回报 t29),非单屏读。另裁:旧 herdr 多路复用器退役(launchd com.herdr.server bootout + plist 改名 .disabled 可逆),窗口系统唯一 = herdr-core(hc)。
+
+- **A 巡检自测**:42 工具合计;口径差判断(assets_online=0 是资产面不做探活;services 43 vs ok 30 差 13 属 skip)——提示词泛化原则活体生效
+- **B 通信中枢**:hc_doc_set v0→1 / get 读回一致 / events 3s 窗收事件(含 t29 发送实况)/ machine_list=0(揪出机册空缺口)
+- **C 对话回路**:eve 经 hc_send 主动发 B 组结论到 t29(消息原文直达用户)+ doc 落盘 ops-report-b——双向闭环铁证
+- **D 跨机执行**:机册接 5 台(lan-linux/win/linux2/ubuntu/pve connected)→ hc_exec --on docker ps 容器名全对 / hc_file_read 跨机读 compose(注释头不误判,补 grep 定位 services:15 行才收结论——单源不判原则第二次活体)
+- eve 跑台:t2r(agent-tui,hc 常驻),模型 ds-cx-flash@overcast,每轮 6-10s
+
+判例:**验收测试形 = 对话回路**(测试者与被测 agent 双向消息,非单屏读)——ccoe fleet 的验收标准形。web_search 已禁用(f82353d);提示词去过拟合(8def578):具体实战案例归 skill/vault,系统提示词只放泛化原则(案例会过时,原则不会,且提示词每轮计费)。
