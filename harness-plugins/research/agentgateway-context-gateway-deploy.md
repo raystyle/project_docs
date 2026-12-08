@@ -37,3 +37,10 @@ SID=$(curl -s -i -X POST http://lan-linux:3900/mcp -H "Content-Type: application
 ```
 
 关联:[[github-reverse-proxy-download-path]](下载道)· [[decision-0024-herdr-file-doc-replace-share-files]](share 分工判例同轮)。
+
+## 客户端切换预案(网关上线后执行)
+
+- `plugins/mcps/.mcp.json`:删 gh-mcp/brain-md 两条,加 `context-gateway: http://lan-linux:3900/mcp` 一条(openobserve/servo-fetch 保持);herdr-ccoe `.mcp.json`:删 opengist/brain-md 两条,加同条
+- 工具名迁移(前缀化):gh-research skill 12 处(`search_code`→`gh_search_code` 等)、brain-md skill 26 处(`read_note`→`brainmd_read_note` 等)
+- mcp-registry skill 五步加 server 节改写网关管理形;CLAUDE.md 概念速查行同步
+- 触发条件:lan-linux 网关 systemd 起服 + 远端三 target 握手验证绿 → 一把切 + 会话重启验收
