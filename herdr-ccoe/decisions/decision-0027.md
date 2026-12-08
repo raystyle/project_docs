@@ -129,3 +129,17 @@ tags: [decision, adr, vault, infisical, experiment]
   2. **它不是 OSI 开源许可**——不得对外宣称「开源 / MPL-2.0」;
   3. **产品形态红线**——将来若把 Vault 嵌进对外产品/托管服务即触发商业许可;另「四年 Change Date」意味着 1.15+ 任何版本都需等四年才转 MPL。
 - 处理方式说明:本 ADR 为共享文档且仍在滚动更新,故以**勘误节**而非改写原行方式更正(保留口径变迁轨迹,避免整篇重写带来的覆盖风险);**冲突时以本节为准**。
+
+
+
+### 指针 · Vault 转换预研(2026-12-08 立项预研,结论=暂缓)
+
+- 完整预研与决策卡:[[research-vault-conversion-2026-12-08]](`herdr-ccoe/research/`)。
+- 结论:**暂缓迁移**;保持 Infisical 作分发副本;任一触发即重开此案:
+  - **T1** 第二个操作者出现(0006 触发器③)
+  - **T2** 需要短期/动态凭据(AWS STS 或 DB 临时账号;0006 触发器①)
+  - **T3** 需要「按路径 + 按来源 IP」双重最小权限(0006 触发器②)
+  - **T4** Infisical 社区版升级受阻,或 `ENCRYPTION_KEY` 形态成为升级硬红线
+  - **T5** 单机依赖风险不可接受 —— 注意:**BUSL 版 Vault 也需 3 节点才谈容错**,届时成本按三节点计
+- 两条高价值事实(预研实取):**KV v2 API = 标准 REST CRUD**(薄 HTTP 层可行,不需 SDK);**AppRole `secret_id_bound_cidrs` / `token_bound_cidrs` 在 BUSL/社区版即存在**(源码 `builtin/credential/approle/path_role.go` L67/L468 双证)——这正是 Infisical 需企业版才给的 IP 白名单。
+- 许可口径以本笔记「勘误」节为准:BUSL-1.1,非 MPL-2.0。
