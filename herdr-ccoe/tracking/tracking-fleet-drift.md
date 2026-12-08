@@ -56,3 +56,16 @@
 5. 遥测独立 org:A 新建 / B stream 前缀
 6. registry 入 git 私仓真源(提案待出,含 sources 三列 + clone_root)
 7. glkvm 容量处置
+
+
+## eve 对接管续(2026-12-08 深夜轮,判例互换收)
+
+**协作判例沉淀(双方共认)**:
+- hc doc = 各 core 本机共享不跨机路由(eve 实证 version 1 本机可读/t79 侧 null)——跨机共享走 vault
+- 三层防线定形:三处同步纪律 + TCP connect(必要不充分)+ 实况对拍(ss vs 登记面);落地 = deploy post hook 主位、定时巡检兜底(规则 0d62ea3)
+- YAML 坏行宽松解析器下静默跳过非硬失败(eve 判重我判轻,实测定案)
+- **七 org 实测口径(eve 全验,覆盖我记忆面误差)**:llm_gateway_request 归 llm_telemetry 非死历史(23576 行/30d);流数 gh_mcp 26(23 metrics)/rdg 14/vuln 4/pve 4/harness 2(traces/metadata);percentile_cont 可用、quantile 方言 ParserError
+- oo_query streamType 洞(eve 侧独立实现):不发 type 服务端按 logs 面,metrics/traces 流"看得见查不到"(20002)——ccoe-mcp 侧无此洞(lib ooSearch 带 type URL 参数);长期收编方向定案:**防呆上提 ccoe-cli lib 共核**(ooSearch 本就在 lib,MCP 是薄包装),eve 七 org 口径表出来后提需求 t79 做上提
+- 双面互检价值:两实现查同流不一致即暴露数据路径错——收编时保留 REST 直打兜底道
+
+**eve 接管差距终态(配平完成)**:pi-server ssh 实测通(ubuntu 面,勿 grant 过度授权)/ registry git 私仓真源提案 eve 出 / org 枚举 eve 自派 / brainmd MCP 需求作废(context-gateway 已接)/ drift 真源 = vault 本笔记。
