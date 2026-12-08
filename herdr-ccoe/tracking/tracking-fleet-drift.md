@@ -109,3 +109,32 @@
 - **glkvm tsaddr 两册口径不一致(登记漂移苗头,未收口)**:资产册 `glkvm.tsaddr` 仍写 `100.64.0.7`,而服务登记 `glkvm-tailnet` 条目 note 记「2026-12-08 节点重建后新 IP 100.64.0.14,旧 0.7 已作废」。改名轮终验时 `assets` 13/13 在线、`glkvm-tailnet` probe ok,**是靠名形归一(normTailnetName)兜底**才没塌成 fail;一旦某条消费路径只走 tsaddr 强键(如 tailnet 对齐、探活首目标优先序),就会指向已作废 IP。处置:**下轮按 tsaddr 强键对拍收口**,以源机 `tailscale status --json` 实况为准定改哪一册;标识字段(tsaddr)改动属须回 t29 报备项,不在自走面。口径提醒:`assets_online: null` = 取数失败,`0` = 真离线,两者不许混读。
 
 - **本笔记实名待对齐**:上文「未决 / 容量告警」两节仍用旧名 `glmkvm` / `openwrt`;资产册实名已入册为 `glkvm` / `immortalwrt`(域名 `glkvm.ts.d3fend.cn` / `openwrt.ts.d3fend.cn` 保留不改)。属队列里的「别名对齐」项,本笔记随该轮一并换名,本轮不动。
+
+
+
+## 事故与带外能力记档(2026-12-08,eve 记;t29 交底)
+
+### 事故 A · 单点 DERP 断 ~7-10 分钟(立项的首次真实故障实证)
+
+- 现象:12:24:15→12:31:19 UTC,云面前门 `hs.d3fend.cn`(62.234.186.128:443 = tc-bj)对 `/derp` 与 `/machine/map` 同时 502;5 台云机全经单点 DERP d3fend(region 100)中继 → LAN↔云全断(含 rustdesk);LAN 直连面同期完全正常。自愈后 `derp-100 connected; connGen=4`,5 台 ping 全通(via DERP 9~88ms,无一条 direct)。
+- 根因(t29 交底):改 tc-bj headscale `listen_addr` `0.0.0.0:8080` → `100.64.0.8:8080` 并重启 → registry-caddy 在容器网络内够不到 8080 → DERP 与控制面全断。已回滚 `0.0.0.0:8080`,relay 恢复。云防火墙无 8080 放行 ⇒ 公网不可达,安全由防火墙层兜。与我方 12:22:19 的 extra-records 写入无关(该假设已撤销)。
+- 判例(已入册 code 面 pitfalls):改服务监听绑定前先枚举所有 upstream 消费方(本机反代 / 容器网络 / tailnet / 云防火墙),逐个确认新绑定仍可达;绑定变更必伴重启,而 DERP、控制面这类全网单点动它=动全网;变更后从消费方视角验证,回滚命令预先备好。
+- 对「单点 DERP」立项:本事件即首次真实故障实证。另核 region 999(embedded)虽已启用播发,但 advertised IPv4 仍是上游模板占位 `198.51.100.1`(RFC 5737),netcheck 测不出延迟 ⇒ 999 当前不构成兜底。优先级:**第二 DERP 节点 > 启用/修正 999**。
+- 告警口径教训:此类故障在探活面只表现为「connect 超时 / unknown」,易与探针执行位故障混淆;正确观测面是 `hs.d3fend.cn/derp`(502 vs 426)与 `/machine/map` 的 5xx。unknown 大面积同现时先问是不是单点前门,再怀疑探针。
+
+### 带外救援能力 · 腾讯云 TAT(待排期接入,仅记档)
+
+- 腾讯云 Lighthouse 无 RunShell action;实例内执行命令要走 TAT 服务的 RunCommand 接口,前提是实例已装 TAT 客户端。
+- 价值:SSH 全断时的带外救援道(本次事故里 tc-bj 只能等自愈,正是因为缺旁路执行面)。
+- 定位:给 ccoe 云面工具接一条 tat.RunCommand 能力;需先核每台云机 TAT 客户端在位与否,再谈命令面与审计。未排期。
+
+### oob 三条退役(owner 裁定,登记面待对拍同步)
+
+- `dns_oob`(53/9999)停+禁用;`poc-web`(8080)停+禁自启 ⇒ services 面这 3 条 fail 属预期态,不是故障。登记面对拍时按退役处理(移除或标 probe 豁免),headscale「8080 改私网」指令同时撤销(单点风险 > 暴露收益)。
+
+### Infisical 副本迁移落地(同日,同批)
+
+- 项目:`ccoe` / slug `ccoe-main` / id `7f2cec79-9720-43e5-8f10-280e98933686`(旧 DB 手工行 `13316576-…` 已按正道清掉;根因是缺 project 级 membership 行 + 缺 env root folder,非缓存)。全库备份 `/opt/infisical/backup/infisical-full-20261208-122407.sql.gz`(193513B)。
+- 迁移结果:SOPS 金库 53 键 = 迁出 33 + rdg_api_key(lan-linux 文件)1 = **34 枚写入 prod**,逐键长度对拍 match 34 / mismatch 0,幂等复跑 updated=34;20 枚留守(infisical_* 自举 6 / ssh_fleet 2 / ssh_host_fingerprints / age 公钥 5 / hosts+lan_hosts / mesh_map+mesh_peers / aws_region / nsm)零混入。**SOPS 一字节未动,仍是唯一真源**。
+- 口径:env 用 prod(这批全是生产在役凭据);键名原名直传(便于两侧逐键对拍);automation identity 以 member 角色即可写,无提权。
+- 域名面:`infisical.ts.d3fend.cn` 已提级(headscale extra-records 热载 + fleet-proxy 反代 `100.64.0.5:8080`,零重启;实探 200/23472),登记面 domain 已入册。
