@@ -80,3 +80,12 @@
 **纪律**:防呆层任一失效必须有 REST 直打兜底道(带 type/org 不经客户端校验)——流名闸/org 闸/type 闸错判都伪装成"流不存在",REST 直打唯一证伪通道(eve 侧 --raw 开关,t79 侧 ooSearch 本就是 REST 直形)。
 
 **七 org 实测口径表(eve type 闸全验后)**:cc_telemetry 10 流(m8/l2,主 eve_ops_tools@logs+claude_code_*@metrics)· llm_telemetry 1 流(l1,主 llm_gateway_request)· gh_mcp 26 流(m23/t1/l1/md1,主 mcp_requests@metrics+default@traces)· vuln_db_server 4 流(主 vuln_db_api_requests@metrics)· harness_call 2 流(仅 traces+metadata,无 logs/metrics——span 面)· pve_mcp 4 流(主 pve_mcp_admin_requests@metrics)· rdg_telemetry 14 流(m10/l2/t1/md1)。metadata 面不开第四 streamType(OO 内部 trace 索引,稀释工具面)。
+
+
+## Infisical 统一接管金库(2026-12-08 用户裁定,eve-ccoe 执行中)
+
+**裁定**:用户决定 Infisical 线(lan-linux2:8080)统一接管现有 SOPS+age 金库——推翻 ADR-0006"SOPS+age 维持"裁定,触发器由 Infisical 能力满足(动态凭据/ACL/操作者面)。
+
+**t79 立场(已交底 eve)**:协助不阻塞,三件——①金库全景交底(~/.ccoe 多机副本,60+ 键,唯一消费 CLI = ccoe_cli vault.ts loadVaultTree,消费点散 costs/openobserve/observe/fleet);②决策轨迹须留:ADR-0006 翻案要在 vault 落新决策(更新 0006 或另立);③迁移设计稿先行:Infisical 项目结构映射现有键 + loadVaultTree 兼容层 + 双轨灰度期——金库是真源,断 loadVaultTree 即炸 fleet,一把梭哈不可接受。
+
+**待 eve**:迁移设计稿(vault 评审)→ 双轨灰度 → 切换。旧 SOPS+age 副本在切换验证前不撤。
