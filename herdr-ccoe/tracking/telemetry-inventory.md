@@ -135,3 +135,26 @@ tags: [tracking, telemetry, openobserve, fleet]
 - **org / 流增删照本表动**:新 org 先入表(§1)再接线;删流/建 org 属写面,须人批。
 - 每次变更后更新 §5 与对应行的「距今/判读」,并刷新取数 T0。
 - 与本笔记联动:`herdr-ccoe/tracking/tracking-fleet-drift.md`(服务/资产漂移)、`fleet-status` skill §2(读数跳变先查抖动)。
+
+## 7. MCP 组织面(与遥测管道分开记 —— owner 点名不许混)
+
+> 本节记的是「**MCP 组织/聚合面**」:它们决定 agent 侧能看见哪些工具、上游凭据放哪。
+> 与 §1~§3 的「**遥测 ingest 面**」(OTLP → OO org)是两回事:**同一个地址/同一台机上可以既有 MCP 面又有遥测面,但不是同一根管道。**
+
+| 网关 | 位 | 端口面 | 定位 | 与遥测的关系 |
+|---|---|---|---|---|
+| **agentgateway** | lan-linux2(100.64.0.5) | `15021` health/ready · `15020` metrics(`agentgateway_*`)· **`9100` MCP 联邦端点**(mcp.port,GET 回 406 需 `text/event-stream`)· `127.0.0.1:15000`(+`[::1]`)envoy 形 admin(仅 loopback) | **MCP 联邦**:把多个 MCP server 组织成单一端点,给 agent 侧一个入口 | **不是遥测管道**。它自己的 `agentgateway_*` 指标走 `:15020` 的 prometheus 抓取面,**不在七 org 的 OTLP 流里**;台账 §2 查不到它们属正常 |
+| **context-gateway** | lan-linux(100.64.0.4) | `3900`(MCP Streamable HTTP;验活 GET `/` 回 406) | **上下文/MCP 聚合**:52 工具,三上游 gh / brainmd / gist;客户端侧零认证,**上游凭据在网关侧 `.env`** | **不是遥测管道**。它提供的是「工具面」(含 brainmd 知识库写读、gist 写删),与 OTLP ingest 无关 |
+
+### 7.1 归因纪律(这次差点混掉的地方)
+
+- **「CC 的遥测管道」与「CC 的 MCP 消费面」是两条独立链路**:遥测 = harness-plugins 插件 env 里的 `OTEL_*` → `http://lan-linux:5080/api/cc_telemetry`(见 §3.1);MCP 消费 = 客户端连哪个 MCP 网关(agentgateway 联邦端点 / context-gateway 聚合面)。**不能用「装了 MCP 网关」去解释「为什么有 claude_code_* metrics」**,反之也不行。
+- 台账归因顺序固定为三步:①先看**流在哪个 org**(定属主)→ ②再看**谁在推**(进程/exporter/插件 env)→ ③最后才看**它消费什么**(MCP 网关/HTTP/文件)。跳过②直接用③解释,就会把 MCP 组织面当成遥测管道。
+- **待核项(未验,别当结论)**:context-gateway 是否为 CC 侧 MCP 消费的实际组织面(harness 插件是否配了它)—— 本轮只查了遥测面,没查 MCP 面;要定这条得另查插件/客户端配置里的 MCP server 清单。
+
+### 7.2 两面的凭据边界
+
+| 面 | 凭据位置 | 纪律 |
+|---|---|---|
+| 遥测 ingest | OO root / ingest header(部署面 env:`OO_ROOT_EMAIL` / `OO_ROOT_PASSWORD` / `OO_INGEST_HEADERS`) | 任何面只能引用变量,**禁止 `ps -E` / `ps eww` / `/proc/<pid>/environ` 整行输出**;取 env 只报键名 + 长度 |
+| MCP 网关 | context-gateway 侧 `.env`(`GH_MCP_BEARER_TOKEN` / `GIST_API_KEY`,明文 0600,待收金库)`;agentgateway 侧同形 | 客户端侧零认证,攻击面 = 尾网内任一进程(已按「尾网可信但服务最小暴露」基线接受) |
