@@ -1042,3 +1042,29 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 4. OO dashboard PUT 判例：body 顶层要 title（无 v8 包裹）；panel queries 的 `fields.stream/stream_type` 必填（三道 500 报错逐一破：missing hash → should have title → missing field stream）；hash 走 `?hash=` query 参数从 GET 响应取
 
 **PoC-9 遥测三信号全闭环**：logs ✓ traces ✓ metrics ✓ + dashboard 双 tab。rdg-mcp 遥测战役收官——剩余挂账仅 Bearer 认证（用户裁定先不做）与 P3 项。
+
+
+---
+
+## 追记 39（2026-12-08）：PoC-30 封面视图整页乱修复（779cb87+cf160d2+4d94630 部署生产）
+
+**用户报告**：「封面视图还是一团乱」「整个网页都是乱的」。
+
+**诊断链（servo 实测 + 逐层隔离）**：
+1. 布局探针：`body.cover` 态下 computed `display` 从 grid **翻转为 flex**（无任何 CSS/JS 规则指使）——三栏炸成流式堆叠（top 在页面中部 y=378、宽 710）
+2. 强制 `body.style.display='grid'` inline 即刻恢复三栏——实锤引擎样式重算 bug（servo 系：body class 切换触发）
+3. 构建产物 CSS/JS 全文扫描排除人为覆写；列表视图（无 class 切换）从不触发
+
+**修复三件（全引擎兼容形）**：
+1. **三层钳制完整化**（PoC-26 判例）：`#list`/`.book`/`.covers` 全部 `min-height:0; min-width:0` + `align-content:start`
+2. **封面比例换 padding-top hack**：`aspect-ratio:3/4` → `.cover::before { padding-top:133.33% }` + 子元素（inner/spine/cb/img）全绝对定位——servo 对 flex item 的 aspect-ratio 不生效（此前封面高塌缩成内容高 74-185px 不等的根因）；修复后全引擎精确 0.75
+3. **servo grid 翻转兜底**：`pinBodyGrid()` 在 setView/applyCols 后 inline 钉 `display:grid`（真浏览器幂等无害）
+
+**验收（生产 servo 实测）**：body grid 稳定、三栏归位（top 1280 全宽 y=0 / left 240 / detail 340）、64 封面全 0.75 比例、标题钳制封面内、列表视图回归正常。
+
+**判例（本轮新增）**：
+1. **`aspect-ratio` 在部分引擎对 flex/grid item 不生效**——封面/卡片类比例布局用 `padding-top` hack（`::before` 撑高 + 子元素绝对定位）是全引擎唯一稳妥形；aspect-ratio 只在「无子内容参与尺寸」时可靠
+2. **servo 系引擎 body class 切换可触发 display 重算 bug**（computed grid→flex 无规则指使）——框架级布局（三栏 grid）加 inline display 断言兜底，一次 class 变更后重新钉
+3. 截图工具按 URL 缓存——验证部署更新须换 URL 参数（&v=2）或用 execute_js 读真态（本轮截图假象踩过一次）
+
+**关联**：[[journal-2026-12-06-poc8-ocr]] 追记 26（封面撑爆首修——本次是其判例的完整化）。
