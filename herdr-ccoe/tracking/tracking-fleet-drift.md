@@ -138,3 +138,15 @@
 - 迁移结果:SOPS 金库 53 键 = 迁出 33 + rdg_api_key(lan-linux 文件)1 = **34 枚写入 prod**,逐键长度对拍 match 34 / mismatch 0,幂等复跑 updated=34;20 枚留守(infisical_* 自举 6 / ssh_fleet 2 / ssh_host_fingerprints / age 公钥 5 / hosts+lan_hosts / mesh_map+mesh_peers / aws_region / nsm)零混入。**SOPS 一字节未动,仍是唯一真源**。
 - 口径:env 用 prod(这批全是生产在役凭据);键名原名直传(便于两侧逐键对拍);automation identity 以 member 角色即可写,无提权。
 - 域名面:`infisical.ts.d3fend.cn` 已提级(headscale extra-records 热载 + fleet-proxy 反代 `100.64.0.5:8080`,零重启;实探 200/23472),登记面 domain 已入册。
+
+
+
+### 事故 A 取证补记(2026-12-08,eve;只读取证,证据链闭合)
+
+- **重启窗口与故障时长逐秒吹合**:headscale `container kill signal=15` 12:24:15.427Z → `die exitCode=0` → `start/restart` 12:24:15.604Z;回滚那次 12:31:14.954Z 号令同理。`execDuration=419s` = 502 窗口宽度 ⇒ **坏配置的在线时长就是故障时长**。
+- **错误绑定实锤在日志里**:`12:24:16.7639Z INF listening and serving HTTP on: 100.64.0.8:8080`(错误绑定);`12:31:16.7936Z … on: 0.0.0.0:8080`(回滚生效);`12:31:23.86Z GET /derp status=426`(DERP 健康恢复)。12:24:16→12:31:14 区间 **零 http request 日志** → 与「容器网络够不到 8080」一致。
+- **extra-records 假设已证据性排除**:写入时刻 12:22:23.399Z(同 inode),其前后 `12:22:13.747Z GET /derp/latency-check 200` 与 `12:22:34.220Z POST /machine/map 200` 日志连续、无 banner/无重启间隙;`extrarecords.go:146 file watcher error channel closing` 在**两次**关停时各出现一次(回滚那次当时并无写入)⇒ 那是关停期 watcher 竞态噪声,不是故障源。
+- **前门拓扑**:443 = registry-caddy(docker-proxy, caddy:2) → headscale:8080;headscale 自己不听 443。故 hs.d3fend.cn 的 502 是 Caddy upstream 失败页。这也直接推出加固方向:若要再绑私网,必须让 registry-caddy 走**同一 docker 网络内的服务名**,不能靠宿主 tailnet IP。
+- **主机层干净**:dmesg 无 oom-killer / 无盘满 / 无 ext4 错;`/` 40G 用 31%。`RestartCount=0 / ExitCode=0 / OOMKilled=false` ⇒ 人为/编排重启,非崩溃非 OOM。
+- **oob 三条实况与裁定一致**:`dns-oob` `is-enabled=disabled / is-active=inactive`;`poc-web` `Exited(0)` 且 `RestartPolicy=no`、无 compose labels;本机 53/9999/8080 均 closed、`ss` 空。**但有个残留口子**:`dns-oob.service` 的 vendor preset 仍为 `enabled`(`list-unit-files` 显示 disabled/enabled),将来跑 `systemctl preset-all` 会被重新置 enabled → 硬保障需 `systemctl mask`(待批)。
+- **可观察性缺口**:本次 7 分钟全靠用户侧报障才发现——探活面只有 TCP,`hs.d3fend.cn/derp` 需要一条 **426 断言**才能提前发现(建议项,未做)。
