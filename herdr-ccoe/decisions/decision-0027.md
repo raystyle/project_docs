@@ -43,3 +43,29 @@ tags: [decision, adr, vault, infisical, experiment]
 - 正向:触发器从"纸面三条"变成可实测三问;试验面隔离在单机单 compose,失败成本=一次 down。
 - 负向/挂账:新增一个 7×24 服务面(备份、升级、secret zero 轮换都在待建清单);试验期内**两套凭据面并存**,须守"现役只读、试验只试验"的纪律,不出现双写。
 - 收口条件:三项能力结论落纸 → 重开 0006 或不重开(二选一),不留中间态。
+
+## 实施状态补充(2026-12-08 09:41Z,第 1 段已起)
+
+三镜像齐备后 `compose up -d` 成功,**实证 running**:
+
+- `infisical-backend v0.167.23` / `infisical-db (postgres:16.16-alpine)` / `infisical-redis (redis:7.4.12-alpine)` 全 running,restart=0(57s 与 2m8s 两次取样)。
+- 监听仅 `100.64.0.5:8080`(`0.0.0.0:8080` 暴露计数 0);`/api/status` 200 `{"message":"Ok","redisConfigured":true}`。
+- PG 初始化完成、迁移跑完:public schema **801 表**,`infisical_pg_data` 159M。
+- 镜像落地路径:backend 一次成功(digest `5d634283…`);postgres 首轮 600s 超时 → 断点续传 2m28s 成功(digest `a0aa83bb…`)。**未改 daemon.json、未重启 docker**,同机 pin 面零影响。
+- 资源:backend 1.04GiB / 15.35GiB;磁盘 845G 可用。
+- 非致命:`emailConfigured:false`(SMTP 未配,587 ECONNREFUSED);`inviteOnlySignup:true`(首启 bootstrap 需写操作,待 owner 定口径)。
+
+### 风险登记:ENCRYPTION_KEY 形态偏差
+
+现值形态 = **base64(32B / 44 字符)**;上游文档口径 = **16-byte hex(32 字符)**。v0.167.23 接受并正常初始化 crypto 模块,但:
+
+- 跨版本升级若收紧校验,会**直接阻断启动**;
+- 轮换该键会使既有密文不可解(**不可逆**)。
+
+处理原则:升级前先复核该键形态;不擅自轮换。此条同时建议记入金库对应条目 note(金库写需 owner 批)。
+
+### 待办(阻塞下一步)
+
+1. 首启 bootstrap(建管理员账号/首个 org)——写操作,待 owner 口径。完成后才能做 ENCRYPTION_KEY/AUTH_SECRET 的端到端加解密往返验证(boot 级 ok 已验)。
+2. SMTP 配置(若要邀请/告警邮件),值从现役金库取。
+3. 对外暴露面维持 tailnet-only;域名化/证书/反代另立单。
