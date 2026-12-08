@@ -1,0 +1,58 @@
+# 舰队 drift 追踪(2026-12-08)
+
+来源:assets 三面对拍(registry / ccoe_inventory / 实况监听)+ 6 台节点复采。方法:机器侧 `ss -lntp` + `/proc/net/tcp[6]` 与 `services.yaml` 登记面集合比对。
+
+> 跨机共享说明:`hc_doc` 是各 core 本机共享、不跨机路由,故本清单以 vault 为跨机真源(t79 在 lan-win 读取,我侧 context-gateway brainmd 读)。
+
+## 已解决
+
+- **tc-hk xray 端口**:登记 8443 → 实测 2053(vless/raw)。已由 t79 修 services.yaml 8443→2053,49 条目全复验。属改 net-ops skill 拓扑源时漏改 services.yaml 的实职疏漏。
+- **services.yaml brain 幽灵条目**:lan-win 副本尾行管道分隔坏行已修,49 条目解析全过。实测行为是**静默跳过**而非硬失败。
+
+## 未决
+
+- **openwrt dns 归属错**:53 口实测为 AdGuardHome(pid 25176),dnsmasq 实听 5335。note 需改归属并单列 dnsmasq:5335。
+- **ch-gateway 9444 未登记**:caddy 发布 9443-9444 双口,services 仅记 9443。复测仍成立。
+- **8 台资产不在 hc 机器册**:tc-bj / tc-hk / ali-bj / oob-server / pi-server / glmkvm / openwrt / lan-mac;机器册仅 5 台。tc-bj/tc-hk/oob-server 已有 hc 二进制可优先。
+- **pi-server 入册前置**:有 `hc 0.1.22` 二进制但无任何 agent 进程/配置(`~/.config/hc`、`/etc/hc-agent` 均不存在,无 systemd 单元)。须升 0.1.23 + 起 `herdr server` / `herdr-core serve`(含 hold socket),才谈入册。不是补一条登记就完事。
+- **vector 8682/9598 只登记 ali-bj**:tc-bj/tc-hk/oob-server/pi-server 同一采集器也在听 lo 同端口。建议改口径:节点自有采集器不入服务册。
+- **glmkvm 无遥测面**:Buildroot 设备无 vector(arm64 未装),`ccoe_panel_snapshot` 12 节点缺它。降级为人工巡检资产或补 vector。
+- **assets.online 字段陈旧**:lan-mac `online=null` 但面板判 live(load1 5.27);`assets_online=12` 这个数偏低。
+- **ali-bj 零容器空载**:docker 在跑但 `docker ps -a` 为空,仅 vector + tailscaled;在册仍按 2 条服务算。退役候选。
+- **6 服务面 + 2 sidecar 未入册**:
+  - `context-gateway`(lan-linux:3900,MCP Streamable HTTP 52 工具)
+  - `servo-mcp`(:9203→9303)、`servo-mcp-auth`(caddy sidecar)
+  - `gist-mcp`(:9202→8000)
+  - `ch-mcp`(:9201)
+  - `vuln-db-airflow`(pi-server `100.64.0.9:8090`,tailnet-only)
+  - `opengist-restic`(备份 sidecar)
+  - 注:context-gateway/servo-mcp/gist-mcp/ch-mcp 由 eve 侧与 t29 起,属主登记由 eve 做并报 t29 报备。
+
+### exception 备案
+
+- **context-gateway**:网关仅绑尾网 `100.64.0.4:3900`,客户端零认证且 52 工具含 brainmd/gist **写删面无 approval 闸门**;攻击面 = 尾网内任一进程;按「尾网可信但服务最小暴露」基线**接受**,变更时须复核。上游凭据 `GH_MCP_BEARER_TOKEN` / `GIST_API_KEY` 现为网关侧 `.env` 明文 0600、非金库挂载,待收金库(键名建议 `context_gateway_gh_bearer` / `context_gateway_gist_key`)。
+
+## 容量告警(非漂移)
+
+- **glkvm**:load1 8.4–8.6 持续,1GB 内存仅剩 157MB free,**随时 OOM**。非 ccoe 服务面,t79 侧不做主动巡检改造,记录在案;处置需减容器或加内存。
+- **pi-server**:根分区 74%(228G/309G)。
+
+## 方法学(三层论,缺一不可)
+
+**`failCount=0` 不等于登记端口在听。** 探活走登记面,登记错则探活在错的世界里自洽。
+
+1. **纪律**:改端口 = `services.yaml` + `registry` + `skill` 拓扑源**三处同步**(防新增漂移)。
+2. **探活**:登记口补 TCP connect(防登记口静默死;仅证明登记口通不通)。
+3. **对拍**:机器侧枚举真实监听 vs 登记面集合比对(抓存量漂移 + 漏登记 + 退役残留)。
+
+落地形态:**对拍做成 deploy 后置动作(post hook)为主位**,定时巡检退为兜底抓存量。fleet 纪律原文见 `herdr-ccoe/.claude/rules/ccoe-cli-fleet.md`(t79 侧 0d62ea3)。
+
+## 待 owner 裁决
+
+1. brainmd 写面闸门 A/B/C(卡住判例沉淀与决策索引补全)
+2. 探活补 TCP connect + 实况对拍接进 deploy post
+3. pi-server 升 0.1.23 + 起 agent 后入册
+4. 其余 7 台批量入册(machine 册 admin 级)
+5. 遥测独立 org:A 新建 / B stream 前缀
+6. registry 入 git 私仓真源(提案待出,含 sources 三列 + clone_root)
+7. glkvm 容量处置
