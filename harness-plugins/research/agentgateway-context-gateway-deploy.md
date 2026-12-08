@@ -1,0 +1,39 @@
+---
+title: agentgateway context 网关部署方案(gh+brainmd+gist)
+tags: [mcp, agentgateway, gateway, deploy, decision-input]
+---
+
+# agentgateway context 网关:部署定稿(2026-12-08,adr run #65)
+
+## 聚合面(用户裁定链)
+
+context 类型三 target 并一网关:gh-mcp(http+Bearer)+ brain-md(http)+ gist(opengist-mcp stdio,连 lan-linux:6157)。**不并**:openobserve(遥测域直连)、servo-fetch/herdr-mcp/actshell(本地 stdio;actshell 尤其不可网关化——窗口可见性是其核心价值,窗口开在网关机则本机看不见,用户已裁定本机直连)。
+
+本机实弹三绿:三 target 45 工具(gh 12/brainmd 26/gist 7)一端点;Bearer/Basic 凭据透传;`gist_list_gists` 真调用回 3 gists;instructions 按 target 拼接聚合。
+
+## 生产部署位:lan-linux
+
+- 二进制 `~/.local/bin/agentgateway`(v1.8.1 linux-amd64,反代道下载,sha256 对拍)
+- config `~/.config/agentgateway/config.yaml`:gh target 指同机 `127.0.0.1:8080`(零跨机跳);brainmd 指 `lan-linux2:3000`;gist stdio `npx -y opengist-mcp` env 注入(OPENGIST_URL=127.0.0.1:6157 同机)
+- 凭据:env 注入形(`$GH_MCP_BEARER_TOKEN` / `$OPENGIST_TOKEN`),不落 config 明文;值走 settings.env scp(不打印,判例红线);config 0600
+- 常驻:用户级 systemd(`loginctl` linger 已开);单元 `~/.config/systemd/user/agentgateway.service`,ExecStart 带 env;SSH 非交互管 systemd 用户总线要 `systemctl --machine=ray@.host --user` 形
+- CC 客户端面:mcps 插件 `.mcp.json` 的 gh-mcp/brain-md 两条改指 `http://lan-linux:3900/mcp`(单 server "context-gateway"),工具名从裸名变 `gh_*`/`brainmd_*`/`gist_*` 前缀形——gh-research/brain-md 两 skill 正文引用同步改;herdr-ccoe 仓 .mcp.json 的 opengist/brain-md 两条同改
+
+## 坑清单(实弹+源研)
+
+1. target 认证字段是 `policies.backendAuth.key`(env `$VAR` 引用;location 缺省= Authorization: Bearer),**不是 `headers`**——教程 headers 形是错的,实弹抓出
+2. admin(15000)/stats(15020)端口固定——多实例必撞;生产单实例
+3. config 路径原生 exe 认盘符形(Windows)/绝对路径(Linux)
+4. `prefixMode` 默认加前缀——客户端 skill 里的工具名引用要迁移
+5. #4652:停滞目标拖死聚合(tools/list 等 backendRequestTimeout,撞 CC 30s 放弃线)——三 target 全内网健康面,风险低;知悉
+6. stdio target 的 `env` 段支持 `$VAR` 透传(实弹:OPENGIST_TOKEN 注入成功)
+7. 反代道 curl 下载大文件正常(本机 MSYS curl 直连有 16KB 写断 bug,反代无)
+
+## 客户端连接形(Streamable HTTP)
+
+```bash
+SID=$(curl -s -i -X POST http://lan-linux:3900/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '<initialize>' | grep -i ^mcp-session-id | awk '{print $2}')
+# 后续请求带 Mcp-Session-Id 头;tools/list 一次拿全部 45 工具
+```
+
+关联:[[github-reverse-proxy-download-path]](下载道)· [[decision-0024-herdr-file-doc-replace-share-files]](share 分工判例同轮)。
