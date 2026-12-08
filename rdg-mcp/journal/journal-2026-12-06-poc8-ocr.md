@@ -1093,3 +1093,23 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 5. servo 判例复现：跨 execute_js 调用状态不保留（10ms setTimeout 的弹层验证不了）——分层验证（CFI 生成 ✓ 直绘 ✓ 落库 ✓ 各自实证）
 
 **Zotero 差距新收口**：PDF 标注（Zotero 官方 web 侧长期缺失的 #517）我们 v1 落地——**反超官方 web reader 的最后一块**。
+
+
+---
+
+## 追记 41（2026-12-08）：PoC-31 补——首页划词无反应根因 + 加载进度（4d4e109 部署生产）
+
+**用户报告**：「加载没有进度 也没有标注可以记笔记的UI」。
+
+**根因（本轮最重要判例）**：**load 事件监听器注册在 `await open()`/`await init()` 之后**——init 会触发首页渲染，首页的 load 事件在监听器注册**之前**就发完了 → 首页 pointerup 处理器缺席 → 首页划词无任何反应。EPUB 与 PDF 同中招；PoC-25 验收走的是 API + create-overlay 重放面，没有暴露 pointerup 首页路径。
+
+**判例：动态内容的事件监听必须在触发源启动（open/init/goTo）之前注册——「await 完再挂监听」的顺序对 load-once 型事件是丢事件的**。
+
+**修复**：
+- openReader 重构：draw-annotation/load→pointerup/show-annotation/relocate 全部前置到 `foliateView.open()` 之前；savedAnns 拉取与 TOC 构建留在 open 后（依赖 book 对象）
+- 加载进度：动画进度条（r-loading + CSS 扫动条）；PDF 页码进度（`第 N / M 页`——fxl 的 SectionProgress 面上游 reportLocation 传 size:1 硬编码，真实页数进度挂账）
+- Overlayer 导入与 tree.js 并行（Promise.all——打开延迟微降）
+
+**验收边界（如实）**：servo 无法验证 10ms setTimeout 后的弹层（跨调用状态判例）；b2-9 首页 textLayer 在 servo 为空（疑纯图封面页，b2-7 有文本正常）——真浏览器（Chrome 系 pdfjs TextLayer 是标准件）由用户验收。已验证面：监听器前置结构 ✓、b2-7 选区+CFI ✓、overlayer 直绘 ✓、CRUD API ✓。
+
+**PDF 标注操作口径（用户面）**：打开 PDF → 等进度条走完 → 鼠标划选文字 → 顶栏下浮条 → 点黄/绿/红即存（当前页即绘高亮）→ ✕ 删。首页无文本层的书（图封面）翻到正文页即可划。

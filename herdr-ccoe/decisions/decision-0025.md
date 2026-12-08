@@ -38,3 +38,21 @@ t32 label 终态:`{agent:"eve", state:"working"(随 turn 动), where:"eve-ccoe /
 - **agent 状态集成在无原生协议时的正形**:terminal.label 映射(事件流/树/筛选三面通吃),不是造桥硬发不存在的 method
 - eve hooks 系统(env 直达进程)比 claude shell hook(python3+mktemp)更近一层——新 agent 集成的最薄形
 - RSI 大圈拆棒 + compaction 死亡续棒判例(eve 自己攒的)在本圈再次生效
+
+
+## 修订 2026-12-08 晚:终道纠正——core 原生协议是 OSC 7501(第九圈,双仓研究)
+
+用户追问"herdr-core 好像用了 agent 自己的标准协议"——双仓 gh 研究(herdrdev/herdr-core 源码 + vercel/eve 全仓)推翻本文"core 无协议"初判:
+
+- **正道 = OSC 7501**:`crates/herdr-core/src/status.rs` 源码直证——"Status facts from OSC 7501, kept per terminal exactly as reported"。协议 = stdout 转义序列 `\x1b]7501;state=working:app=eve:title=<base64>:kind=<k>:progress=<n>\x1b\\`,ghostty-vt 在终端输出流解析,**零 socket 零 env 零集成成本**。**node 实验台验证**:hc 台里 node 进程写一行,core 秒收 `{app:"probe-eve", state:"working", title:"test"}`
+- 语义面:state(idle/working/done/blocked/error)+ kind(permission/question/auth,仅 blocked)+ progress(0-100)+ app/title/msg(base64);turn 计数 = state 离开 working 即 +1;新查看者首画重放
+- eve 上游无 7501 支持(全仓零命中)——我们自建 hook 落地
+
+**第九圈落地(agent/hooks/herdr-status.ts 终版,commit 0817b44 前序)**:双通道设计——**OSC 7501 主通道 + label 辅通道**(保险)。关键工程判例:
+- **载体判定**:hook 跑在 eve dev 主进程(in-process world),fd 0/1/2 指向 TUI pty=core 的 VT 输入——但 OSC 写 **`/dev/tty` 而非 process.stdout**(stdout 被重定向到日志时,绝不能把转义字节灌进日志;拿不到 controlling terminal 静默退 label 单通道)
+- 五事件映射:session.started→idle(僵尸自愈)/turn.started→working/turn.paused→blocked+kind=permission(kind 仅 blocked 下 core 认,working 带 kind 被丢——实测)/interaction.settled→working(eve 无 turn.resumed,用最近跳)/turn.settled→idle
+- label 通道台解析:HC_TERMINAL_ID→HERDR_TERMINAL→动态发现→兜底;OSC 通道零解析(pty 归属天然认台)
+
+**终态验收(用户亲见)**:`hc get t32` 的 `status = {app:"eve", state:"idle", title:"eve-ccoe"}`(core 原生,随 turn 动)与 labels 双存。**Monitor/hc_events/巡检现在都能吃 eve 三态**——`until [ "$(hc get t32|jq -r .status.state)" = idle ]` 即等活形。eve 成为 hc 生态里状态最完整的 agent(claude-code 仅进程级识别,无生命周期)。
+
+**判例补**:旧 herdr 的 pane.report_agent+18 家 hook 集成是"多路复用器世代遗产";core 世代答案 = 让 agent 自己往 stdout 写 OSC 7501——比 hook 集成薄一个数量级。新 agent 接入 herdr-core 的最薄形:一行转义序列。
