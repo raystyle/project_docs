@@ -100,3 +100,6 @@
 **两册边界定案(判例)**:ssh config 管"怎么连"(fleet.ts:44 别名消费+BatchMode),hc machine 册管"hc 管辖面"——不合并,连接层与 agent 运行时解耦(tc-bj 失联时 ssh 面全死带外道可救的价值);8 台不在册零影响,按需单台入。
 
 **待办**:③known_hosts 重置渲染脚本(t29 备,金库 ssh_host_fingerprints TOFU 键 owner TTY 面后)④config 模板入 ccoe_cli/infra/(角色代称形,跟 t3x registry 迁移同窗)。
+
+
+**注记(ssh 统一案,t3x 修正)**:fleet.ts 锚点两仓差异——herdr-ccoe = commands/fleet.ts 单体(sshJson L44-46);ai-ccoe/eve-ccoe = core/fleet-core.ts(L44/L46 真消费点)+ commands/fleet.ts citty 薄壳重构形。两仓同源不同构,引用锚须标明属仓。lan-linux 侧 omc→fleet 兼容软链一周期(在飞过渡)。
