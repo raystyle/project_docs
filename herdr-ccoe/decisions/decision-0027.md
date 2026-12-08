@@ -143,3 +143,36 @@ tags: [decision, adr, vault, infisical, experiment]
   - **T5** 单机依赖风险不可接受 —— 注意:**BUSL 版 Vault 也需 3 节点才谈容错**,届时成本按三节点计
 - 两条高价值事实(预研实取):**KV v2 API = 标准 REST CRUD**(薄 HTTP 层可行,不需 SDK);**AppRole `secret_id_bound_cidrs` / `token_bound_cidrs` 在 BUSL/社区版即存在**(源码 `builtin/credential/approle/path_role.go` L67/L468 双证)——这正是 Infisical 需企业版才给的 IP 白名单。
 - 许可口径以本笔记「勘误」节为准:BUSL-1.1,非 MPL-2.0。
+
+
+
+## 收官(2026-12-08 当日收口)
+
+### 结论
+
+**Vault 上线 + Infisical 退役 + 回滚道保留**,一天内走完“评价→预研→部署→34 键平移→副本退役”的整个换底周期。
+
+1. **Vault 已上线**:`hashicorp/vault:1.21.4`(BUSL-1.1,内部自用)/ raft 单机 / tailnet-only(`100.64.0.5:18200` + cluster `18201`)/ KV v2 装 **34 键**(33 SYNC_KEYS + `rdg_api_key`,逐键长度对拍 0 mismatch)/ AppRole `eve-ccoe-automation`(policy `vault-sync`,双向 CIDR 实测生效)/ 审计 file 已挂。
+2. **unseal 采案 A**:Shamir 5/3,5 分片与初始 root 全入金库(`vault_unseal_keys_1..5`)⇒ **完全无人值守自愈**(重启后可由脚本从金库取 3 份解封);代价 = **金库失 = Vault 失**(见 [[research-vault-conversion-2026-12-08]] 风险登记页眉)。
+3. **root 不留活**:初始 root 已 `revoke-self`(同 token 再打 403);金库 `vault_root_token` 已删;灾难恢复口 = `generate-root`(需 3/5 分片)。
+4. **Infisical 已退役**:`docker compose stop`(**只停不删**)——卷 `infisical_pg_data`/`infisical_redis_data`、镜像、最后全库备份(`/opt/infisical/backup/infisical-full-20261208-122407.sql.gz`,193513B)全留;登记面标 `retired: true`。
+5. **回滚道保留且已验证**:`ccoe secrets sync-infisical --dry-run` 实测可用(Infisical 面传输道未拆);回滚 = `cd /opt/infisical && docker compose start`(或按备份恢复)。fleet-proxy 的 infisical site block 同时保留 ⇒ 域名面 502 为**预期态**。
+
+### 三条触发器的状态更新(对应上文「决策」厘 2,**按本 ADR 自身编号**:①动态凭据 ②按路径 ACL ③第二个操作者)
+
+| # | 触发器 | 今日状态 |
+|---|---|---|
+| ① | 动态凭据(TTL token / 按会话发云密钥) | **能力有、未启用**:Vault 的 database secrets engine 与 AWS STS 均可发短期凭据;但当前无真实需求(仍是静态密钥 + 34 键分发),不启用 |
+| ② | 按路径 ACL | **已覆盖并实测**:policy `secret/data/*` glob + AppRole `secret_id_bound_cidrs`/`token_bound_cidrs`;双向 CIDR 实测(非白名单源地址 → `unauthorized by CIDR`)。**此项在 Vault 社区/BUSL 版即具备,而 Infisical 将此归企业版** —— 这是本次换底最实际的收益 |
+| ③ | 第二个操作者 | **未触发**(仍单操作者);但 Vault 已具备按人授权面(policy + role),需要时可直接落 |
+
+### 对 [[decision-0006]] 的影响(建议,待 owner 定)
+
+今天是**分发副本换底完成**,不是推翻 0006 的三条触发器逻辑:**SOPS+age 仍是唯一真源**,变的只是“副本后端”(Infisical → Vault)。因此建议:**不重开 0006**,但在 0006 补一行“分发副本后端 = Vault(2026-12-08)”,保持真源裁定与副本实现分开记账。
+
+### 误差与边界(与风险登记同源,不重复正文)
+
+- 单机 raft **容错 0**:可靠性全压在周快照 + 外拉 rustfs + 季度恢复演练(首次演练安排部署后一周内)。
+- **无 auto-unseal**:重启需解封,但分片在金库 ⇒ 可脚本化(无人值守);该自动化脚本尚未写,属排队项。
+- `saveVaultEntries` 写盘期间有 `plain-<pid>.yaml` 短暂窗口(库既有行为);`ccoe secrets` 缺 `delete`/`list` 子命令。
+- 反代为整站透传(域名仅解析到 tailnet IP,非公网暴露)。
