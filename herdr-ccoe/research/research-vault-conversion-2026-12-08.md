@@ -114,3 +114,35 @@ API 就是标准 CRUD,认证头 `X-Vault-Token`:
 > 另外两项随案 A 定的节奏(owner 裁定,取代原“日快照+月演练”):
 > - 快照:**周**一次(密钥变动频率低,快照价值随变更频率走);
 > - 恢复演练:**季度**一次(首次安排在部署后一周内跑过一次)。
+
+
+
+## 部署落地与 runbook(2026-12-08 当日收口)
+
+**已落地形态**:`hashicorp/vault:1.21.4`(BUSL-1.1)/ 容器 `vault` / `/opt/vault/compose.yml` / `network_mode: host` / `storage raft` 单节点 / 监听 `100.64.0.5:18200` + cluster `100.64.0.5:18201`(均 tailnet-only、无 TLS)/ `disable_mlock=true` / `cap_add IPC_LOCK` / 卷 `/srv/vault/{config,file,logs}`。域名 `vault.ts.d3fend.cn` 经 headscale extra-records 热载 + fleet-proxy 反代(仅 UI 用途;API 走 tailnet 直连)。**登记面已入册(services 67→68)**。
+
+**身份与密钥面**
+- unseal:Shamir **5/3**;5 把分片 + 初始 root token 全入金库(`vault_unseal_key_1..5`)。⇒ **案 A:金库失=Vault 失**(见本文风险登记节)。
+- KV v2:mount `secret`;**34 键已平移**(33 枚 SYNC_KEYS + `rdg_api_key`),逐键长度对拍 `match=34 mismatch=0`。
+- AppRole:`eve-ccoe-automation` → policy `vault-sync`;`token_type=batch`、`token_ttl=1h`、`token_max_ttl=24h`、`secret_id_ttl=0`、`secret_id_num_uses=0`;**双向 CIDR 绑 `100.64.0.11/32` + `100.64.0.4/32`,已正反实测**(非白名单源地址 → `unauthorized by CIDR`)。`vault_approle_role_id` / `vault_approle_secret_id` 入金库。另有 `vault-reader` policy(未绑 role)。
+- 审计:file 设备 → `/srv/vault/logs/audit.log`,权限 `0640 _apt:ubuntu`(ubuntu 可读,other 不可);**无 logrotate 规则**(待补,新建须 `create 0640 _apt ubuntu`)。
+
+**root token 已 revoke**:`revoke-self` 204 → 同 token 再打 403;AppRole 日常道不受影响(login 200 / LIST 34 键 200)。金库里 `vault_root_token` 已改为哨兵值 `revoked-2026-12-08`(该仓 `ccoe secrets` 无 delete 实现,故只能哨兵化;是 CLI 缺口)。
+
+**runbook · 需要 root 时(灾难恢复 / 改 AppRole CIDR / 加 policy / 开新 audit)**
+```sh
+export VAULT_ADDR=http://100.64.0.5:18200
+vault operator generate-root -init                       # 取 nonce / otp
+# 从金库取任意 3 份 vault_unseal_key_1..5,各跑一次:
+vault operator generate-root -nonce=<NONCE> "$(sops -d --extract '["vault_unseal_key_1"]' ~/.ccoe/vault.yaml)"
+vault operator generate-root -decode=<ENCODED_TOKEN> -otp=<OTP>   # 得新 root,用完即 revoke-self
+```
+
+**runbook · unseal(重启/断电后)**
+```sh
+# 1.21.4 的 `vault operator unseal` 硬性要求 tty ⇒ 用 write 形,key 走 stdin(不进 argv/ps)
+for k in 1 2 3; do sops -d --extract "[\"vault_unseal_key_$k\"]" ~/.ccoe/vault.yaml \
+  | ssh ubuntu@100.64.0.5 'docker exec -i -e VAULT_ADDR=http://100.64.0.5:18200 vault vault write sys/unseal key=-'; done
+```
+
+**已知边界**:单机 raft 容错 0(靠周快照 + 季度演练);`saveVaultEntries` 写盘期间有 `plain-<pid>.yaml` 短暂窗口(库既有行为);`ccoe secrets` 缺 delete/list 子命令;反代为整站透传(域名仅解析到 tailnet IP,非公网暴露)。
