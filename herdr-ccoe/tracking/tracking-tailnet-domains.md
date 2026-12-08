@@ -119,3 +119,11 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 **fleet 实勘终态**(八机):lan-linux/lan-ubuntu apt node 22.x(正形)· lan-mac brew node 26.14 · lan-win node 26.14 · **lan-pve fnm 残留已清**(bashrc fnm 行 + 数据面全清,ps 面无 node 消费者零风险)· lan-linux2/tc-bj 无 node(无需求)。fnm 生态退役完毕(lan-ubuntu 上一节 + pve 本轮 = 最后两处)。
 
 **统一标准(三仓一致)**:官方包管理器源 + 最新稳定 LTS + 无版本管理器;python 例外形 = uv 为正门(自管 python/venv/PEP723,比 standalone 旁路更标准);特殊版本需求走用户级 tarball 旁路(同 PEP 668 形),不回版本管理器。
+
+
+## vuln-db Airflow 迁 pi-server(2026-12-08,t7h 派单,回执确认闭环)
+
+- **栈**:/opt/vuln-db-airflow 四容器(postgres/init/webserver/scheduler);iron 4.6G rsync 随迁;compose 真源 ccoe_cli/infra/vuln-db-airflow/(commit 19c2c81);registry 拆 vuln-db(服务面 @lan-linux)/vuln-db-airflow(@pi-server)两条目
+- **tailnet-only(用户裁定)**:webserver 绑 100.64.0.9:8090(docker port 绑 tailnet IP 物理收敛,LAN 面实证 ConnectionRefused)——headscale 全互通无 ACL,绑定形即最硬实现
+- **判例三则**:①pi-server→88 LAN 单向玻璃不可达,容器 endpoint 走 tailnet IP(rustfs 100.64.0.5 / API 100.64.0.4);②Dockerfile ENV PIP_INDEX_URL 恒赢构建环境变量——镜像源切换须改 Dockerfile(t7h 已上游化 ARG PYPI_INDEX 形,vuln-db d5be0e3);③清华 tuna 源在 pi-server 线路不可达(pypi.org 反而通)——tuna 非全网可达,pin 哪个镜像源要按线路实测
+- **后续**:S3 队列第二小步(RustFS 条件写实弹)跑 pi-server 容器,t7h 届时再派单
