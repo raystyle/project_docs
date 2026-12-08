@@ -1113,3 +1113,23 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 **验收边界（如实）**：servo 无法验证 10ms setTimeout 后的弹层（跨调用状态判例）；b2-9 首页 textLayer 在 servo 为空（疑纯图封面页，b2-7 有文本正常）——真浏览器（Chrome 系 pdfjs TextLayer 是标准件）由用户验收。已验证面：监听器前置结构 ✓、b2-7 选区+CFI ✓、overlayer 直绘 ✓、CRUD API ✓。
 
 **PDF 标注操作口径（用户面）**：打开 PDF → 等进度条走完 → 鼠标划选文字 → 顶栏下浮条 → 点黄/绿/红即存（当前页即绘高亮）→ ✕ 删。首页无文本层的书（图封面）翻到正文页即可划。
+
+
+---
+
+## 追记 42（2026-12-09）：域名迁移——rdg.ts.d3fend.cn 短域落地（ac79c81）
+
+**用户裁定**：短域名偏好（rdg-mcp.ts.d3fend.cn → rdg.ts.d3fend.cn，无 -mcp 后缀——本项目 MCP+Web 同进程单口，不需 gist/gist-mcp 式两域区分）。
+
+**迁移链（ccoe t79 窗口协同）**：
+1. ccoe 落地：DNS extra-records（rdg.ts.d3fend.cn → 100.64.0.4）+ Caddy fleet-proxy 新增 http 块（上游 100.64.0.4:8791 不变）
+2. 消费方复验：`/api/ping` 401（Bearer 认证面正常）、`/` 200（Web 书架）、`/mcp` POST 401（认证面）——全绿
+3. 仓迁移：`.mcp.json` 接入点 `lan-linux.ts.d3fend.cn:8791/mcp` → `http://rdg.ts.d3fend.cn/mcp`（ac79c81）
+4. 旧域退役（ccoe 三处同步）：DNS 删条（23→22，旧域实测 NXDOMAIN）+ Caddy 旧块删 + registry 注记更新——全链闭环
+
+**判例（域名体系）**：
+- `*.ts.d3fend.cn` = Tailnet 内网服务域（http:// :80 明文——Tailnet 链路层已加密，caddy Host 分流）；443 从不监听——**对 ts 域用 HTTPS 探测是测不存在的入口**（connection refused 是设计不是故障）
+- 401 Bearer 回包体 = rdg-mcp 认证面的正常工作证据——不带 token 的 curl 401 是「链路通」的证明不是「服务挂」
+- fleet 域名三口：rdg.ts.d3fend.cn（prod 经 fleet-proxy）/8790（dev）/8789（beta rdg-mcp-beta）——按需选口
+
+**rdg-mcp 对外口径终态**：Web `http://rdg.ts.d3fend.cn/`；MCP `http://rdg.ts.d3fend.cn/mcp`（Bearer token，env.prod）；旧域已死。
