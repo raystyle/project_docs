@@ -49,3 +49,29 @@ eve 官方 self-modification 扩展(`eve dev` 默认挂 self__modify,HostSandbox
 ## 循环启动
 
 RSI 循环已成体系:下圈候选(tailnet 探针根因/工具慢查询遥测模式)→ eve 自走循环 → 沉淀入 skill → spec 查漏覆盖新文件(data.ts/data-face.test)。
+
+
+## 补注 2026-12-08 下午:命名升级 + Durable 落地 + 第四圈 keep
+
+### eve-ccoe 命名(用户裁定)
+
+用户纠正:"不是eve-ops 是eve-ccoe"——CCOE = Cloud Center of Excellence(云卓越中心):统筹基础设施规划/安全治理/成本优化/技术推广的跨职能中枢,运维是执行面。eve 经 self__modify 自改身份+包名+全仓字样(b150beb,第三圈自走)。
+
+### 会话压缩与 Durable 持久运行(官方文档实读要点)
+
+- **压缩**:threshold 默认 0.9(agent.ts compaction.threshold 可调);总结旧轮+保留最近消息逐字(≤20k tokens 或阈值一半,工具结果截 2000 字符);system-role 指令在历史外**永不压**;换模型按该模型最近上报数取大者防低估;压缩后 session 移交新 workflow run(run 历史有界)
+- **Durable**:session=Workflow SDK run(本地 .eve/.workflow-data 落盘 checkpoint);turn 内 step 级 checkpoint——进程重启/重部署续活;parked work(等审批/等 webhook)零计算挂起;`--resume` 恢复保留 run;跨部署移交 checkpoint 兼容性门(旧读不了新则不迁)
+- **判例**:改 agent 身份文件热重载窗口内 in-flight turn 失败一次(WORKFLOW_EXECUTION_FAILED)——重试即愈,值守设计要容忍
+
+### 常驻形落地(t2z,用户裁:launchd 不做)
+
+```
+hc 常驻台 t2z → node scripts/eve-dev-env.mjs --port 9300 --resume
+  ├─ env 壳:settings.json env 面注入(42 键,oo=ready)——argv 重放带得齐
+  ├─ 固定端口 9300(外部面稳定)
+  └─ --resume:checkpoint 复活
+```
+
+### 第四圈 RSI(env 缺口)——首个 verdict=keep
+
+根因:遥测认证只吃进程 env,hc 台 argv 重放不跟随发起会话 env → 自发遥测静默跳过。eve 自走全圈:诊断 → 写 eve-dev-env.mjs 启动壳(settings.json 唯一源/零值回显/降级不阻断)→ 自验证(--print-env-keys 41 键+降级路径)→ commit f9b6d5c → 圈报 → 重启实测 [eve-dev-env] keys=42 oo=ready → **keep**。附注两工具面坑(bash 沙盒无 node/git 须走 hc_exec;hc_exec 追加 --json 尾缀须 sh -c 包裹)。
