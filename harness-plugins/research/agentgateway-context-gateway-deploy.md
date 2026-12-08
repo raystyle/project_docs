@@ -44,3 +44,19 @@ SID=$(curl -s -i -X POST http://lan-linux:3900/mcp -H "Content-Type: application
 - 工具名迁移(前缀化):gh-research skill 12 处(`search_code`→`gh_search_code` 等)、brain-md skill 26 处(`read_note`→`brainmd_read_note` 等)
 - mcp-registry skill 五步加 server 节改写网关管理形;CLAUDE.md 概念速查行同步
 - 触发条件:lan-linux 网关 systemd 起服 + 远端三 target 握手验证绿 → 一把切 + 会话重启验收
+
+## 起服三连(二进制下载完成后执行)
+
+```bash
+# lan-linux(SSH)
+systemctl --machine=ray@.host --user daemon-reload   # SSH 非交互要 --machine 形
+systemctl --machine=ray@.host --user enable --now agentgateway
+systemctl --machine=ray@.host --user status agentgateway --no-pager | head -8
+# 远端握手验证(三 target 45 工具)
+SID=$(curl -s -i -X POST http://lan-linux:3900/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"acc","version":"0"}}}' | grep -i ^mcp-session-id | tr -d '\r' | awk '{print $2}')
+curl -s -X POST http://lan-linux:3900/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Mcp-Session-Id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' >/dev/null
+curl -s -X POST http://lan-linux:3900/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Mcp-Session-Id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | grep -o '"name":"[a-z]*_' | sort | uniq -c
+# 期望:gh_ 12 / brainmd_ 26 / gist_ 7
+```
+
+注:npx gist target 首次冷启动要拉包(内网 npm 源或缓存);若 gist target 起不来,网关仍起(failOpen 未设时单 target 挂会拖 initialize——坑#5,#4652;必要时先验 gh/brainmd 两 target)。
