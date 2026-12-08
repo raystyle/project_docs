@@ -189,3 +189,17 @@
 - 判例(已入册 code 面):`port_rule/proto_enum` —— 删端口/ACL 规则(尤其合并规则)前按**协议×端口**逐口枚举监听(`ss -ulnp` + `ss -tlnp`);**只验 TCP 不能推断 UDP 该关**;同口 tcp+udp 双协议是常态。另加一面:**规则的前提句本身也要能反证**(「某服务全走 TCP」这类断言必须逐口验过才能当裁定前提)。
 - 登记面待办(我,同批):全部 rustdesk 条目 note 补「注册走 UDP 21116,勿删 UDP 面规则」。
 - 方法论增量:防火墙规则不是「端口集合」,是**协议×端口的承载面**;合并写法(`21116,21117`)会掩盖协议差异,删除前必须拆到协议维度看。
+
+
+## GUI 迁仓 herdr-gui(2026-12-08)+ mod 取数机制研究
+
+**迁仓**:herdr_mods(九 ccoe-* mod + sync.sh)/ herdr_layouts(ccoe-main.json)/ skill herdr-mod / 两条 GUI 规则 → 独立仓 D:\repos\herdr-gui(b89074d);herdr-ccoe 侧出仓(0accd3a,45 文件 -117443 行);新工位 t80 已开,交底完毕。ccoe 二进制定位(~/.config/herdr-app/data/ccoe.json)不变,数据面 mod 消费链无恙。
+
+**herdr mod 远程取数机制(第一手结论,三形态)**:
+1. **本地数据道**:exec(coeBin, [子命令, "--json"])——coeBin 从 ~/.config/herdr-app/data/ccoe.json {"bin":…} 解析,缺/坏回退源仓常量(ccoe-asset-views L46-51)
+2. **远程执行道**:exec 第 3 参 `{ on: space.machine }`——命令在目标机用户真实环境跑(AGENTS L922 官方形);files 类 location() 推导 on(终端地址前缀 machine/ 段 or space.machine,main.js:9)后全链 {on} 远程
+3. **MCP 桥道**:监测 tab 走 mcp2cli → ccoe-mcp panel_snapshot --output json(用户裁定 2026-12-02:mod 不直 exec cli,走 mcp2cli 桥)
+
+**硬约束判例**:herdr exec 无 env 选项(传了被静默忽略,herdr.d.ts 实证)——配置走 mcp2cli 配置名路由或 CLI 参数;fetch 可用(AGENTS L1100)但 fs 限定 fs/promises + home/.config 范围;watchFolder 无 on= 路由(引擎缺口,轮询兜底);竞态 = 每 await 后 key() 比对;节流 = AT_ONCE 6(机器核心 16 并发上限官方注释)。
+
+**用户裁定进行中**:ccoe cli → HTTP api(接口设计时 herdr-gui mod 消费面对齐,勿改两遍)。
