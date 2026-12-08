@@ -127,3 +127,18 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 - **tailnet-only(用户裁定)**:webserver 绑 100.64.0.9:8090(docker port 绑 tailnet IP 物理收敛,LAN 面实证 ConnectionRefused)——headscale 全互通无 ACL,绑定形即最硬实现
 - **判例三则**:①pi-server→88 LAN 单向玻璃不可达,容器 endpoint 走 tailnet IP(rustfs 100.64.0.5 / API 100.64.0.4);②Dockerfile ENV PIP_INDEX_URL 恒赢构建环境变量——镜像源切换须改 Dockerfile(t7h 已上游化 ARG PYPI_INDEX 形,vuln-db d5be0e3);③清华 tuna 源在 pi-server 线路不可达(pypi.org 反而通)——tuna 非全网可达,pin 哪个镜像源要按线路实测
 - **后续**:S3 队列第二小步(RustFS 条件写实弹)跑 pi-server 容器,t7h 届时再派单
+
+
+## eve-ccoe 接管对齐(2026-12-08 启动,进行中)
+
+**定位**:eve = t79 进化版,工位 lan-mac/t32(app: eve 自研 agent,ai-ccoe 仓,node :9300);用户令用 herdr-mcp 交流,配平其接管 ccoe 所需资源(docker 配置运维与服务全量)。
+
+**eve 现状实勘**:ccoe CLI 可用(ai-ccoe 仓 dist,fleet status 实弹通)· registry 副本 15 条(已漂移:缺 pi-server vuln-db-airflow)· openobserve-mcp 在手(自验过)· 金库部分键(mac 侧 ~/.ccoe 有 app.key/identity.enc)。
+
+**差距(我侧判)**:①registry 双副本漂移(win/mac 各一份,真源需统一——入 git or 单点持)②pi-server 不在 eve ssh 探测面 ③eve/t29 新起容器(context-gateway/servo-mcp×2/gist-mcp)未入 registry。
+
+**已支援**:eve 建议的 observe health 流计数修已落(commit 9c180d3,七 org 汇总 61 流,streams:0 误导根除)。
+
+**待**:eve 回差距清单自评(派单已发,它在忙自走修 hc_exec --json 追尾 bug 与 oo_query 流名校验)。
+
+**eve 侧判例(它屏上实勘,值得共库)**:oo_query 只吃 SELECT ... FROM "<流名>" 形,SHOW STREAMS 被当全文检索报流不存在;流清单走 openobserve-mcp StreamList;hc exec 裸数组调用的 --json 追尾是它工具壳 bug(13/13 失败同因),它自走修。
