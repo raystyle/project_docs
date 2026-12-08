@@ -6,7 +6,7 @@
 
 ## 已解决
 
-- **tc-hk xray 端口**:登记 8443 → 实测 2053(vless/raw)。已由 t79 修 services.yaml 8443→2053,49 条目全复验。属改 net-ops skill 拓扑源时漏改 services.yaml 的实职疏漏。
+- **tc-hk xray 端口**:登记 8443 → 实测 2053(vless/raw)。【2026-12-08 核实纠正】tc-hk 运行时与配置均已是 2053(config.json inbound 2053,bak-port8443 为改前备份,进程 12-08 04:30:20 重启,8443 tailnet CLOSED);但 services.yaml **当时仍登记 8443**——原句"已由 t79 修 services.yaml"不实,且探活面 fail=0 是假绿(探活连公网 addr,云侧接 SYN 即判 ok)。同句"49 条目全复验"亦不实:49 是更早快照的条目数(与下条"brain 幽灵条目…49 条目"同口径),现役 lan-mac 副本 50 条(ok 46 / fail 0)。已按实况把 services.yaml 的 xray 条目改 8443→2053 并复验。属改 net-ops skill 拓扑源时漏改 services.yaml 的实职疏漏。
 - **services.yaml brain 幽灵条目**:lan-win 副本尾行管道分隔坏行已修,49 条目解析全过。实测行为是**静默跳过**而非硬失败。
 
 ## 未决
