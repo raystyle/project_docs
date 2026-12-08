@@ -1,11 +1,11 @@
 ---
-title: 决策索引(ADR-0001..0018)
+title: 决策索引(ADR-0001..0027)
 tags: [decision, index]
 ---
 
 # 决策索引
 
-编号连续真源:decision-0001..0018(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
+编号连续真源:decision-0001..0027(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
 
 | # | 日期 | 标题 | 关联 |
 |---|------|------|------|
@@ -14,7 +14,7 @@ tags: [decision, index]
 | [0003](decision-0003.md) | 2026-11-13 | prim 原语层放开重构 | [[decision-0004]] |
 | [0004](decision-0004.md) | 2026-11-25 | 插件市场双子仓格局 | [[decision-0001]] [[decision-0003]] |
 | [0005](decision-0005.md) | 2026-11-27 | 仓内 Claude 开发体系(会话反哺闭环) | |
-| [0006](decision-0006.md) | 2026-12-03 | 金库形态维持 SOPS+age | |
+| [0006](decision-0006.md) | 2026-12-03 | 金库形态维持 SOPS+age | [[decision-0027]] |
 | [0007](decision-0007.md) | 2026-12-03 | 首役补完:system-lint 八查消融 + hooks 治理 | |
 | [0008](decision-0008.md) | 2026-12-03 | 文档与规则清理 | [[decision-0003]] [[decision-0009]] |
 | [0009](decision-0009.md) | 2026-12-03 | docs 三分离退役:ADR 入 SQLite | [[decision-0008]] |
@@ -26,11 +26,21 @@ tags: [decision, index]
 | [0016](decision-0016.md) | 2026-12-04 | 三服务凭据分发统一标准 | [[decision-0006]] [[decision-0009]] [[decision-0013]] |
 | [0017](decision-0017.md) | 2026-12-04 | grant 命令与 request-access skill | [[decision-0016]] |
 | [0018](decision-0018.md) | 2026-12-04 | brain.md fork 二开:delete_note/move_note MCP 工具 | |
+| [0019](decision-0019.md) | 2026-12-05 | ccoe fleet:Docker 舰队部署运维管理(compose-farm 形) | |
+| [0020](decision-0020.md) | 2026-12-07 | herdr-app-lan-win-remote-lan-mac-space | |
+| [0021](decision-0021.md) | 2026-12-07 | ccoe-cli-node-migration-first-step | [[decision-0006]] [[decision-0026]] |
+| [0022](decision-0022.md) | 2026-12-07 | eve-ops-mcp-federation-architecture | |
+| [0023](decision-0023.md) | 2026-12-08 | ai-ccoe-monorepo-core-library-architecture | |
+| [0024](decision-0024.md) | 2026-12-08 | eve-ops-rsi-self-evolution-architecture | |
+| [0025](decision-0025.md) | 2026-12-08 | eve-herdr-core-state-integration-label-route | |
+| [0026](decision-0026.md) | 2026-12-08 | eve-ccoe-independent-repo-self-managed | [[decision-0021]] |
+| [0027](decision-0027.md) | 2026-12-08 | infisical-experiment-stage1(试验非替换) | [[decision-0006]] |
 
 ## 主题线
 
-- **运行时与迁移**:0001 → 0002 → 0003 → 0004
+- **运行时与迁移**:0001 → 0002 → 0003 → 0004 → 0021 → 0026
 - **开发体系治理**:0005 → 0007 → 0008 → 0009 → 0010 → 0011
-- **金库与凭据**:0006 → 0016 → 0017
-- **服务运维**:0012 → 0013 → 0015
+- **金库与凭据**:0006 → 0016 → 0017 → 0027(试验立项,现役不动)
+- **服务运维**:0012 → 0013 → 0015 → 0019
 - **知识库与二开**:0018
+- **agent 体系**:0022 → 0023 → 0024 → 0025 → 0026
