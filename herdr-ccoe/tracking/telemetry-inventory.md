@@ -32,6 +32,8 @@ tags: [tracking, telemetry, openobserve, fleet]
 
 ### 2.1 `cc_telemetry`(12)
 
+> **已更新(2026-12-09)**:下表「判读」= T0=2026-12-08T15:14:20Z 的快照,已被 §2.1.1 更新(CC 遥测腿 stale、eve 两腿已迁出)。
+
 | stream | type | MB | doc_num | 5min写 | last_ts | 距今 | 判读 |
 |---|---|---|---|---|---|---|---|
 | claude_code_active_time_total | metrics | 50.3 | 69,174 | 103 | 23:14:18 | 2s | 活写 |
@@ -46,6 +48,11 @@ tags: [tracking, telemetry, openobserve, fleet]
 | eve_traces | traces | 0.10 | 9 | 397 | 23:14:18 | 2s | 活写(eve) |
 | probe_ccorg_metric | metrics | 0.0003 | 1 | 0 | 12-05 17:43 | 3.2d | 静默(探针残留) |
 | trace_time_index_eve_traces | metadata | 0.0006 | 4 | 124 | 23:14:10 | 10s | 活写(OO 内部) |
+
+#### 2.1.1 更新快照(2026-12-09 取数;锚逐条用 OO `_timestamp`)
+
+- **CC 遥测腿 stale since `2026-12-08T15:49:45.093Z`**:7 条 `claude_code_*` metrics 的末条 `_timestamp` **全部同一微秒 `1796744985093000`**(= `2026-12-08T15:49:45.093Z`;同微秒 = 该批为一次批量 flush,见 [[decision-0028]] §14-1);同腿 `default`@logs 末条 `2026-12-08T15:47:59.407Z`(早于 metrics 末条 **105.686s**)。
+- **eve 两腿已迁 `eve_telemetry`**:新 org 首条 `2026-12-08T16:26:33.648Z` / `2026-12-08T16:26:40.502Z`(traces / logs,序同 [[decision-0028]] §2 的 R4/R6);旧腿末条 `eve_traces`@traces `2026-12-08T15:49:50.789Z`、`eve_ops_tools`@logs `2026-12-08T15:49:51.378Z`。⇒ §2.1 表里 `eve_ops_tools` / `eve_traces` 两行 = **迁移前的历史流**,不再代表 eve 当前写入面。
 
 ### 2.2 `llm_telemetry`(1)
 
@@ -85,6 +92,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 - **形态:CC 自带 OTLP exporter 直推**(非 hook、非 sidecar、无常驻进程)。
 - 配置位置 = **harness-plugins 插件**:`~/.claude/plugins/cache/harness-plugins/config/<ver>/.claude-plugin/plugin.json` 的 env 块:
   `CLAUDE_CODE_ENABLE_TELEMETRY=1` · `OTEL_METRICS_EXPORTER=otlp` · `OTEL_LOGS_EXPORTER=otlp` · `OTEL_EXPORTER_OTLP_ENDPOINT=http://lan-linux:5080/api/cc_telemetry` · `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` · `OTEL_METRICS_TEMPORALITY_PREFERENCE=cumulative` · **`OTEL_LOG_ASSISTANT_RESPONSES=1`** · **`OTEL_LOG_TOOL_DETAILS=1`** · **`OTEL_LOG_USER_PROMPTS=1`**。
+- **结构事实(2026-12-09 更新):插件 env 段(endpoint/exporter)与 ambient headers 是两个不同真源** —— `~/.config/harness-plugins/otel.env` **只有 1 个键 `OTEL_EXPORTER_OTLP_HEADERS`**(无 endpoint、无 `OTEL_METRICS_EXPORTER`/`OTEL_LOGS_EXPORTER`);CC 的 endpoint/exporter 在 `plugins/config/.claude-plugin/plugin.json` 的 `env` 段 ⇒ 「改一处就全好了」不成立(见 [[decision-0028]] §1.1)。
 - `~/.claude/settings.json` **不含任何 `OTEL_*` 键**(只有 `DISABLE_TELEMETRY=1` / `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 与 OO 相关 env);hooks 只有 `SessionStart → herdr-agent-state.sh`(不推遥测)。`statusLine` 走 `harness_call` org(与 `claude_code_*` 无关)。
 - **风险**:`OTEL_LOG_USER_PROMPTS=1` + `OTEL_LOG_TOOL_DETAILS=1` 会把**提示词原文与工具输出**送 OO(`default` logs 面),凭据形字符串会随之落库 ⇒ 事故放大器;建议至少 logs 面置 0,metrics 保留(成本/用量靠 metrics)。
 
@@ -114,6 +122,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 4. **metrics 父名壳**(`xxx_duration` / `xxx_request_duration`)通常 doc_num=0,真数据在 `_bucket/_count/_sum/_min/_max/_exemplars` 子流 ⇒ 台账里标「壳(0 doc)」,不判死流。
 5. **`default` 是通用流名**:7 个 org 里 6 个有 `default`,台账/查询一律用 `org+stream+type` 三元组做键,不许裸名跨 org 混。
 6. **单一数据面不作数**:只看 traces 会得出「CC 没用过 cc_telemetry」的错结论(它写在 metrics+logs 面);只看 StreamList 会把活写流判成静默。
+7. **判活性禁 `WHERE _timestamp >= ...`**:该谓词被**静默忽略**(两个不同阈值同得 2345012 全量),字符串形报 20008 ⇒ **窗口只能由 `timeRangeSec` 承载**;取回 `max(_timestamp)` 后在客户端与阈值比(见 [[decision-0028]] §8)。
 
 ---
 
@@ -126,7 +135,13 @@ tags: [tracking, telemetry, openobserve, fleet]
 | 3 | 19 条静默流(5 条 probe 残留 + gh_mcp 旧 duration 族 6 条 + 各 org `default` 空流) | 历史残留,非故障 | 归档/清流属写面,待批 |
 | 4 | 4 条空壳流(metrics 父名) | 服务端结构事实 | 台账标「壳」,不清 |
 | 5 | `OTEL_LOG_USER_PROMPTS=1` / `OTEL_LOG_TOOL_DETAILS=1` | 提示词原文与工具输出进 OO = 凭据形字符串落库风险 | 建议置 0(至少 logs 面),待批 |
-| 6 | `cc_telemetry` 双属主(CC + eve) | 主 agent 已改 eve-ccoe,org 名仍是 CC 时代名 | **分立方案六步已批**(建 `eve_telemetry` / ingest 切面 / MCP URL 切 / 枚举加 eve 留 cc / 双验收含 CC 无断流 / 清 `probe_ccorg_metric`),待与重划批同窗执行 |
+| 6 | `cc_telemetry` 双属主(CC + eve) | 主 agent 已改 eve-ccoe,org 名仍是 CC 时代名 | **分立方案六步已批**(建 `eve_telemetry` / ingest 切面 / MCP URL 切 / 枚举加 eve 留 cc / 双验收含 CC 无断流 / 清 `probe_ccorg_metric`),待与重划批同窗执行;**2026-12-09 更新:`eve_telemetry` 已建,eve 两腿已迁入(见 §2.1.1)** |
+
+### 5.1 已证伪(勿再走这条死路;2026-12-09)
+
+- **假设「org 级零摄入」→ 不成立**:`cc_telemetry/eve_probe`@logs 有 1 条 `_timestamp=2026-12-09T00:23:34.569Z` ⇒ 该 org 接受过写。**强度上限(引用时必须同写)**:`_timestamp` 是客户端事件时刻 ⇒ 只证「通道接受过写」,不证「写发生在那一刻」。
+- **假设「凭据失效」→ 不成立**:org passcode 在 OTLP 面 `POST /api/cc_telemetry/v1/logs` 带**非法 body** → **400(认证已过)**(与 root Basic 同形;`Bearer`/`Basic(passcode)` 两形 401 = 认证被拒;假口令 401 作阴性对照;`observe streams` 200)。
+- ⇒ **摄入面健康**;上述两个假设均不成立。判活请走 producer 腿末条(§2.1.1),不要拿 org 级计数当结论(依据见 [[decision-0028]] §3)。
 
 ---
 
@@ -216,7 +231,7 @@ opengist/gist、quake-mcp、gist-mcp、servo-mcp、ch-mcp、vuln-db、garage 系
 | 属主/org | 心跳面 | 错误面 | 判定 |
 |---|---|---|---|
 | CC(`cc_telemetry`) | `claude_code_session_count` / `active_time_total` 活写 | `code_edit_tool_decision`(决策面,非错误) | **有**(无专职错误流;可接受) |
-| eve(`cc_telemetry` → 待迁 `eve_telemetry`) | `eve_traces` 活写 + `eve_ops_tools` | span status / 工具失败事件 | **有** |
+| eve(`cc_telemetry` → **已迁** `eve_telemetry`,见 §2.1.1) | `eve_traces` 活写 + `eve_ops_tools` | span status / 工具失败事件 | **有** |
 | `llm_telemetry` | `llm_gateway_request` 活写 | 同流内看 error 字段 | **有** |
 | `gh_mcp` | metrics 15 流活写 + traces | `mcp_requests` 可算错误率 | **有** |
 | `vuln_db_server` | traces + `vuln_db_api_requests` | 同流 | **有** |
