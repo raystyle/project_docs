@@ -185,3 +185,32 @@ status: ratified
 > **需求形状说清之后,第一个动作是问「已有面里有没有半解」,不是设计新面。**
 
 同日三次:①TigerFS 想当热写层 → 半解在 archive 双写;②黑板想当消息面 → 半个解可能在 `hc_events` 订阅;③轻状态想上新存储 → 先问 hc doc 的 CAS 是否够。**新面的默认答案是「先找半解」,不是「先设计」。**
+
+
+### 终裁(owner 2026-12-09):四格四面定案,**黑板不自造**
+
+> **黑板不自造,三格三面** —— 每格各归已有面,不新建共享组件。
+
+| 格 | 承载面 | 判据/门槛 |
+| --- | --- | --- |
+| **动态消息 / 互斥协调** | **A′:`hc doc` + `defineDynamic` 每模型步拉** | 零新组件;`defineDynamic`+`defineInstructions` 在**每次 model call 之前运行** ⇒ 粒度 ≈ 一次模型调用(秒级),非 turn 边界;盲区 = 单个长工具执行期间不可见 |
+| **跨机 / 唤醒 / 长任务** | **`@eve/board` watch** | **真推**:watch match 即 wake deployment,「a match during a turn **steers** it」,跨部署持久;代价 = 外部服务 + OIDC + 部署面 |
+| **轻状态 / 临时记录** | **SQLite 窄口 + 键级机械闸** | 门槛已过:`better-sqlite3` 走 N-API prebuild(**零编译**,含 darwin-arm64/x64 + win32),eve 有 `build.externalDependencies` 配置位;须显式绝对路径 + 键前缀白名单 + 状态词黑名单 + `clear` 审计 |
+| **持久知识** | brainmd | 不变 |
+
+### 决定性架构事实(第一锚,终结「广播」幻想)
+
+> **eve 不支持 caller-assigned session ID,也不支持 globally addressed streams;且只有一个 active session 能持有某个 channel 地址** ⇒ **广播地址原生不存在**。任何「通知」必须**点名 sessionId** 或走 **channel 地址**;「任何人 post、任何人 read」的广播形**在 eve 里没有地址**。
+
+### hook 面判死三锚(官方文档边界声明,与 `defineState never shared` 同格)
+
+1. **事件源只有本会话**:hook 触发于「the agent records an event **on its session stream**」;13 个事件族全为本会话生命周期,**无 store/doc/外部源族** ⇒ 他方写 `hc doc` 不产生本会话事件;
+2. **不能往模型上下文加文本**:`hooks.md` 明文「They **can't add text to the model's context**」;`continue` 只对已结束 turn;`cancel/end` 是 handler 返回后生效的效果式;
+3. **无跨 session 订阅面**:子面 hook「run only for the subagent's turns … Parent hooks don't run for subagent turns」。
+⇒ 按 hook 通知形不成立;要补需**框架新增事件类型**(上游改动)。官方合法替代道 = **channel handler**。
+
+### 评估方法论第 6 条(owner 批)
+
+> **「他方变更」类需求,先问「我这边的读侧有没有钩子」,再问「要不要建写侧」。**
+
+本例:写侧(`hc doc`)早就有了,**缺的只是读侧的每步拉**(`defineDynamic`)—— 建写侧是重复建设。与第 5 条(先找半解)成对:第 5 条讲「去哪找」,第 6 条讲「先看哪一侧」。
