@@ -1133,3 +1133,26 @@ P1 阅读器交互面（TOC/位置记忆/划词标注）全闭环。下一战役
 - fleet 域名三口：rdg.ts.d3fend.cn（prod 经 fleet-proxy）/8790（dev）/8789（beta rdg-mcp-beta）——按需选口
 
 **rdg-mcp 对外口径终态**：Web `http://rdg.ts.d3fend.cn/`；MCP `http://rdg.ts.d3fend.cn/mcp`（Bearer token，env.prod）；旧域已死。
+
+
+---
+
+## 追记 43（2026-12-09）：电子资料搜索/读取终验 + resources/read 二进制书修复（bfa99f7 部署生产）
+
+**终验全景（经 http://rdg.ts.d3fend.cn，带 Bearer token，MCP 真客户端）**：
+
+| 面 | 结果 |
+| hybrid 英文检索 | crash dump analysis → 命中 rdg-b2-39.pdf#2 真实正文 |
+| 中文语义跨语 | 缓冲区溢出漏洞利用（vector）→ 命中英文安全语料 rdg-b2-31.pdf#265 |
+| 查询语法 | file:5236575 borrow checker → 限书命中 #398；heap OR stack AND ext:pdf → 3 hits 全 pdf |
+| resources/list | 64 本电子书清单（rdg://doc/*）|
+| resources/read PDF | **修复后 1,059,137 字符**（The Rust Programming Language 全文提取直出）|
+| resources/read EPUB | 65,937 字符（Rust in 8 Hours 全文）|
+| get_status | 29,727 chunks · e5 384 维 · lancedb |
+
+**修的真 bug（bfa99f7）**：resources/read 对 PDF/EPUB 恒炸——`String TryFrom` 对二进制字节流失败（"Unable to read data from file"）。旧注释写了"pdf 读书走提取面"但从未实现（PoC-15 只验过 llms.txt 文本类）。修法：下载 `Vec<u8>` → `extract_text`（与 ingest 同引擎——读到的与索引同源）→ None 时 lossy 兜底。
+
+**MCP 面终态口径**：
+- 直连：`http://rdg.ts.d3fend.cn/mcp`（Bearer RDG_API_KEY）
+- 经 context-gateway（lan-linux:3900）：四 target 66 工具全绿（gh 12 / brainmd 26 / gist 14 / rdg 14）——rdg target 由 t7g 窗口接入
+- 网关侧超时判例：rdg 上游 10s timeout 17 条/30m——慢查询（大书 resources/read 全文提取秒级）+ 网关 backendRequestTimeout 10s 硬限；缓解由网关侧调 timeout 或消费方用 search 而非全本 read（裁定归 t7g 协调线）
