@@ -37,3 +37,18 @@ tags: [verify, herdr, status, subagent]
 
 - `agent/subagents/probe/`(agent.ts+instructions.md)——测试专用,随时可删。
 - 派单验证热加载新子 agent:免重启,目录发现+工具列表刷新即用。
+
+
+
+## 五、测试方法修正(2026-12-09 补)
+
+首轮"子 agent 状态测试"的**方法错误**(owner 指出):用 `POST /eve/v1/session` 建新会话派单——TUI 屏面完全看不到子 agent 运行(新会话不在 TUI attach 面),状态面的 working 只是进程级 OSC 聚合碰巧覆盖。修正后:
+
+1. **测 TUI 可见性必须走 TUI attach 会话**(keys 逐键派单);HTTP session 通道用于 API 面测试——两个验证目标两种通道,不可混。
+2. **快任务的 working 拍要 1s 密采样**(probe 2s 跑完,4s 间隔全 idle=假阴性)或派慢任务。
+
+## 六、修正后复测(全过)
+
+- TUI 渲染:屏面完整显示 `▪ Delegate subagent(probe) ... ✓ finished in 2s`。
+- 慢 probe(sleep 5)1s 密采样:**t+1~8s working → t+9s idle**,翻转精确无粘滞。
+- 事件链(键入会话 vs HTTP 会话)两形均触发状态翻转,聚合逻辑覆盖进程内多会话。
