@@ -15,7 +15,7 @@ tags: [decision, adr]
 
 ## 背景
 
-ai-ccoe(AI Cloud Centre of Excellence,TS 单仓 v0.9.0,git 干净 @ `df75b19`)整体含:actl 多云执行面(AWS/阿里云/腾讯云/CF)、`plugins/` 原语域(agents/mesh/pipes/prim/shares/streams/tasks)、`knowledge/` 文档治理(adr/req/concepts/双链索引)、`src/commands/herdr.ts`(REQ-056,spawnSync 调 herdr CLI)。整体迁入会带入与 herdr-app 集成无关的多云死重。
+ai-ccoe(AI Cloud Centre of Excellence,云计算卓越中心,TS 单仓 v0.9.0,git 干净 @ `df75b19`)整体含:actl 多云执行面(AWS/阿里云/腾讯云/CF)、`plugins/` 原语域(agents/mesh/pipes/prim/shares/streams/tasks)、`knowledge/` 文档治理(adr/req/concepts/双链索引)、`src/commands/herdr.ts`(REQ-056,spawnSync 调 herdr CLI)。整体迁入会带入与 herdr-app 集成无关的多云死重。
 
 ## 决策
 

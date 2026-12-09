@@ -55,7 +55,7 @@ RSI 循环已成体系:下圈候选(tailnet 探针根因/工具慢查询遥测�
 
 ### eve-ccoe 命名(用户裁定)
 
-用户纠正:"不是eve-ops 是eve-ccoe"——CCOE = Cloud Center of Excellence(云卓越中心):统筹基础设施规划/安全治理/成本优化/技术推广的跨职能中枢,运维是执行面。eve 经 self__modify 自改身份+包名+全仓字样(b150beb,第三圈自走)。
+用户纠正:"不是eve-ops 是eve-ccoe"——CCoE = 云计算卓越中心(Cloud Center of Excellence,云卓越中心):统筹基础设施规划/安全治理/成本优化/技术推广的跨职能中枢,运维是执行面。eve 经 self__modify 自改身份+包名+全仓字样(b150beb,第三圈自走)。
 
 ### 会话压缩与 Durable 持久运行(官方文档实读要点)
 
