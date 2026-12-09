@@ -1025,3 +1025,11 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **另一条**: **云侧 vantage 若本身在 tailnet 内（如 VPS 节点），其命中不得用作公网可达判据**。这恰好是 #91 自己引用的第二条误判形（“从云侧 vantage 能打” ≠ “公网能打”），只是这次作用在**证据侧**。
 - **连锁影响（已报 owner）**: 今晨弱口令事件从“**公网暴露事件**”降级为“**tailnet 面弱凭据事件**”；立即轮换仍正确（弱口令 + readwrite 在任何面都不该活），但威胁模型应写“知道默认口令的 **tailnet 内源**”。
 - **方法论不变**: #91 的“内网假设本身是待验断言”依然成立，本补记只修**证据面**。
+
+### 102. `channel/wrong_face_two_ways`
+- **现象(2026-12-09,owner t29 实证)**: 同一条 `hc send` 命令形,发给**空闲 shell 台**(zsh)⇒ `<hc …>` 包裹标签被 shell 当输入解析 ⇒ parse error / `zsh: command not found`;发给 **agent 台**(eve TUI)⇒ 正常当消息注入。**反向同理**:把 shell 命令发给 agent 台也不成立。
+- **规则**: **`hc send` 只发 agent 台;要驱动 shell 用 `hc exec` / `hc run`**。派单前先判对面是 agent 还是 shell,再选通道 —— **两向选错都失败**(不是单向禁忌,别只记住「别发给 shell」)。
+- **判据形(可机读)**: `hc_get <终端>` 读目标台的 `foreground` / `agent` 字段 ⇒ **仅 agent 台才用 `hc_send`**;shell 台一律走 `hc_exec` / `hc_run`。
+- **已排除的伪因**: 不是「notes 模式被关」—— `~/.config/herdr-core/config.toml` 里**没有 notes 键**,settings 未改动;把通道选错归因到配置态会白查一轮。
+- **同族**: #16(`channel/cwd_two_baselines`:同属「同一命令形在不同通道语义不同」)、#85(`hc_exec` 不带 `-i` 不转发 stdin:通道形差异先于命令内容)、#94(诊断要匹配现场实况 ——「对面是什么面」是现场第一条,先于任何配置怀疑)。
+- **status**: active · endorsed_by=`t29` · 2026-12-09
