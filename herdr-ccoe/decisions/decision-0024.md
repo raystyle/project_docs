@@ -1,12 +1,13 @@
 ---
 adr: true
-title: eve-ops-rsi-self-evolution-architecture
+title: eve-ccoe-rsi-self-evolution-architecture
 status: accepted
 date: 2026-12-08
 tags: [decision, adr, rsi, self-evolution, telemetry, eve, skill]
+rename_note: "原名 eve-ops,2026-12-09 改名批 4 更名(eve-ops → eve-ccoe);历史引用见此"
 ---
 
-# eve-ops 完美自进化架构(2026-12-08,遥测四件 + RSI 双 skill + 两圈实证)
+# eve-ccoe 完美自进化架构(2026-12-08,遥测四件 + RSI 双 skill + 两圈实证)
 
 ## 背景
 

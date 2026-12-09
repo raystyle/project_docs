@@ -1,12 +1,13 @@
 ---
 adr: true
-title: eve-ops-mcp-federation-architecture
+title: eve-ccoe-mcp-federation-architecture
 status: accepted
 date: 2026-12-07
 tags: [decision, adr, eve, mcp, federation, ops-center, herdr]
+rename_note: "原名 eve-ops,2026-12-09 改名批 4 更名(eve-ops → eve-ccoe);历史引用见此"
 ---
 
-# eve-ops AI 运维管理中心 + 十 MCP 联邦架构(2026-12-07 四步落地)
+# eve-ccoe AI 运维管理中心 + 十 MCP 联邦架构(2026-12-07 四步落地)
 
 ## 背景
 
