@@ -6,6 +6,8 @@
 > `data/adr.db`(随 git):新增/状态流转/检索用
 > `uv run python tools/adr_cli.py {list|show|add|set-status|search}`;
 > lint 门(system-lint adr-seq)已改查库。
+>
+> **端口时效注**:本篇正文所述 MCP 面 :8002 已于 2026-12-09 撤销(过渡别名期结束),现行统一 :8001/mcp;以下 ADR 正文按原样保留,不作回改。
 
 ---
 
