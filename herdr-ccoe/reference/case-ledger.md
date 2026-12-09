@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 116
+cases: 119
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1279,3 +1279,59 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **关联(本面台账)**: `[[tracking-librarian-ledger]]` 第 32 行(镜像重生退单)已记同一条 —— 派单验收式「顶层 `casesTotal` 缺则回退 families 长度」在该 schema 恒回 0,真实形 = `value.cases` 长度;本条是把那条现场经验升为**可复用判据**。
 
 **同族**: #109(`verify/test_count_by_execution_not_grep`:总数只认运行值,文本计数只能定位)、#111(`verify/count_shortfall_take_actual`:计数与载荷不符按实际值收)、#47(`librarian/tool_return_shape_guard`:工具返回形态不可假设)、#94(`platform/diagnosis_must_match_field_reality`:诊断须匹配现场实况)。
+
+### 117. `stat/symlink_mode_false_alarm`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 凭据盘点(真因:软链自身模式被当成权限越界)
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切按 `ls -l` / `stat` 读到的模式位判文件权限的场合;一切符号链接充当凭据文件 / 密钥落点的盘查;一切要给「权限越界」开待决策条的场合
+
+**规则**: **判文件权限必须先 `stat -L`(跟到真文件)**。Linux 符号链接自身模式恒为 `lrwxrwxrwx(777)`,且 `chmod` 会穿透作用到目标 ⇒ 把链接的 777 当「权限越界」是假告警,照它去「修」会**改错对象**。
+
+**反例(今日实弹)**: 凭据盘点把 `lan-pve:/root/.ssh/authorized_keys` 与 `lan-linux:id_ed25519_omc_fleet` 报为 777 高危;`stat -L` 实为软链,真文件均 **600**。该两条**已从待决策撤出**。
+
+**同族**: #48(`verify/four_tuple_before_fault_claim`:观测须带限定条件 —— 本条补「读的是哪一层」)、#94(`platform/diagnosis_must_match_field_reality`:诊断须匹配现场实况)、#112(`http/401_not_handler_proof`:同一目标的不同层次会给出误导信号)。
+
+### 118. `vault/cli_write_collapses_multi_recipients`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 age 补链收口后的写面盘查(rotate 记录见 [[tracking-librarian-ledger]] 第 37 行)
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切「先扩收件人 / 先改元数据、后由 CLI 写库」的金库改造;一切判「多接收者已到位」的验收;一切 CLI 写点与 sops 元数据分离的封装
+
+**规则**: **本仓 ccoe CLI 的金库写点全部是单 `--age`**(`ccoe_cli/src/lib/vault.ts:402`、`grant.ts:88`、`agentconfig.ts:220`、`agentenv.ts:76`)⇒ 一旦用 rotate 把收件人扩到多枚,**任何一次 `ccoe secrets set` 都会把整库重加密回单收件人**(另几枚失去解密权)。这是「看似修好了、下一次写入静默退回」的典型。
+
+**锚校正**: 批件写 `lib/<file>.ts`,真身 = `ccoe_cli/src/lib/<file>.ts`;四个行号逐条实测一致(vault.ts:402 / grant.ts:88 / agentconfig.ts:220 / agentenv.ts:76),`--age` 单枚形在原行可见。
+
+**现状证据**: `~/.ccoe/vault.yaml` 元数据 recipients = **3**(今日 rotate 产物),而 CLI 侧**无多接收者写面**。
+
+**配套**: `saveVaultEntries` 里 `delete merged.recipient`(`ccoe_cli/src/lib/vault.ts:367`)⇒ 顶层明文 `recipient:` 文档键**无法通过 CLI 更新**(写入被静默丢弃),其值仍是单枚旧公钥。
+
+**可复现锚(只读)**: `grep -c '^          recipient: age1' ~/.ccoe/vault.yaml` → **3**;该文件 `recipient: age1` 总 **4** 行 = 3 条元数据 + 1 条顶层明文 leaf ⇒ **别用全文件计数判 recipients**(与台账第 41 行③同口径)。
+
+**防线(未实施,待立项)**: ①`writeVaultTree` 支持多 `--age`(读现有元数据逐个给);或 ②set 前加闸「元数据 recipients ≠ 1 时拒绝整库重写」。
+
+**同族**: #64(`config/two_copies_must_diverge`:同一能力分两处实现必然分叉)、#71(`config/static_lists_rot_against_reality`:元数据与写面互不跟随)、#77(`cred/rotate_then_find_is_self_inflicted_outage`:轮换只改了元数据面的同类)、#95(`deploy/live_process_may_run_code_older_than_your_edit`:改的那份 ≠ 跑的那份)。
+
+### 119. `obs/no_delete_org_api_and_name_collision`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 OpenObserve v1.2.0 空 org 清理取证
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切「删 org / 删租户」的操作设计与派单;一切按**显示名**在面板或 API 里选对象的场合;一切「API 不支持 ⇒ 去绕 DB / UI 私有接口」的取舍
+
+**规则**: **OpenObserve v1.2.0 没有删 org 的 HTTP 入口** —— `/api-doc/openapi.json` 无该 path;`DELETE /api/organizations` → **405**;`DELETE /api/organizations/<bogus>` 与野路径**同形 404** ⇒ 空 org 清不掉,别去绕 DB / UI 私有接口。
+
+**附带高危点**: 该实例里 **11 个随机 ID 空 org 中有 8 个的显示名与在役 org 同名**(`rdg_telemetry` / `pve_mcp` / `harness_call` / `vuln_db_server` / `gh_mcp` / `llm_telemetry` / `cc_telemetry` / `eve_telemetry`)—— OO 路由按 **identifier** 走,但**按名字操作(含面板手工点选)极易打到在役 org** ⇒ 任何 org 级写动作必须**按 identifier 精准点名**。
+
+**同族**: #23(`blind-trust/tool/exit0_and_name_collision`:名字类判据会撞名)、#73(`probe/official_doc_boundary_is_first_gate`:官方文档边界是判死的第一道闸)、#112(`http/401_not_handler_proof`:野路径与真路径同形 ⇒ 码不证 handler 存在)、#22(`probe/search_surface_false_negative`:空/同形不构成存在性结论)。
