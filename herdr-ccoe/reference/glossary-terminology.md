@@ -101,3 +101,6 @@ deprecated_names: 11
 **备注**:
 
 - 命名易混注:`CCOE_INFRA_DIR` / `CCOE_HOME` 等**大写环境变量前缀是接口约定**,与术语 `CCoE` 无关,视觉相近但**不得改**,改了断运行时(owner 2026-12-09 确认)。
+
+
+- **命名豁免(2026-12-09 补,owner 面)**:`CCOE_*` 大写前缀(如 `CCOE_INFRA_DIR` / `CCOE_HOME`)是**环境变量接口约定**,不是术语使用,不在命名纪律管辖内;外部专名同理(`HashiCorp Vault`、桶名 `vault`、mod 名 `exec` 等按原义保留)。
