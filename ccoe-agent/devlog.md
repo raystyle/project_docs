@@ -128,3 +128,17 @@ ccoe-agent/
 **实测新发现两条**(补进坑账):
 1. **grep 口径陷阱**:测「凭据自剥」用 `grep -c ANTHROPIC` 期望 0 是口径错(ANTHROPIC_MODEL 等配置面会误报);正判据=`grep -cE 'API_KEY|TOKEN|SECRET'`——**eave 自己发现并纠正了发单口径**。
 2. **继承面真相活体例**:ANTHROPIC_MODEL 等来自启动 shell(t5b 主窗格的 zsh env 注入 dev 进程)——研究坑 #2(「inheritEnv 继承=dev 进程 env,非白名单」)的实证;后续若要纯白名单环境,须在 dev 启动链收窄,属敏感改动。
+
+
+
+---
+
+## 2026-12-10 R7:金库架构三支柱(owner 裁定+ADR-0004)
+
+owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两段(SOPS+Age/Docker Vault/Tailscale 主方案+age 私钥场景化建议)。处理:
+
+1. **sops-age 先例研究**(research/sops-age-precedent):库源码级验证,粘贴内容基本准确;发现 MAC 不校验(issue #1)/SSH 私钥自动转换/9 星小库三坑。**修正错判**:早前写「暂不引入」——实际 ccoe_cli 四文件(vault/lan/device/grant)import decryptSops 已在生产热路径(decision-0006 读取形),研究笔记已修
+2. **ADR-0004 落盘**(adr/adr-0004-vault-three-pillars):三支柱=age(身份)/SOPS(真源)/Vault(分发副本);与 decision-0032 宪法层逐字同构,正式接收。**依赖链单向铁律**:Vault unseal 分片入金库,age 私钥永不入 Vault(反向=自举循环)。对参考方案六处偏离(主从反转/不用 dev-mode/不引 Transit/私钥不入 KV/不备份进 Vault/本地 keys.txt 唯一照抄)
+3. **ccoe-agent 落点四条**:金库门走分发链消费端(不自解 SOPS)/sandbox 剥离面维持/进程内解密复用 sops-age(显式 secretKey,防 SSH 自动发现卷私钥面)/MAC 缺口只认官方 CLI 完整性
+
+余:无。ADR-0004 是接收性裁定,零代码动;未来金库门实现时按 ADR 落点执行。
