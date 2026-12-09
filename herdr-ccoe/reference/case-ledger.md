@@ -1,0 +1,519 @@
+---
+title: 判例账(case-ledger)
+project: herdr-ccoe
+type: reference
+tags: [reference, precedent, case-ledger, single-source]
+source_hc_doc: case-ledger
+source_version: 38
+migrated_at: 2026-12-09
+migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
+cases: 53
+---
+
+# 判例账(case-ledger)—— 单一事实源
+
+> 迁移自 hc doc `case-ledger` v38(@ 2026-12-09)。**判例定义只在本笔记维护,他处只引用不复述**(引用形:`判例取 case-ledger:<id>`)。
+>
+> 机读镜像:仓内 yaml(生成方 = surgeon);漂移对拍以本笔记为准,单向 本笔记 → yaml。
+
+## 1. `cred/proof_by_three_faces`
+
+**status=`active` · endorsed_by=`t29`**
+
+**规则**: 判凭据/端点值真伪用三面自洽:代码默认值 + 配置面有无覆盖 + 监听面连通佐证(curl 只报码)。三面一致才算真值。
+
+## 2. `hc_file_read/identity_equation`
+
+**status=`active`**
+
+**规则**: 截断恒等式 = (first-1)+returned+missingLines=lines(仅 offset=1 成立)。
+
+## 3. `hc_file_read/not_untruncated`
+
+**status=`active`**
+
+**规则**: limit 超文件行数 ≠ 整读:CLI 约 8MB 返回上限。
+
+## 4. `path/two_sources_of_truth`
+
+**status=`active`**
+
+**规则**: 派单前先定真源。已踩四例:herdr-ccoe 源码仓在 lan-win;settled 真源 <cwd>/.eve/herdr-status/events.jsonl;服务登记真源 ccoe_cli/data/registry/services.yaml;skill 真源 app/agent/skills/。
+
+## 5. `event/settled_schema`
+
+**status=`active`**
+
+**规则**: settled 行判别字段是 kind 不是 type;11 键无 terminal/address。
+
+## 6. `perf/full_scan_masquerade`
+
+**status=`active`**
+
+**规则**: 多路并联返回的全局计数完全一致 + 耗时≈单路 ⇒ 收窄没省工作。
+
+## 7. `doc/read_whole_paragraph`
+
+**status=`active`**
+
+**适用**: 所有「做不到」的技术判断
+
+**规则**: 引文档证明「做不到」前必须读完整个段落与上下文,并在仓里找先例。「父面看不见」≠「没有面能看见」。
+
+## 8. `repo/backup_commit_pollution`
+
+**status=`active`**
+
+**适用**: 备份/临时产物与仓库同处一地的场景
+
+**规则**: 备份放仓内会被 git add -A 收进提交。正道=备份放 /tmp/<task>-bak/。
+
+**锚**: backup/not_in_scan_tree
+
+## 9. `perf/parallel_bucket_effect`
+
+**status=`active`**
+
+**规则**: 多面并行扇出收益由最慢面决定(木桶):≥3 面且各面耗时同量级才扇出。
+
+## 10. `perf/unknown_jitter_not_concurrency`
+
+**status=`active`**
+
+**适用**: 任何「现象共变」的归因推断
+
+**规则**: 别把同时出现的两件事判成因果;先做去掉怀疑变量的对照组。
+
+## 11. `load/ondemand_subagent_not_startup_fixed`
+
+**status=`active`**
+
+**适用**: 判定「某改动是否已装载/生效」的一切场合
+
+**规则**: 不要用 dev server 主进程 mtime 推断子 agent 面的装载面:子 agent 会话按需 spawn 读最新代码;判装载面唯一正道 = 在该面上实跑一次。根会话长驻才真需重启
+
+## 12. `hook/timer_cancel_has_no_window`
+
+**status=`active`**
+
+**适用**: 任何「到点自动处置」的机制设计
+
+**规则**: 定时器回调里没有可用的 cancel 窗口;零调用+模型静默时该形态不可达,只能 arm+记事件由上层兜底。
+
+## 13. `verify/self_destructive_needs_external_recovery`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 一切会让进程/服务自毁的验证设计
+
+**规则**: 自毁式验证的复原必须由外部执行面持有;三件:外部复原单据 / 独立旁路 / cp -a 备份 + sha256 对拍 + 二次启动。
+
+## 14. `readscreen/stale_buffer_vs_current_fault`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 按屏面文本判活死的一切场合
+
+**规则**: 屏面文本不是现态:必须带序/带时间,或交叉独立数据面,或先清屏再取样。
+
+## 15. `codeact/tools_proxy_typeof_lies`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 一切用 CodeAct/workflow 程序内探工具面的场合
+
+**规则**: 程序内 tools 是代理:typeof/Object.keys/hasOwnProperty 全假阴性;唯一判据=真调用 + 匹配 No tool named + 阴性对照。
+
+## 16. `channel/cwd_two_baselines`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 跨执行通道拼相对路径的一切派单与脚本
+
+**规则**: 框架 bash cwd=仓根,hc_exec cwd=…/app;同一相对路径落到不同文件且不报错。一律写绝对路径。
+
+## 17. `probe/anchor_must_exist`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 一切「探某能力在不在」的探针设计与派单模板
+
+**规则**: 探针锚点必须必然存在(/etc/hosts、仓内 README);判据分两层:是否持有 / 能否干活。
+
+## 18. `probe/existence_double_witness`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 一切「某面/某处到底有没有这个能力」的存在性判定
+
+**规则**: 存在性判定必须「声明面 × 行为面」双证;不一致时先当漂移查,不当故障修。
+
+**锚**: codeact/tools_proxy_typeof_lies / probe/anchor_must_exist / load/ondemand_subagent_not_startup_fixed / probe/search_surface_false_negative
+
+## 19. `codeact/search_bridge_vs_top_level`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 判「某面有没有 search/agent 这类名字」的场合
+
+**规则**: tools.<name>() 走本面 registry;裸 search()/ctx.agent() 是桥函数;判存在性必须点名调用形。
+
+## 20. `face/edit_owner_judgement_not_filetype`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 新增/修改子 agent 面的一切派单
+
+**规则**: 归属判据是内容含不含判定,不是文件类型;机械转抄可 exec,命中职责/工具集/提示词取舍一律 self。
+
+## 21. `backup/not_in_scan_tree`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 往 agent/ 发现树里放任何非源文件时
+
+**规则**: 备份不进编译面、不进发现面、不进 git;发现树只认后缀扫,bak 会被当源文件解析(实锤:schedules/patrol.md.bak-* 炸 reload)。
+
+## 22. `probe/search_surface_false_negative`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 任何拿「搜索/列表返回空」当不存在的场合
+
+**规则**: 搜索面/列表面为空 ≠ 不存在;否定结论只能由「真调用 + 阴性对照」出。
+
+## 23. `blind-trust/tool/exit0_and_name_collision`
+
+**status=`active` · endorsed_by=`t29`**
+
+**适用**: 一切「退出码 / 命令名 / 进程匹配」类判据
+
+**规则**: exit 0 不等于成功,空输出不等于不存在。①退出码必须与输出内容/副作用双验;②进程态用 ps -Ao 与端口 LISTEN 交叉,不用 pgrep -f 单源定活死;③进任何环境自带门前先确认跑的是真命令。假绿比失败毒。
+
+**由来**: 2026-12-09 双实例:①仓根 npx tsc 解析到 npm 同名空壳包,输出 not the tsc command 且 exit 0;②pgrep -f 'eve dev' 回空但进程在跑
+
+## 24. `cred/rotation_needs_consumer_list`
+
+**status=`draft`**
+
+**规则**: 凭据轮换 = 连带清单式动作,三步缺一不可:①改真源 ②同批写回金库 ③枚举所有消费方 + 逐端 reload + 逐端验证(路径面二分探针 + 首次成功时间戳)。任一端未验则整个轮换命令 exit 非零。判例在账不等于机制到位——要把判例写成脚本。
+
+**由来**: 2026-12-09 P0:OO root 口令轮换只改服务端+服务端 .env,未 reload 消费方 ⇒ llm_telemetry 断写 9h04m、overcast 每 5s 丢批(2086 条)
+
+**注**: 待 owner 落为正式条目;已进卡 0002 的 H6
+
+## 25. `review/arch-card-0002-v2-rule-gap`
+
+**status=`active` · observed_at=2026-12-09T09:13:11+08:00**
+
+**适用**: 一切『机读硬判 + 哨兵值 + 只增不改』联立的 bi-temporal schema 设计;一切在方案卡里声明 exit 型硬闸的判据
+
+**规则**: 机读硬判必须与哨兵值/旧件纪律联立自检:①若 valid_to 用 9999 哨兵表永久(必填)+ 旧件一字不改 + 『新件 valid_from ≥ 旧件 valid_to』三条件同时成立,则替代一条仍有效的旧件在字面上必然被判区间重叠拒写 ⇒ 必须显式给 supersede 时旧件 valid_to 收口条款;②凡声明必须被硬拦的判据,必须同时点名 exit 落点,落点缺席即按软闸记账。
+
+**状态主体**: `review/arch-card-0002-v2`
+
+## 26. `review/arch-card-0002-v3-p1-closure`
+
+**status=`active` · observed_at=2026-12-09**
+
+**适用**: 一切『机读硬判 + 哨兵值 + 旧件纪律』联立的 bi-temporal 设计;一切声明 exit 型硬闸的判据;一切用 max/min 聚合计时缝宽的度量
+
+**规则**: ①三者联立时唯一可执行形态 = 收口作为同批元数据更新 + 硬判用『收口后旧件 valid_to』(相等即满足 ≥)+ 不交收口即拒写;并须用『去掉收口条款即必然死锁』的反演做负控,证修复 load-bearing。②声明 exit 型硬闸须四件套齐:枚举条数落位 + 机读步骤 + 常数来源(含未映射⇒最严回退)+ 出口。③失败模式表里的 F 条若只在旁边修订块声称已指到第 N 条而表内未改,按未指到记。④量缝宽取 max(observed_at) 报的是最窄缝,须取 min 或 min/max 同表。
+
+**状态主体**: `review/arch-card-0002-v3`
+
+## 27. `platform/hcdoc_key_order`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09T11:40+08:00**
+
+**适用**: 一切『顺序有语义』的 hc_doc 文档设计(作废块/附录/版本对照);一切用「发前断言」保护文档结构的写法
+
+**规则**: **hc_doc 存储后按键名排序**(ASCII 先于 CJK,同族逐码点)⇒ **插入顺序不生效,不能靠写入时机表达顺序语义**。① 顺序有语义的段落用**键名自述**(如 `附_`/`附_已作废_` 前缀,CJK 大码点自然落末)或显式 `order:` 字段,不靠插入顺序;② **位置类属性不属于「发前可断言」范围**——发前断言查的是内存对象顺序,对服务端重排无感,会给假通过感;位置只能**写后回读**验;③ 写后回读必查:目标段是否在预期位置 + 关键字段在位。
+
+**落地形**: ① **写 null 删值但保留并推进版本号** ⇒ 删条目后,仍持有旧版本的面再写入必被 conflict 挡下 —— 这是**防静默重建的保护**,不要为了把它写进去而去绕过(正确做法:重读拿新 version 再改);② doc 面 **API-only、无 CLI 动词**是常态,不是绕道 —— 工具面 hc_doc_set / hc_doc_get 只是我们的封装,经 connect JSON-RPC 是同一件事,别把『只能走 API』读成流程外。
+
+**由来**: 2026-12-09 arch-card-0002 v4:为把作废块移到末尾,按插入顺序写,回读发现它仍排最前(order_index 0)
+
+**状态主体**: `platform/hcdoc`
+
+## 28. `cred/rotation_window_401_is_healthy`
+
+**status=`active` · endorsed_by=`t29` · family=`cred` · observed_at=2026-12-09T11:35+08:00**
+
+**适用**: 一切凭据轮换的窗口期判读;一切制定轮换消费方清单与重启计划的场合
+
+**规则**: ① **轮换窗口内,持旧凭据的在跑进程被 401 拒是系统健康的表征,不是故障** —— 它证明凭据校验在工作;真正可怕的是默默放行。此类 401 不得记事故;② **消费方清单必须包含「自己这一侧的在跑进程」**:eve 自身进程 env 是所有面读遥测的凭据来源,漏它 = 轮换把观测面自己弄瞎(给医生换手时蒙上他眼睛);轮换后须给出「持旧凭据的在跑进程清单 + 重启计划」;③ 顺序铁律:改真源 → **写回金库** → 消费方 reload/重启。**先重启后写金库 = 重启后从金库渲染出来的还是旧值**,白重启一轮。
+
+**由来**: 2026-12-09 轮换进行中:根的 otel_query 对 cc_telemetry / eve_telemetry 双双 401,而服务端与接收端健康
+
+**状态主体**: `cred/oo-root-password`
+
+## 29. `hc_exec_readonly/probe_path_before_stat`
+
+**status=`active` · observed_at=2026-12-09T12:05+08:00**
+
+**适用**: 派单把测试/源码相对路径写进单子、要求 review 面只读核验「该文件存在且内容如此」的一切场合
+
+**规则**: 派单里的相对路径**不可直接 stat**:先定「这份路径相对谁」(仓根 vs app/,package.json 的 test 脚本是最好锚:`agent/**/*.test.ts` ⇒ 测试在 `agent/` 下,不在 `lib/`),并对照本面 cwd 口径(见 channel/cwd_two_baselines)。踩空一次后**不要换前缀再赌一次**:改用同目录全集枚举(如 `stat agent/lib/*.test.ts` + grep 取文件名)一次定位,再据真身复跑。判据:「一次 not_found」只驳倒「该路径存在」,不驳倒「该文件不存在」。
+
+**由来**: 2026-12-09 review 终验第 5 项:派单写 `lib/faces15-mount.test.ts`,真身 `agent/lib/faces15-mount.test.ts`;`stat lib/faces15-mount.test.ts` 与 `stat lib` 连续两次 not_found,构成 2 次 action_result_failed
+
+**状态主体**: `review/hc_exec_readonly`
+
+## 30. `hc_exec_readonly/targeted_test_form_unavailable`
+
+**status=`active` · observed_at=2026-12-09T12:05+08:00**
+
+**适用**: 派单要求「只跑某一个测试文件 / 别跑全量」的一切只读验证面;一切把多模式 grep 接进受限执行白名单的场合
+
+**规则**: 先读 `package.json` 的 test 脚本再定命令形:`node --test '<**/*.test.ts>'` 形下 `npm test -- <名字>` **不按名字过滤**(参数只能追加路径,通配仍在)→ 想要「定向单文件」实际跑全量;判据是**总数是否变化**(两次同数 = 没收窄,别把计数稳定读成定向成功)。受限白名单面(不含 `node`)因此**做不到真定向**,只能在回执里点名这一点,要真定向须根改派执行面(纯读形)或用可执行的定向形。另:**管道给 grep 时禁 `-E "a|b"` 交替**,`|` 会被白名单按段切开、报「首个非白名单词」;多模式一律 `grep -e X -e Y`。
+
+**由来**: 2026-12-09 review 终验第 5 项:①`npm test -- faces15-mount` 与 `npm test -- agent/lib/faces15-mount.test.ts` 两次总数恒为 54,证明参数不按名字收窄、路径本在通配内被去重;②`node --test <file>` 被 review_exec_rejected(node 不在白名单);③`grep -E "装载面|职责负控"` 被拒,报 `职责负控` 不在白名单 —— 白名单按 `|` 切段连引号内也切
+
+**状态主体**: `review/hc_exec_readonly`
+
+## 31. `probe/enumeration_by_missing_key`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切『要向某面要可用清单/枚举』的探针设计;一切用故意错误的 key 触发的负控
+
+**规则**: 要枚举清单(流名/工具名/路径候选)时的核准手法 = 打一条**必不存在**的 key,读错误文案里服务端回吐的可用清单;猜名与『列表为空即不存在』都是错的。① 该报错是**期望结果**不是故障:判据 = 文案含『可用流清单』『No tool named』这类枚举吐回;② 探针两形不可混:正控锚点必存在、枚举探针必须不存在;③ 遥测探针必须让 streamType 与流真实类型对齐,否则 20002『stream not found』会把『类型不匹配』误读成『流丢了』;④ 工具失败签名计数会混入这种有意负控,自省时先问一句『这是不是我自己打的枚举探针』,再判服务端拒绝。
+
+**由来**: 2026-12-09 终验项2:otel_query 4 次失败签名全部来自枚举探针(两 org 各一条 logs 假流名 + traces 假流名 + metrics 假流名),零真实故障;工具失败签名把有意负控计进了自省面
+
+## 32. `tool/review_whitelist_and_targeting_conflict`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切给 review 面(受限执行白名单)写的验证单;一切『只跑某个测试文件』的委派设计
+
+**规则**: 给 review 写验证单前先确认工具层能表达该意图:①本仓 `npm test -- <关键字>` **不按名过滤**(脚本 `node --test 'agent/**/*.test.ts'`,参数只能追加路径)⇒ 等效全量跑、时长不可控;②`node --test <file>` 被白名单拒(node 不在白名单)⇒ review 做不了『定向单文件 + 不跑全量』;③结论:单子只能二选一 —— (a) 明写『跑全量,可接受』,或 (b) 由执行面跑好贴原文、review 只读产出;④**禁止**同时要求『定向单文件 + 不跑全量 + 2 分钟』——三者在工具层互斥,注定有一条被违反且回执必须自曝。
+
+**由来**: 2026-12-09 终验项5 补第二数据面:传 `npm test -- faces15-mount` 实跑全量 54 例(不按名过滤);`node --test agent/lib/faces15-mount.test.ts` 被 review_exec_rejected 拒(node 不在���名单)
+
+## 33. `budget/wall_clock_vs_active_dual_axis`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切『子 agent 超预算/该不该拆单』的判读;一切拿任务耗时当负荷证据的场合
+
+**规则**: 子 agent 负荷判读必须分**墙钟**与**活跃**两轴,缺一条就系统性高估:①墙钟 = 首段 start 到末段 end,含续单间隙(派单方发指令、等回执、agent 空闲);②活跃 = 各段 (end−start) 求和,只有它才代表该面真在干活;③『超 15min 兜底 ⇒ 应拆』的判据要用活跃轴 + 互不依赖面数(≥3 面才拆),不能拿含间隙的墙钟;④取数面分工:墙钟取 span 的 `invoke_agent`/`execute_tool` 分段(按 `agent_run_id` 聚合),总时长**不得**取 budget 账本的 `elapsedMs`(那是越档时刻);⑤续单本身若是根在催/在拆,那段时间要单列,它说明的是**派单设计问题**不是子 agent 能力问题。⑥ 读数前先分辨轴:账本 `events` 里父侧行 `taskId` 形如 `review-xxxxxx`/`architect-xxxxxx`(墙钟累计),子侧自停面行 `taskId` 是 `call_01_...`(单 `turn.started→turn.settled` 的单段活跃,`lib/hooks/subagent-budget-self.ts:310-312`),事件形**无 axis 字段**,读错轴会把单段活跃当累计或反之。 ⑦ 段级阈值落地口径(t29 2026-12-09 裁):段=一次 `invoke_agent`(唤醒),`agent_run_id` 是错误粒度;段级 watch≈160s / escalate≈450s;任务级不承载 2x/3x,只作墙钟看门狗+父子比+并发度信号位。理由见 arch-card-0004 / decision-0029。
+
+**由来**: 2026-12-09 exec 轮换单复盘:账本 elapsedMs 语义是『到越档时刻』(lib/subagent-budget.ts:116)结构上不给总时长;span 面实测该单链 00:44Z→01:10:47Z = 墙钟 26min,各段活跃合计约 12.8min,最长单段 5.45min,续单间隙约 13min
+
+## 34. `platform/ledger_id_is_not_doc_name`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切按 id 去 hc_doc 取『判例条目/卡/台账项』的场合
+
+**规则**: **case-ledger 的条目 id ≠ hc_doc 文档名**。① 条目 id 形如 `cred/rotation_needs_consumer_list`(带 `/`、可超 32 字符),而 hc_doc 文档名只认 `[a-z0-9-_.]` 且 ≤32 字符 ⇒ 拿条目 id 直取 hc_doc 必回 `invalid_params`/`bad name`;② 正确读法是先 `hc_doc_get name="case-ledger"` 拉整账,再在 `cases[]` 里按 `id` 找;③ 同理,卡(arch-card-*)与台账是**文档**,判例是**文档里的条目**,两者命名空间不同;④ 看到 `bad name` 先怀疑命名空间混用,不要判成"文档不存在"。
+
+**由来**: 2026-12-09 双实例:architect 取 hc_doc_get("cred/rotation_needs_consumer_list") 回 invalid_params/bad name;record 按同名去定位 schema 亦不可达 —— 二者都是把 case-ledger 里的条目 id 当成了 hc 文档名
+
+## 35. `ledger/bounded_table_silent_eviction`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切『有界保留 + 只追加』的账本/事件表设计;一切拿历史事件当长期度量基线的场合;一切以有界事件表为分母的率值/分位/复发率度量
+
+**规则**: 有界事件表**会静默丢真数据**,且丢的时候不报错、不留痕:①任何『我只删了 N 条』的自证必须配**算术对账**(写前条数 − 删数 + 并发新增 = 写后条数),否则无法区分『我删的』与『表自己挤的』;②清理类动作前**先记录表上限与挤出方向**(保新还是保旧),并在回执里显式声明『本次可能附带挤出 K 条』,别让挤出混进删除计数;③**依赖级结论**:凡以有界事件表为数据源的度量(复发率 / 过关门率 / 误报基线 / 分位),其分母本身在被静默截断 ⇒ **归档面是这些度量的前置依赖,不是 nice-to-have**;缺归档面的率值一律按不可信记,不得充当基线;④看到『条数对不上』先怀疑表上限,再怀疑人。
+
+**落地形**: **热窗 + 归档双层**:hook 写表的同时 **append 一条到无界 jsonl(archive 面)**;表保留 20 条只作热窗(读快、看近况),archive 作全量(度量、回溯、对账用);archive 由 librarian 定期归档治理(不删原文件,只做索引与分层)。判据:任一时刻的度量分母必须能指到 archive 里的具体行数,指不到就不许出率值。
+
+**由来**: 2026-12-09 subagent-budget 清污时实测:该文档 events 上限 20(lib/subagent-budget.ts:118 BUDGET_RECENT_LIMIT,appendBudgetEvents 走 slice(0,limit) 保新挤旧),一次真实写入就把 exec-cnp7pq 的 query@01:56:40Z 一条真事件静默挤掉,而删除方按断言只删了 3 条污染样本 ⇒ 若无算术对账,极容易被误判成『清理方多删』。t29 2026-12-09 层级判断:本条影响面不止『清理对账』——20 条上限保新挤旧影响**所有以该表为据的度量**(observer 巡检算复发率、judge 算过关门率),故按『度量分母被静默截断』这一更高层级记账,并把归档面定为前置依赖。
+
+## 36. `code/comment_is_behavioral_promise`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切『函数/模块注释声称某种行为、实现却没做到』的场合;一切要给『行为变更 vs 修 bug』定性的场合
+
+**规则**: 注释与实现不一致时,**以注释为准去改代码**,不要反过来删注释迁就实现:①注释是**意图的行为化承诺**,代码只是恰好没做到;把注释改小通常是给 bug 补合法性;②定性口径:此时的动作不是『行为变更』而是『修 bug』——这决定要不要走变更审批级、要不要通知下游,错了会把修 bug 抬成变更或把变更降级成修 bug;③但前提是注释本身仍表达**当前意图**:若产品意图已变,正确动作是**先改注释(并写明意图变更的依据与时间)再改代码**,两步都不许省;④落地要求:改这类 bug 必须补一条『注释所承诺场景』的用例(本例=『带 recipient 的库删光数据键 ⇒ 文件真删』),否则下一轮仍会漂回去;⑤反向纪律:代码行为看起来更安全时也不许默认它是对的——本例保留空壳文件看着无害,实则是异常态残留。
+
+**由来**: 2026-12-09 deleteVaultEntries 空树判定实为 Object.keys(kept).length===0,而 loadVaultTree 会带出 recipient leaf ⇒ 带 recipient 的常规库删光数据键时**不删库文件**,留一份只剩 recipient 的空壳;函数注释原话却是『剩空树(只剩 recipient)时直接移除金库文件』。修复=改 dataKeyCount(kept)===0
+
+## 37. `verify/empty_glob_silent_pass`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切『接线在但目标目录/文件不存在』的配置态;一切拿 typecheck/lint 全绿当『该能力已接线可跑』的证据
+
+**规则**: 空 glob / 指向不存在路径的 include 会**静默通过**:编译面看到一个空集合,于是报绿。① 因此『typecheck 零错』不能当『某能力已接线可跑』的证据——它与『目录不存在』完全同形;② 判接线必须走**行为面**:该入口能真跑一次并给出可读结果(例:`eve eval` 在无 evals 时退 2 且文案点名 evals/,这才是接线证据);③ 反向:若 import 走别名(`#evals/*`)指向不存在目录,则**会立刻解���失败**——同一个『接线在目录不在』态,在 import 侧是 fail-loud、在 include 侧是 fail-silent,别用一个面的表现推另一个面;④ 清理纪律:『留接线不接能力』不许长存(最长一个决策周期),要么补实现要么删净三行并验 tsc 绿。
+
+**由来**: 2026-12-09 evals 接入取证:package.json 的 #evals/* 与 eval 脚本、tsconfig 的 evals/**/*.ts 三处接线都在,但 evals/ 目录从未存在(初始提交 d6eb5ac 的树里就没有),而 tsconfig 的 include 空 glob 静默通过 => typecheck 绿是『空集绿』,不构成接线证据
+
+## 38. `blind-trust/exit_code_collision`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切『退出码当硬闸』的设计;一切把工具子命令的 exit code 直接写进 CI 判据的场合
+
+**规则**: 退出码是**有限集合**,不同失败语义必然撞码:① 只要一个入口把『没配置』『配置坏』『跑了但失败』都映射到少数几个非 0 值,『非 0 即拦』就不可判——必须**加文案断言**(匹配特征串)或结构化输出分类,才允许进 CI;② 判据写成三分类(not_configured / config_broken / failed)并各自给可匹配的特征串,缺类别的一律按最严(失败)记;③ 反向纪律:文档里的码值语义**不等于实测**——本例三条命令实测退码,只有『未配置』那支验过,另两支仍是文档来源,不得写成已验;④ 同理适用于一切 exit 0/1/2 型工具(cargo/tsc/npm),别假设码值跨版本稳定。
+
+**由来**: 2026-12-09 eve eval 空跑实测:无 evals/ 时退 2、文案 No evals found;而 eve 文档里 2 的语义是『配置错』,1 是『评测失败』 => 『未配置』与『配置坏』撞同一码,只看非 0 无法区分
+
+## 39. `platform/escape_shape_must_be_repaired`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切『落盘/写库时遇到解析或编码崩溃、临时改用替代字形绕过』的场合;一切把临时逃生形留在产物里的场合
+
+**规则**: 逃生形只能活到『把正经形修回来』为止:① 落盘遇崩时用替代字形/降级编码**是允许的**(先活下来),但必须**当场在产物里标注**这是逃生形(否则下一位会把它当正文引用);② **必须在同一决策周期内回修**,判据=产物里可 grep 出该替代字形的计数归零、且真字面至少命中一次;③ 回修走原写入通道与乐观锁(base_revision/version),**不要**另生成一份『修正版』并存——两份同源正文必然分叉;④ 记录保真度是锚的价值前提:卡里的锚要能被下一个人逐字 grep 复核,占位字形会让复核直接失效;⑤ 反向纪律:不许以『反正语义读得通』为由长期保留逃生形——那正是本判例要防的。
+
+**由来**: 2026-12-09 arch-card-0005 / decision-0030 落盘时遇到一次解析崩溃(ReferenceError),为避免再崩把 glob 字面换成了汉字占位(星 号代替星号)后写入成功;architect 主动自曝,root 批一次按 base_revision 整篇重写只换回真字面
+
+## 40. `repo/git_index_is_shared_state`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 同仓多 agent 并行提交/并行写 git 的编排;一切『共享可变状态 + 超集写入』的场景(事件表、索引、缓存、单例文件)
+
+**规则**: git index 是**共享可变状态**,不是每进程一份:`git add` 是『往共享暂存区写』,不是『给我这几个文件打私有标记』。① 同仓提交必须**串行**、且由**单一 owner** 执行;② 派单里写『只 add 自己白名单内路径』**不足以**防串组(本轮实证);③ 验收形必须是**提交后** `git show --stat` 与白名单逐条对拍——**提交前** `--cached --stat` 干净是**假证据**(本轮实证:两次取数之间只跑了只读命令,commit 时已脏);④ 发现串组**停手不 reset**:掀掉别人的在飞索引比串组更糟,等编排方统一重整;⑤ **根治形** = `git commit -m <msg> -- <显式路径>`(pathspec 提交,不经共享索引);⑥ 编排层把它落成 DAG 约束:**同仓的 git 写节点之间必须有互斥边**,有 commit 的两单不许真并行。
+
+**落地形**:  ⑦ **untracked 文件的正确提交形**(2026-12-09 实证):`git commit -- <path>` **不能**纳入未跟踪文件 ⇒ 需先 `git add -- <逐条精确路径>`(**禁 `.` / `-A`**),且**每笔提交前用 `git diff --cached --name-only` 核暂存集恰为所属文件**;有并发写者时按此形双方可安全并行(本轮 builder 与 surgeon 同仓并发,两笔提交互不夹带,靠的就是逐条 add + cached 名单核对)。
+
+**由来**: 2026-12-09 同仓两面并行提交实测:一面 git add 了 5 个 ccoe_cli 路径、另一面 git add 了 3 个 app 路径,写进同一个 .git/index => 一方的裸 git commit 把另一方的 3 个文件一起收走(提交 c133a51 信息是 ccoe_cli 的、内容含 app/);提交前 git diff --cached --stat 干净,提交后 git show --stat 才发现串组;两方文件内容均逐字节正确,只是归属混了
+
+## 41. `load/three_face_loading_classes`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切判定『某改动是否已装载/生效』的场合;一切拿编译产物 mtime 或已编译清单推断根 prompt 是否生效的场合
+
+**规则**: 装载面分三类,判生效必须**先归类再验**,三类三种验法:①**根 instructions = 逐轮热载**:源文件改完下一轮即生效、不需重启,验法 = 在下一轮读根自身上下文能否读到新字串(改写后的第一轮即可验),**不得**用编译产物 mtime 推断;②**根工具清单 = 启动期定型**:registry 启动时装配,改工具集必须重启,验法 = 重启后真调用一次(见 probe/existence_double_witness);③**子面 = 按需 spawn 读最新代码**:改名/工具面对派单层即时生效,验法 = 派一单旧名,看是否回 Agent target not available / 旧工具名消失。④`app/.output/.eve/compile/compiled-agent-manifest.json` 属**第四类:编译产物缓存陈迹**,不是根 prompt 的来源,拿它判根 prompt 生效 = 判错面。⑤反向纪律:说『改了没生效』之前先自问『我验的是哪一类面』——今日多次疑云(含 C7 翻转复验 exit 126)皆因三面混用被放大。⑥第①支为**单轮实证**(进程起后数分钟内写入的源文件改动,已出现在下一轮根 prompt),建议下圈用『改一枚可辨识标记』再验一次坐实。
+
+**由来**: 2026-12-09 第二圈装载终验:根进程 10:43 起,而本轮根身份行已含 10:48 才写入 app/agent/instructions.md 的四职责表字串(『secrets rotate / schedules 巡检 / CodeAct / secrets sync』)⇒ 根 instructions 逐轮热载;同批 surgeon 查 app/.output/.eve/compile/compiled-agent-manifest.json(12-08 22:06)仍含旧文案,据此判『未生效』——两条装载路径被混为一谈
+
+**修正(2026-12-09,append-only)**: 发现 = ②『根工具清单 = 启动期定型』只对 **工具注册表 / agent 定义面** 成立;**连接面(context-gateway 的 MCP 工具清单 + tools.allow)在本会话内即可热刷新**。实证:提交 dc13500 把根面 allow 收窄为两枚 brainmd 写工具后,同一会话内 catalog 即更新;随后真调用 context-gateway__brainmd_write_note 成功落盘(路径 herdr-ccoe/reference/_root-write-probe-20261209.md),阴性对照 context-gateway__brainmd_search_notes 回 "Connection context-gateway has no tool named brainmd_search_notes",**全程未重启**。 ; 落地形 = 判『改工具面要不要重启』先问是 **注册表面还是连接面**:①注册表(agent 定义 / 工具装配)按启动期定型处理;②连接面(MCP 工具清单 / allowlist)改完可在同会话生效,验法 = **一正一负两名真调用**(正:目标写工具真落盘;负:allowlist 外一名回『has no tool named』,连发现面都取不到)。两类都不许用编译产物 mtime 判(第四类陈迹)。 ; 备注 = 单实例实证(1 次)。若下圈出现『连接改了必须重启才生效』的反例,按同一正负控两证法复议,不回退本条。
+
+## 42. `codeact/doc_edit_via_program`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切对大体量、多条目、结构复杂的 hc doc 或结构化账本做批量/单条改写的场合;一切『手工重打一遍全文』有静默丢字风险的改写
+
+**规则**: CodeAct 的正用面:改写以『程序搬运算』而非『人搬运算』。① 取数-改-写-回读必须在一个程序里串完(get → mutate → set(version=读到的 version) → get 回读比对),中间不许人眼转抄;② 写之前设幂等守卫(目标 case id 是否已存在 / 目标字段是否已含新串),重放不得重复追加或二次改写;③ 乐观锁用读到的 version,不用固定值、不用 0(0 只用于新建);④ 回读必须断言三件:目标字段已改、既有条目数与其他条目的锚(如首两条 id)未变、版本号推进 1;⑤ 程序内不 return 原始大对象(整篇 doc 可达数十 KB),只 return 计数/首尾样本/布尔;⑥ 反向纪律:此形不替代判定 —— 改什么由人/owner 定,程序只负责不丢字、不错行;⑦ 程序中途被中断时已完成调用不回滚,重放靠幂等守卫兜底,不要靠『应该没写进去』的假设。
+
+**由来**: 2026-12-09 第二圈收口:case-ledger(约 22KB、41 条判例)需仅追加 1 条、rsi-system-definition 需逐字替换一段。若手工把全文重抄再 hc_doc_set,任何一处漏字都会静默改写已 ratified 的判例/定义 ⇒ 改用 workflow 程序内 get→改内存对象→set(带 version 乐观锁)→回读比对 的形,零手工转抄完成两次改写;回读验证 cases 40→41、既有首两条 id 未变、目标字段 patched=true
+
+## 43. `codeact/sandbox_no_node_globals_and_literal_quotes`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切在 workflow/CodeAct 程序里做取证或改写的场合;一切在程序内拼含中文与引号的长字符串的场合
+
+**规则**: 程序沙箱不是 Node:①**禁** Buffer / TextEncoder / require / process / fetch / setTimeout / 模块 import —— 字节长度自算(codePointAt 分档:小于 0x80 记 1、小于 0x800 记 2、小于 0x10000 记 3、否则 4)或只报 chars;②**中文与长文案里的引号一律用「」或转义**:ASCII 双引号写进双引号字符串会直接打断解析,报错指向的往往是**中文词**而不是引号,极易误判成别处语法错;③**写长程序前先跑一次最小可解析形态**(先 return 一个常量),确认语法再填内容;④读报错指向的 token:若报错词是中文标识符,九成是上一处引号未闭合,别顺着报错词去找 bug。
+
+**由来**: 2026-12-09 两处独立踩坑:①librarian 删探针单连撞两次 —— Buffer is not defined 与 TextEncoder is not defined,因沙箱只有基础 ECMAScript;②root 同日两次程序解析失败(报错形 expecting 分号 与 Unexpected identifier),原因是把中文句子里的 ASCII 双引号直接写进双引号字符串。两次都已修,但暴露同一类前提错误:把 Node/宿主环境当程序内可用。
+
+## 44. `brainmd/trash_not_readable_and_evidence_before_mutation`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切先删/先改再补取证的操作设计;一切拿回收站当留档面的场合;一切单脚本里同时做取证与变更的场合
+
+**规则**: ①**留档一律在变更前完成**:.brain 是保留前缀、回收站内容不可读(只能整篇 restore),所以删后补读这条路不存在;②**取证与变更必须分两次程序**:先 return 证据,再动手 —— 单脚本尾部抛错会连带丢掉已成功的调用证据;③回收站不是留档面,是恢复面:restore 循环会留下多笔同名快照,清理需 owner 批;④判目录是否还在只认 list_notes.folders 与 notes 全路径,**不认** list_trash 里平铺的 isDir 占位条目(那是回收站设计产物,不是目录被搬走)。
+
+**由来**: 2026-12-09 删根面写权探针笔记:librarian 想删后从回收站补读留档,发现 read_note 对 .brain 路径直接拒(INVALID_NAME: name must not start with dot, reserved for control dirs)⇒ 回收站内容不可读;为拿首行与体积只能走 restore→read→delete 循环,回收站因此留下 3 笔同名快照。同日另撞一次:取证与变更写在同一脚本,尾部抛错把已成功调用的证据一起丢了。
+
+## 45. `tooladopt/retirement_gate_is_redline`
+
+**status=`draft` · endorsed_by=`t29` · family=`工具采用纪律` · observed_at=2026-12-09**
+
+**适用**: 一切引入第三方工具 / 服务 / 依赖的决策;一切『弃养 / 退役风险』的判读;一切『要不要引入下一个 Infisical』的场景
+
+**规则**: **退役闸门 = 机读红线(三项):①≥6 个月无功能提交**(功能 commit ≠ CI/docs/chore 提交,取最后一个功能性 commit 的日期);**②单作者占比 ≥95%**(commit 作者名全量枚举;近似口径:squash-merge 后作者≈推送人);**③关键 issue 零回应 ≥30 天**(关键 = 命中我们核心用法的那条,不是任意 issue)。**三项全中 ⇒ 判『不投产』** —— 该工具不进生产链;但**不判『不用』**:实验、取证、借鉴、局部试跑仍可,只要标注为实验面且可回退。②措辞纪律:**判『不投产』与判『不合格』是两件事**,前者只封生产链,不封评估价值。③许可面独立判:MIT/Apache 时『上游休眠』≠『锁死』,可 fork 自维护,但**接手成本要单列**(那本身就是一笔预算),不能拿『反正能 fork』当通过理由。④红旗发现即上报,不等评估做完。
+
+**由来**: 2026-12-09 TigerFS 评估:三线研究实测 —— 最后功能 commit 与最后一版发布同日(2026-06-02)、近 90 天 commit = 1(纯 CI)、单作者 572/584 = 97.9%、open issue 3 条全零回应且其中 #74 正好命中我们的核心用法(agent 文件写)。owner 当场把这三项升为红线,并救下一次投产。
+
+## 46. `librarian/trash_report_must_retest`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切要报『回收站/垃圾箱里有 N 笔』的场合;一切用历史工具返回拼装当前状态的场合
+
+**规则**: ①报 N 笔必须先**现测** list_trash 并逐条列全路径,不得用历史返回拼装;②trash 的三个语义要分清:**restore 会移出条目**(不是复制)、**每次 delete 生成新时间戳目录**(三路径≠三并存)、**没有清空原语**时结论只能写『不可执行』不能写『已清』;③brainmd 面 .brain 对所有 delete 双拒(INVALID_NAME / refuse delete root/brain)⇒ 清 trash 属工具面缺口,要么派执行面按宿主机路径删、要么入 backlog,别在本面反复试;④同族:凡把『历史返回』当『当前状态』,一律先复测(与屏面 stale_buffer 同族)。
+
+**由来**: 2026-12-09 删根面写权探针:librarian 把三次 delete 返回的 trashed 路径(030457/030552/030607)当成并存三份上报,实际 restore 会把条目移出 trash ⇒ 前两笔已不存在,真实只剩 1 笔,导致下一单『清三笔』的前提不成立。
+
+## 47. `librarian/tool_return_shape_guard`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切在程序内对工具返回值做链式处理的场合;一切把『这次返回是数组』当契约的场合
+
+**规则**: ①**工具返回形态不可假设**:先 Array.isArray / typeof 守卫,并保留原始返回的浅副本,再做变换;②**结果不得在脚本尾部做链式变换** —— 尾部抛错会连带丢掉前面已成功的取证(与 brainmd/evidence_before_mutation 同一纪律的扩展:不只是『取证与变更分离』,还有『取证与展示分离』);③报告型脚本的正确形:先算出「已确定的证据对象」并单独 return,再做二次加工;④同类信号:报错是 `not a function` / `cannot read property of undefined` 且指向链式调用链末端时,先怀疑返回值形态,不要顺着业务逻辑找。
+
+**由来**: 2026-12-09 librarian 建路由笔记:在 return 处写 (s||[]).map(...) 把 search_notes 的返回直接当数组,该次返回不是数组 ⇒ TypeError: not a function,且异常把已完成的 6 次读取结果一并吞掉,只能重跑。
+
+## 48. `verify/four_tuple_before_fault_claim`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切凭据 / 认证 / 连通面出现『要口令 / 不要口令』『401 / 200』分歧的场合;一切两面观测互相否证的场合;一切要判『是故障还是预期』的场合
+
+**规则**: **误推与真故障的分界 = 有没有一条『四元限定』的复现命令**。①任何认证面结论必须先限定四元:**哪台机 · 哪个命名空间(容器内/宿主) · 哪个地址(loopback/容器 IP/publish 口/socket) · 哪个角色**;②四元不同的两条观测**不得互相否证** —— 它们各证各的连法,要判的是『按连法分面』而非『谁错了』;③发现分歧先做限定四元的分面实测,**再**谈修配置;④写在回执里也必须带四元,否则下一个人无法复现,只能继续猜;⑤同族:『同一凭据在不同路径面不等价』(legacy `_json` 200 / OTLP 401)——凭据与认证类结论一律按路径/连法分面记账。
+
+**由来**: 2026-12-09 tigerfs-pg 口令面:steward 报『不带口令连 → fe_sendauth,认证真在生效』,keysmith 报『127.0.0.1 无口令可连』,两面对撞。限定四元后实测:容器内 loopback TCP 与 unix socket 都走 pg_hba 的 trust 行(无口令成功),宿主经 docker publish 进容器时源地址被 NAT 成 bridge 网关 ⇒ 落到末行 scram(无口令 fe_sendauth、错口令 password authentication failed)。两条都真,根因是连法不同。
+
+## 49. `edge/catchall_by_port_role_not_by_host`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切给反代补『兜底块 / catch-all』的场合;一切要在多台机之间复制同一份反代修复的场合
+
+**规则**: **兜底块的判据是『该端口在这台机上扮演什么角色』,不是机器名、也不是另一台机的写法**。①先判端口角色:服务内容(? 需兜底)还是协议跳转/重定向(⛔ 不许兜底,会把跳转打死);②no-route 默认态**随端口与 TLS 面而变**——同一台机 :80 与 :443 的默认响应可以不同,别用一个结论套两个端口;③跨机复制修复前先做**同形判定**:两台同族暴露面 ≠ 两台同形修复;④落完必须验「反向对照」:正常站的状态码不变(本单 307/200/403/404 全 SAME),证明不是一刀切;⑤建议基线:把 SNI×Host 矩阵+期望码表化做日巡,别靠人工翻配置。
+
+**由来**: 2026-12-09 两台 fleet-proxy 的兜底:lan-linux 的 :80 直服务各站 ⇒ 补 ':80 { handle { respond 404 } }' 是对的;lan-linux2 的 :80 只是 Caddy auto_https 的『全 Host 308 → https』跳转面、内容全在 :443 ⇒ 照抄 :80 兜底会把跳转打死(改既有行为、无收益有风险),正确形是 ':443 { handle { respond 404 } }'。另外两机的 no-route 默认态也不同::80 面是 200 空体 / :443 面是 200 空体但要先有合法 SNI 才进得来。
+
+## 50. `network/exposure_claim_needs_structure_and_negative_control`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切判『某服务是公网可达 / 仅内网可达』的场合;一切用内网发起的 curl 当公网暴露面证据的场合;一切拿配置注释当监听面事实的场合
+
+**规则**: **暴露面结论必须由结构事实 + 负对照承担,不能由单次 curl 承担**。①配置注释不是事实:注释写 tailnet-only 时,要同时验 bind 面(adapt 后的 listen)、容器网络模式(host 还是 bridge)、主机 ACL(nft/ufw/firewalld)三处;**任何一处缺约束,注释即失实**;②内网发起的外向探测可能被出口中间层代答 ⇒ **必须打一个必不存在的主机做负对照**,它也『通』则该路证据整条作废;③公网可达性只认结构事实:WAN 地址是否私网、边缘有无 dst-nat/端口映射、权威 DNS 有无 A 记录;④主动探测优先从**第二/第三台机**发起,本机 curl 自己不算;⑤『LAN 可达』与『公网可达』是两件事,要分开判、分开记账(本单结论是『半 A』:LAN 全可达 + 公网不可达)。
+
+**由来**: 2026-12-09 lan-linux2 反代暴露面判定:①注释写『监听仅 tailscale0/回环』,实测 network_mode host + bind 0.0.0.0/:: + 主机 nft 零约束 ⇒ LAN 段任意主机可达(从 lan-linux/lan-pve 第二三台机实测 308 且负对照正确);②从 lan-linux 打公网 IP 得 308 Server: Caddy,但负对照(一个必不存在的公网 IP)同样 308 ⇒ 出口路径有中间层为任意目的地代答,该路证据整条作废;③公网不可达结论最终只由三条结构事实承担(WAN 地址是 RFC1918 10.19.19.14 + RouterOS 零 dst-nat + 权威 DNS 无 A 记录)。
+
+## 51. `verify/verified_label_needs_object_in_same_sentence`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切引用研究/证据包的 verified 标签下结论的场合;一切把一个已证实的事实当成用途批准的场合;一切跨面对接时转述他人结论的场合
+
+**规则**: **verified 只回答『这个事实被证实了』,不回答『它能不能用』**。①转述必须把**被验证的客体写进同一句**:正确形 = 『verified 的是「无锁 + last-write-wins」这一机制现状』;禁止简写为『H2 verified』『并发已验证』;②反向同理:『假设被 refuted』也要点名**哪个假设**(『TigerFS 可作热写落点』),不能写成『H2 refuted』(会让人以为机制被否证);③跨面对接时,**标签与客体分离即视为信息丢失**,接收方有权要求重述;④判用途是另一个动作,必须另行给判据(本单:热写落点三项前提逐项实测为无);⑤同族:`verify/empty_glob_silent_pass`(空集绿≠能力证据)、`probe/search_surface_false_negative`(查不到≠不存在)——都是『某个信号被当成更强结论』的族。
+
+**由来**: 2026-12-09 TigerFS 研究包把 H2 标为『verified 但需改期待』,而其内容全是负面锚(无 advisory lock / 无内容级乐观检查 / 同文件并发写=last-write-wins / CAS 仅 rename)。root 在给 owner 的汇报里简写成『H2 refuted』,architect 在卡里又遇到反向误读风险(有人会把『H2 verified』读成『并发安全已验证』)。同一标签在两个方向上都被读错一次。
+
+## 52. `fs/storage_middleware_three_probes`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切引入文件系统 / 存储中间件(FUSE、NFS、对象存储网关、版本化 FS、目录即队列类产品)的验收;一切被宣传为 POSIX 兼容的挂载面
+
+**规则**: **能写能读不等于可用:存储/文件系统类中间件验收必须过三探针,缺一不可**。①**权限位探针**:建文件后立刻 chmod/fchmod(各 3 遍)—— 失败即说明依赖权限位的工具链(install -m / cp -p / git / 部分 agent 写文件工具)会踩 ENOENT;②**原子替换探针**:写 tmp → rename/替换 → 回读内容与 tmp 清理(这是绝大多数工具的真实写入形);③**空文件生命周期探针**:**建零字节文件 → 至少跨两个元数据刷新周期(60s 起)→ stat/ls/cat 复查**,并配『有内容文件』对照组;空文件消失 = **静默丢数据**,对『先占位后填内容』的流程是致命的;④三探针都必须**成组重复 3 次以上**判偶发/必现,并记退出码与 errno 原文;⑤反向纪律:营销语(ACID / POSIX 兼容)不是探针,厂测绿也不是 —— 本单上游自称 early 而集成测试全绿,三探针照样全踩。
+
+**由来**: 2026-12-09 TigerFS 受控实验:①权限位探针 —— open(O_CREAT)→fchmod 一律 ENOENT(3/3,上游 #74 复现),chmod 对已存在文件也 ENOENT;②原子替换探针 —— 写 tmp→rename 成功、内容正确(3/3),但链上的 fchmod 那步挂;③空文件生命周期探针 —— touch 建的空文件 t0 时刻 stat OK,60 到 90 秒后 stat/ls/cat 全 ENOENT 且 readdir 不列出,4 组 12 样本 12/12 一致(非偶发),同窗口内有内容文件不受影响;t0 时这些空文件 mtime 显示 1970-01-01、属主 root。
+
+## 53. `subagent/receipt_must_match_order`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切子 agent 回执与派单内容无关联(拒绝式非答复、答非所问、空转)的场合;一切 DAG 异常节点的处置
+
+**规则**: ①**子 agent 回执与单据无关联时,不得据此判成功也不得据此判失败** —— 它既不是交付物也不是失败证据,属无效回执;②处置第一步永远是**取客观事实**(工作区状态 / 提交树 / 测试面),由**执行面只读**取,不由原面自证;③第二步才是重派,且必须**重新锚定**:新单首段写清『现状事实』+『你上一次回执与单据无关』+『严格按清单做,不扩面』,不在同一上下文里反复追问(追问会把错误上下文放大);④重派任务要**可判定**:给死文件清单 + 给死验收命令 + 给『停手上报』条件;⑤同族:DAG 异常节点处置三件套 —— 取事实 / 重新锚定 / 单面收口;与 `readscreen/stale_buffer_vs_current_fault`(屏面不是现态)同族:回执也不是现态。
+
+**由来**: 2026-12-09 surgeon 面在『键名单 + gen-glossary』单上返回一条与单据完全无关的拒绝式答复(内容为『我尝试给 docs 菜单加生产 API 端点…我将拒绝』),而改动其实已全部写入工作区。root 未据此判失败也未重派同一上下文,而是先派 executor 只读取客观事实(7 文件:3 改 + 4 新;暂存区空;最近 8 提交无一条属本批)⇒ 再派『重新锚定单』(把事实写在单首、禁扩面、给死清单)⇒ 一次收口成功。
+
+---
+
+## 版本沿革(迁移自 hc doc,原文保留)
+
+v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ tool/review_whitelist_and_targeting_conflict(active);既有 30 条未动;v15:probe/enumeration_by_missing_key 经 t29 背书升 active;v16:新增 budget/wall_clock_vs_active_dual_axis(active,endorsed_by t29) + platform/ledger_id_is_not_doc_name(draft,待 t29 背书);既有 32 条未动;v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(endorsed_by t29);既有 34 条内容未动 v18:ledger_id 升 active · v19:双轴判例补 ⑦(段=一次 invoke_agent,段级 watch≈160s/escalate≈450s,任务级不承载 2x/3x) v20:新增 ledger/bounded_table_silent_eviction(draft,待 t29 背书升 active);共 35 条 v20.1:ledger/bounded_table_silent_eviction 同批按 t29 要求升层改写(③改依赖级 + 新增 how_to_apply 热窗/归档双层 + applies_to 扩率值分母 + origin 补 t29 层级判断);status 仍 draft;其余 34 条未动 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active(endorsed_by t29);新增 code/comment_is_behavioral_promise(draft,待 t29 背书);既有 35 条内容未动;共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);既有 35 条内容未动;共 36 条 v24:新增 verify/empty_glob_silent_pass(draft) + blind-trust/exit_code_collision(draft);两条均 status=draft 待 t29 背书;既有 36 条内容未动;共 38 条;v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条内容未动;共 39 条 v27(root,响应 t29 2026-12-09 裁定):新增 load/three_face_loading_classes(active,endorsed_by t29)—— 装载面三类分野(根 instructions 逐轮热载 / 根工具清单启动期定型 / 子面按需 spawn)+ 编译产物陈迹不得当装载判据;既有 40 条一字未动;共 41 条。 v28(root,响应 t29 2026-12-09 裁定):① platform/hcdoc_key_order 补 how_to_apply 两条(null 删值保版本=防静默重建 / doc 面 API-only 无 CLI 是常态);② 新增 codeact/doc_edit_via_program(active,endorsed_by t29);既有条目内容未动;共 42 条。 v29(root):给 load/three_face_loading_classes 追加 amendment_20261209(连接面可热刷新,正负控双证;既有 rule 正文未动);共 42 条。 v30(root,响应 t29 2026-12-09 裁定):新增 codeact/sandbox_no_node_globals_and_literal_quotes + brainmd/trash_not_readable_and_evidence_before_mutation + tooladopt/retirement_gate_is_redline(3 条,均 draft 待 t29 背书;retirement_gate 按 t29 当场表态直接标 endorsed_by t29);既有 42 条未动;共 45 条。 v31(root,响应 librarian 复核回执):新增 librarian/trash_report_must_retest(draft);既有 45 条未动;共 46 条。 v32(root,响应 librarian 回执):新增 librarian/tool_return_shape_guard(draft);既有 46 条未动;共 47 条。 v33(root,响应 keysmith 定案):新增 verify/four_tuple_before_fault_claim(active,endorsed_by t29 —— owner 当场背书);既有 47 条未动;共 48 条。 v34(root,响应 builder 回执):新增 edge/catchall_by_port_role_not_by_host(draft);既有 48 条未动;共 49 条。 v35(root,响应 gatekeeper 回执):新增 network/exposure_claim_needs_structure_and_negative_control(draft);既有 49 条未动;共 50 条。 v36(root,响应 architect addendum):新增 verify/verified_label_needs_object_in_same_sentence(draft);既有 50 条未动;共 51 条。 v37(root,响应 steward 撤单回执):新增 fs/storage_middleware_three_probes(draft);既有 51 条未动;共 52 条。 v38(root,响应 t29 2026-12-09 裁决):新增 subagent/receipt_must_match_order(active,endorsed_by t29) + repo/git_index_is_shared_state 追加 how_to_apply ⑦(untracked 无法 pathspec commit,正形=逐条 add + cached 名单核对);共 53 条。
+
+## 账本备注(迁移自 hc doc,原文保留)
+
+每条含 applies_to 语义(J4)。 v9 加 blind-trust/tool/exit0_and_name_collision + cred/rotation_needs_consumer_list(draft)。 v10/v11 = review 写账首跑与第二跑(只追加)。 v12(root):新增 platform/hcdoc_key_order + cred/rotation_window_401_is_healthy;此刻共 28 条。 v13(review 只追加,响应本 turn 2 次 hc_exec_readonly/action_result_failed):新增 hc_exec_readonly/probe_path_before_stat + hc_exec_readonly/targeted_test_form_unavailable;此刻共 30 条。 v14(root):新增 probe/enumeration_by_missing_key(draft) + tool/review_whitelist_and_targeting_conflict;此刻共 32 条。 v15:probe/enumeration_by_missing_key 经 t29 背书升 active(此刻仍共 32 条,其余未动)。 v16:新增 budget/wall_clock_vs_active_dual_axis(active) + platform/ledger_id_is_not_doc_name(draft);此刻共 34 条 v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(此刻仍共 34 条,其余未动)。 v18/v19:platform/ledger_id_is_not_doc_name 升 active;budget/wall_clock_vs_active_dual_axis 追加 ⑦ 段级阈值落地口径;此刻共 34 条 v20:新增 ledger/bounded_table_silent_eviction(draft);共 35 条 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active;新增 code/comment_is_behavioral_promise(draft);共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);其余 35 条一字未动;共 36 条 v24(review 只追加,响应本 turn 派单):新增 verify/empty_glob_silent_pass(draft,待 t29 背书) + blind-trust/exit_code_collision(draft,待 t29 背书);既有 36 条一字未动;共 38 条 v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条一字未动;共 39 条 v26(review 只追加,响应本 turn 派单):新增 repo/git_index_is_shared_state(active,endorsed_by t29 —— 经 t29 当场背书直接 active,免 draft 过渡);既有 39 条一字未动;共 40 条 v27(root):新增 load/three_face_loading_classes(active,endorsed_by t29);既有 40 条未动;此刻共 41 条。 v28(root):补 hcdoc_key_order.how_to_apply + 新增 codeact/doc_edit_via_program;共 42 条。 v29:load/three_face_loading_classes 追加连接面热刷新修正(append-only)。 v30:新增三条(沙箱/回收站/退役闸门);共 45 条。 v31:新增回收站错报纪律(draft);共 46 条。 v32:新增工具返回形态守卫(draft);共 47 条。 v33:新增四元限定判故障纪律(active);共 48 条。 v34:新增兜底块按端口角色判定(draft);共 49 条。 v35:新增暴露面判读(结构事实+负对照)(draft);共 50 条。 v36:新增 verified 标签须带客体的纪律(draft);共 51 条。 v37:新增存储中间件三探针验收(draft);共 52 条。 v38:新增回执无关联处置 + git add untracked 正形;共 53 条。
