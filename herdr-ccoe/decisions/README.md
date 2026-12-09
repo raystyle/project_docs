@@ -29,9 +29,9 @@ tags: [decision, index]
 | [0019](decision-0019.md) | 2026-12-05 | ccoe fleet:Docker 舰队部署运维管理(compose-farm 形) | |
 | [0020](decision-0020.md) | 2026-12-07 | herdr-app-lan-win-remote-lan-mac-space | |
 | [0021](decision-0021.md) | 2026-12-07 | ccoe-cli-node-migration-first-step | [[decision-0006]] [[decision-0026]] |
-| [0022](decision-0022.md) | 2026-12-07 | eve-ops-mcp-federation-architecture | |
+| [0022](decision-0022.md) | 2026-12-07 | eve-ccoe-mcp-federation-architecture | |
 | [0023](decision-0023.md) | 2026-12-08 | ai-ccoe-monorepo-core-library-architecture | |
-| [0024](decision-0024.md) | 2026-12-08 | eve-ops-rsi-self-evolution-architecture | |
+| [0024](decision-0024.md) | 2026-12-08 | eve-ccoe-rsi-self-evolution-architecture | |
 | [0025](decision-0025.md) | 2026-12-08 | eve-herdr-core-state-integration-label-route | |
 | [0026](decision-0026.md) | 2026-12-08 | eve-ccoe-independent-repo-self-managed | [[decision-0021]] |
 | [0027](decision-0027.md) | 2026-12-08 | infisical-experiment-stage1(试验非替换) | [[decision-0006]] |
