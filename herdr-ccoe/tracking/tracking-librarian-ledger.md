@@ -23,6 +23,8 @@ created_at: 2026-12-09
 | 8 | 2026-12-09 | 归位批 1 复核结论 | glossary-terminology hc doc v3→v4(指针)+ brainmd reference/glossary-terminology.md(4281 字符,实测 103 行) | 结构侧通过:12 键齐/五节齐/20 术语(5 核心+16 逐条去重)/11 旧名/5 纪律/4 示例/1 备注;①三同数归档、②三字段回读全过、④入链 0 无悬挂;③归 surgeon;行数以复核方实测为准 |
 | 9 | 2026-12-09 | backlog | `brainmd 缺 purge_trash` | 证据:`delete_note(.brain/…)`→INVALID_NAME、`delete_folder(.brain/trash/…)`→INVALID_PATH(refuse root/brain)、工具面仅 list_trash/restore_from_trash;残留 1 笔快照 `.brain/trash/20261209-030607-297/herdr-ccoe/reference/_root-write-probe-20261209.md` |
 
+| 10 | 2026-12-09 | 术语漂移对拍首轮 | 真源=`glossary-terminology`;全库 164 篇逐篇字面比对(排除真源自身)。命中:eve-ops 15 处(2 处沿革字段 + 13 处历史叙述,保留)/ 旧面名 `self` 面 11、`exec` 面 1、`services` 面 1、`tailnet` 面 1(历史文本,按命名纪律 §五-5 不回改)/ 「编排器」3 处(半称,待人工确认)/ `Eve Agent` 1 处(大小写)/ 面名拼错 0、`CCOE` 裸写 0(`CCOE_*` 6 处豁免)、`EVE` 0、十六位数字表述 0 漂移 | 结论:索引/标题面 0 漂移;非豁免的现行文本漂移 0;回改他人笔记另批 |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
