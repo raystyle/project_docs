@@ -739,3 +739,18 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **操作**:①凭据诊断一律写成「投影函数」:取对象 → 只输出 `{key, len, hash6, ok}`;②**禁止在凭据路径上出现任何形式的值拼接**(含 f-string、模板串、调试日志、异常消息);③异常路径同样适用(错误消息里带值 = 同样泄漏);④**族清而非单点修**:一处修完要扫全仓同形(白名单外的 print/console.log 在凭据路径上的调用),单点修复不算堵上。
 
 **由来**: 2026-12-09 keysmith 在 rustfs 三把 `app_*` secret 的校验环节写了 `print(f"{u}|{ak}|{sk}")` 诊断输出 ⇒ 三把 secret 明文进入会话日志 ⇒ 判泄漏,三把必须轮换(轮换前不得入金库)。它自曝及时、停手不掩盖,但暴露本身是一次真实事故 —— **工具面的禁令挡不住自己写的代码**。
+
+
+---
+
+## 73. `probe/official_doc_boundary_is_first_gate`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切外来组件/框架能力的评估;一切「这个方案能不能落地」的判断
+
+**规则**: **先例研究的第一道闸 = 读官方文档的「边界声明」**,比测行为便宜且根本。
+
+①先搜**负面声明**:官方文档里写「never / not supported / does not cross / starts empty / isolated」的段,通常直接判死一个方案,**不需要实测**;②再看**正解存在性**:官方若已有一个专门做这件事的机制(本例 `@eve/board`),自造一份就是重复建设 + 重踩坑;③文档声明与代码实现要**双证**,冲突时取更严一方并记账;④**「方向可」不等于「可采纳」**:方向由需求决定,可采纳由框架边界决定;⑤与 `probe/existence_double_witness` 分工:那条讲「有没有」,本条讲「允许不允许」。
+
+**由来**: 2026-12-09 黑板方案评估:`docs/concepts/state.md:115`「State is never shared with subagents」+ `subagents/index.mdx:137/148/176/194`(子面 inherits nothing / state starts empty)+ `execution-model-and-durability.mdx:136`(Nothing crosses the boundary implicitly)+ 实现侧键 = `sessionId → serializedContext → name` ⇒ **一轮文档+源码就判死**,无需实测;而官方 `@eve/board` 早就是跨 session 共享的正解。
