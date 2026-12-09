@@ -665,3 +665,26 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **由来**: 2026-12-09 判例账归位 brainmd 后,root 在后续 9 个版本(v39→v49)仍用 `hc_doc_set` 写 hc doc 侧 —— brainmd 那份停在 v43/59,而 hc doc 已到 v49/66。owner 抓到实锤(v47→v48 的活写)。工具面不存在缺口(根同时持 `brainmd_write_note`),是**写入口没切换**,属执行偏离。处置:一次性补同步 v49/66 → brainmd(44148 字符/653 行),hc doc 置 `frozen_at` + 指针,v50 为最后一版。
 
 > 本条的写入路径本身就是证据:它经 `brainmd_append_note` 落进本笔记,而非 hc doc。
+
+
+---
+
+## 68. `tool/action_shape_did_nothing_looks_like_success`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切「执行了但目标没变,而命令返回成功」的操作;一切 compose/apply/restart/reload 类形
+
+**规则**: **操作形不达意 = 假成功**,与 exit 0 不等于成功同族,但更隐蔽:命令**真的执行了**、**真的返回 0**、**什么都变了除了目标**。①判成功的判据必须是**目标物状态变化**(容器 `Created/Started` 事件、PID/StartedAt/RestartCount 变化、文件 mtime/hash 变化),**不是命令退出码**;②遇到「命令成功但行为没变」时先问:该工具是否有**『仅变化时生效』**的语义(compose 判 config hash 相同即不动;systemd 判 unit 未变则 no-op);③这类工具的**强制形**要记进 runbook(`docker compose up -d --force-recreate`、`systemctl restart` 而非 `reload`);④反向纪律:不要用 `--force` 掩盖「以为变了其实没变」的诊断 —— 先确认**为什么被判无变化**。
+
+**由来**: 2026-12-09 gh-mcp 凭据迁移:compose `environment:` 内联改 `env_file` 后 `docker compose up -d gh-mcp` 回 `Container gh-mcp Running`(未重建) —— 因为 env 解析后 config hash 与旧容器相同。加 `--force-recreate` 才真重建。若只看退出码会误报「已迁移生效」。
+
+## 69. `probe/warn_side_effect_signature_in_advance`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切派「用候选凭据/旧值对外试探」类排查任务的场合;一切会在对端留下失败日志的主动探测
+
+**规则**: **主动探测会在被探端留下『失败签名』,派单时必须预告,否则下次复盘会把它当异常**.①派单写明:预计时间窗 + 预计错误码/文案 + 预计量级;②回执要求:探测方报『我打了什么、打了几个』,被探端保留的日志簇要能**对上时间窗与量级**;③复盘纪律:看到失败日志簇时,先问「这是不是我方排查流量」,再判野客户端;④反向纪律:**不要因为「会有日志噪声」就不做探测** —— 正确的做法是预告 + 对账,不是放弃取证。
+
+**由来**: 2026-12-09 keysmith 核 rustfs 真源时用三对候选凭据现签试探,rustfs 侧在 04:24:59–04:26:45 留下 `no_such_user` 16 次 + `SignatureDoesNotMatch` 2 + `missing x-amz-content-sha256` 10,40s 内不再增长(一次性扫描);steward 同期排查时把它当「野客户端」报上来,经时间窗对账才归因为本次排查流量。
