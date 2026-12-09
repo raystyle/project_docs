@@ -33,6 +33,8 @@ created_at: 2026-12-09
 
 | 15 | 2026-12-09 | ADR-010 快照端口时效头注(owner 批,纯增不改) | `harness-plugins/vuln-db-server/journal/adr-legacy-snapshot.md`:既有 `>` 归档注块末追加 2 行(一行 `>` 分隔 + 「**端口时效注**:本篇正文所述 MCP 面 :8002 已于 2026-12-09 撤销(过渡别名期结束),现行统一 :8001/mcp;以下 ADR 正文按原样保留,不作回改。」);实测 **11520→11615 字符(+95)/ 356→358 行** | **纯增已证**:删去插入的 2 行后与改前**逐字相等**(逐行还原比对 true),正文一字未动;体例按该篇取**半角**括号与冒号(实测该篇全角括号 0 / 半角 175、全角冒号 0 / 半角 135)。`self-reflection-3.md:22` 按批**不动**(当时裁定记录,已自带「缺 ADR 固化」状态,加注价值低于噪声)。**顺带发现(待批下一轮)**:`reference/case-ledger.md` 现 `source_version: 39` / `cases: 53`,而 hc doc 已到 **v42 / 57 条**(判例 `probe/numbers_need_literal_sweep_not_search` 已由根入账)⇒ **笔记落后 3 个版本、差 4 条**,需下一轮增量归位(渲染归 surgeon / 或 owner 程序侧),归位后我按附录一三同数 + 双侧集合比对复核 |
 
+| 16 | 2026-12-09 | 判例账重灌至 **v43 / 59 条** 复核 | `reference/case-ledger.md` 实测 **37910 字符 / 580 行**、frontmatter `source_version: 43` + `cases: 59`(与 owner 报值一致);59 个 `## N. <id>` 节、编号 1..59 无缺号、59 ID 唯一、逐族计数合计 59(32 族,新增族 `config`);`amendment_20261209` 全文 **2 处**(§41 内 @17589 + 版本沿革 @33972)、**在 §41 节内**;尾部两段齐(版本沿革 3364 字符、账本备注 2226 字符,均收于 v43);非判例 `##` 仅这 2 段 | **增量闭合成立**(比已双侧证过的 v39/53 条):**删除 0 条**、**前 53 条顺序逐位不变**、实增 **6 条** = 版本沿革明列(v39 +2 / v41 +1 / v42 +1 / v43 +2,数字账 53→55→56→57→59 一致),且 6 条 ID 与沿革文字**逐条对上**(`platform/error_anchor_needs_lib_and_version`、`config/two_source_conflict_means_half_finished`、`platform/hcdoc_write_only_own_product`、`probe/numbers_need_literal_sweep_not_search`、`cred/two_shapes_same_key_name`、`cred/401_source_can_be_client_side`)。**⚠️「双侧零 diff」本行暂不宣布**:hc 侧 v43 的 59 ID 导出(=比对客体)本单未随附,按判例 `verify/verified_label_needs_object_in_same_sentence` 不落无客体结论;待 owner 给导出后我当轮补一行钉死。路由沿革已改 `v38→v43` |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
