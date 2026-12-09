@@ -60,3 +60,11 @@ curl -s -X POST http://lan-linux:3900/mcp -H "Content-Type: application/json" -H
 ```
 
 注:npx gist target 首次冷启动要拉包(内网 npm 源或缓存);若 gist target 起不来,网关仍起(failOpen 未设时单 target 挂会拖 initialize——坑#5,#4652;必要时先验 gh/brainmd 两 target)。
+
+## 判例:插件版本解析链(pin 机制,2026-12-09)
+
+会话重启读的是 **installed_plugins.json 的 pin**(版本字段),不是 marketplace 克隆 HEAD;`/reload-plugins` 会把克隆新版本装进 cache,但 **pin 更新不稳定**(lan-mac 实测:reload 后 cache 有 0.4.1,pin 仍 0.3.3,重启后掉回直连注册形;t29 同日两次吃到 herdr 0.9.7→0.9.4 摇摆)。
+
+**正形**:克隆 `git pull` → `claude plugin update <插件>@<marketplace>`(逐插件,裸命令报缺参)→ pin 钉死 → 此时清旧 cache 才安全。
+
+附带判例:MCP env 快照——CC 进程 env 在启动时快照,网关 apiKey 上线早于/晚于进程启动决定 ${VAR:-} 是否为空;401 DCR rejected 先查本会话 env 快照时点,再查网关面(分诊判据,t29 定)。
