@@ -52,3 +52,55 @@ ccoe-agent/
 - [ ] git init + 首提交
 - [ ] owner 逐个加工具/子 agent(增量路线,每加一枚配单测)
 - [ ] 横切面按需后置:黑板/判例账/遥测/env 门——owner 要时逐个加
+
+
+
+---
+
+## 06. 需求 R1:内置工具全集成 + 真 bash(2026-12-09 记,当日已落地+完成限制研究)
+
+**owner 原话**:「eve的初始工具都要集成,然后需要真bash,研究真bash工具的限制和坑」。
+
+### R1.1 初始工具全集成
+
+- 落地:**defaultTools 不动**(框架默认全开),`agent/tools/` 零声明。集成面=eve v1.10.0 内置组:bash / read_file / write_file / edit_file / glob / grep。
+- 升级路径:想定制哪枚,再建 `agent/tools/<同名>.ts` 壳文件(存在即覆盖);模板:
+  `import { bash } from "eve/tools/bash"; export default defineTool({ ...bash, description: "...", async execute(i, ctx){ return bash.execute(i, ctx); } })`
+- 事实核对:六枚都是框架 subpath exports 实证在位(`./tools/bash|read_file|write_file|edit_file|glob|grep`)。
+
+### R1.2 真 bash(已落地)
+
+- **默认 sandbox 是 just-bash:JavaScript 假 shell + 内存虚拟 FS**——`ls` 真目录/`cat` 真文件/`npm install` 全落空,工具看似响应实为假结果;文档定位=演示/教学。
+- 真机形= `agent/sandbox.ts` 显式 HostSandbox:正形(实测,与 `new HostSandbox({...})` 的错误写法不同):
+  ```ts
+  export const environment = HostSandbox.environment({
+    cwd: <仓根绝对路径>,      // dev 进程 cwd 不定,显式钉死
+    inheritEnv: true,          // 剥离=精确名单匹配,非正则
+    loginShell: false,         // 防 /etc/profile 重置 PATH、banner 混入 stdout
+    env: { 凭据键: undefined }, // 自有凭据自剥(名单外凭据原样继承!)
+  });
+  export default defineSandbox(() => environment.open());
+  ```
+- 装载面=**启动期定型**:sandbox.ts 改动需重启 eve(热重载不生效)。
+
+### R1.3 真 bash 限制与坑(研究结论,框架文档+实测)
+
+**限制(边界)**:
+| 维度 | 值 | 细节 |
+| --- | --- | --- |
+| 超时 | **120s 默认=上限**(显式传更高也被钳到 120) | 到期 exit 124 带部分输出;**不传或超 120 的命令 120s 后自动晋升后台任务**(自有进程组,`/tmp/.eve/jobs/`,上限 30 分钟,可 cancel),完成后以 `<task_result>` 回投本轮 |
+| 输出 | 每流末 **2000 行 / 50KB**(stdout/stderr 各自) | 单行 >2000 字符:保头截尾加 `[truncated]`;被截流首行给 jobs 文件指引 |
+| 退出码 | 非零=error result,尾行 `[exit code: N]` | — |
+| 等待语义 | bash 等待期到达的消息在返回后才进模型 | — |
+| 后台任务文件 | 存活至 sandbox 停止 | just-bash 无后台(直接掐) |
+
+**坑(实测/文档判读)**:
+1. **不写 sandbox.ts 就是假 bash**——最大坑;症状=命令"成功"但结果全空/文件不存在,不是报错,静默假绿。
+2. **inheritEnv 剥离是精确名单**(框架 `DEFAULT_STRIPPED_ENV_KEYS` Set + `EVE_DEV_` 前缀),**名单外凭据形变量原样传子进程**——自有凭据必须 env 自剥,且 `undefined=delete` 语义。
+3. **cwd 不钉死就漂**:dev 进程 cwd 实测在仓内子层,不显式 `pwd` 落点会骗人;目录必须已存在(open 时校验)。
+4. **loginShell:true 会双重坑**:`/etc/profile` 重置 PATH + 启动 banner 混进 stdout 污染输出解析。
+5. **超时意识**:长任务(构建/测试)不自己包 timeout——内置晋升就是 `run_in_background` 的 agent 版;显式包 120+ 会被钳制并同样晋升。
+6. **wrapper 展开序**:`...bash` 展开保留 timeout/toModelOutput;自带 execute 时要么转发 `bash.execute`、要么从 schema 里去掉 timeout,混用会破后台晋升(turn 内可能返回内部 task handoff 而非普通对象)。
+7. **消息端点坑**(外围,配套记录):POST `/eve/v1/session`(建会话带首消息)→ GET `/eve/v1/session/:id/stream` NDJSON;`/eve/v1/messages` 不存在。
+
+**引用**:framework docs `concepts/built-in-tools.md`(bash 节)+ `concepts/security-model.md`(just-bash/host 边界)+ `sandbox/host`;实仓对拍 eve-ccoe `agent/sandbox.ts`。
