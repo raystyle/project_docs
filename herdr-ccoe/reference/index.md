@@ -13,8 +13,8 @@ maintainer: librarian
 
 | # | 笔记 | 主题 | 真源沿革 | 取用纪律 |
 |---|---|---|---|---|
-| 1 | [[glossary-terminology]] | 术语定义(术语表 / 十六位名 / 旧名映射 / 命名纪律) | hc doc `glossary-terminology` v3→v4 | 术语定义只取该篇,不在此复述;机读镜像待 `gen-glossary` 落仓内 yaml(生成方=surgeon) |
-| 2 | [[rsi-system-definition]] | RSI 体系定义(LOOP / GRAPH / 递归自进化 / CCoE 四职责 / 已作废引用) | hc doc `rsi-system-definition` v3→v4(status 仍 ratified) | RSI 体系定义只取该篇,不在此复述;机读镜像归 surgeon |
+| 1 | [[glossary-terminology]] | 术语定义(术语表 / 十六位名 / 旧名映射 / 命名纪律) | hc doc `glossary-terminology` v3 → brainmd 镜像（生效,frontmatter 无 status 字段） | 术语定义只取该篇,不在此复述;机读镜像待 `gen-glossary` 落仓内 yaml(生成方=surgeon) |
+| 2 | [[rsi-system-definition]] | RSI 体系定义(LOOP / GRAPH / 递归自进化 / CCoE 四职责 / 已作废引用) | hc doc `rsi-system-definition` v3 → brainmd 镜像（ratified） | RSI 体系定义只取该篇,不在此复述;机读镜像归 surgeon |
 | 3 | [[case-ledger]] | 判例账(112 条判例 ID / status 与背书 / 适用与落地形 / 修正段 / 版本沿革) | hc doc `case-ledger` v50 终版（已冻结） | 判例定义只取该篇,引用形 `判例取 case-ledger:<id>`;112 条正文一律不复述 |
 
 ## 维护口径
