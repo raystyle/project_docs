@@ -238,3 +238,10 @@ opengist/gist、quake-mcp、gist-mcp、servo-mcp、ch-mcp、vuln-db、garage 系
 | `harness_call` | 仅 traces 面(8s 内) | span status | **部分**(无 logs/metrics,仅 span 心跳) |
 | `pve_mcp` | logs/metrics 活 | traces 停了 | **部分** |
 | `rdg_telemetry` | metrics 活 | logs/traces 停 ⇒ 错误面缺 | **部分** |
+
+## 11. 索引行（本轮新增｜只指路，不重复正文结论）
+
+> **口径**：本节是**索引**，不是台账正文：**索引行不重复正文结论** —— 结论、判据、阈值、分级一律以 `decisions/` 卡正文为真源，本节只记「哪张卡 / 卡里有哪些可机读锚」；新增卡**不引起本台账 §1~§10 正文变更**（正文未动）。
+
+- **`decision-0030`**（`herdr-ccoe/decisions/decision-0030.md`）— evals 接入 RSI verdict。卡内**机器锚**（指路用，定性与层序见卡 §7/§8）：初始提交 `d6eb5ac`（2026-12-07 20:23:02 Initial commit from eve）树里**无 `evals/`**；**三处接线同源**（`package.json:7` 的 `#evals/*`、`package.json:13` 的 `eval` 脚本、`tsconfig.json:12` 的 include，三者 git blame 全命中 `^d6eb5ac`，与 `node_modules/eve/dist/src/setup/scaffold/create/project.js` 的生成器字符串同源）；**无删除史**（`git log --all` 带 pathspec `*evals*` 为空、`git ls-files` 过后 grep eval 为空、两份 `.gitignore` 均未忽略 evals）。
+- **`decision-0029`**（`herdr-ccoe/decisions/decision-0029.md`）— 预算双轴：判读粒度（段 / 任务）与阈值承载面。结论与规格见卡正文，本行不复述。
