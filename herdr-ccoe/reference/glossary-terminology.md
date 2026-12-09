@@ -11,6 +11,7 @@ definition_authority: owner(改表须批)
 daily_maintenance: librarian
 terms: 20
 deprecated_names: 11
+status: 生效
 ---
 
 # 术语表(单一事实源)
