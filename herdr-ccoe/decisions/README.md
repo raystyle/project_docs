@@ -1,11 +1,11 @@
 ---
-title: 决策索引(ADR-0001..0028)
+title: 决策索引(ADR-0001..0030)
 tags: [decision, index]
 ---
 
 # 决策索引
 
-编号连续真源:decision-0001..0028(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
+编号连续真源:decision-0001..0030(0014 除外——adr.db 时代 --help 模板占位符误入库,已撤,编号不回收)。
 
 | # | 日期 | 标题 | 关联 |
 |---|------|------|------|
@@ -36,6 +36,8 @@ tags: [decision, index]
 | [0026](decision-0026.md) | 2026-12-08 | eve-ccoe-independent-repo-self-managed | [[decision-0021]] |
 | [0027](decision-0027.md) | 2026-12-08 | infisical-experiment-stage1(试验非替换) | [[decision-0006]] |
 | [0028](decision-0028.md) | 2026-12-09 | 轮换的消费方配置面清单 + producer 侧静默降级的机读发现 | |
+| [0029](decision-0029.md) | 2026-12-09 | 预算双轴：判读粒度（段 / 任务）与阈值承载面 | |
+| [0030](decision-0030.md) | 2026-12-09 | evals 接入 RSI verdict：一次复现场景的绑定位、机器落点与四层定序 | |
 
 > 注:`0028` 状态 = `proposed`(卡 frontmatter);与 hc `arch-card-0003` 同源。
 
