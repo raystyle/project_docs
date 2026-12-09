@@ -11,6 +11,8 @@ archived_at: 2026-12-09T10:10:37+08:00
 
 goal「监督 eve 最终 RSI 闭环,无干预自告警自监督自进化」两考通过,达成。
 
+> 术语:eve = 本智能体(eve 框架 agent 总称)。
+
 ## 两考证据
 - 第一考(自告警/自监督):monitor 无介入自巡,分级+suggested_action;其 P1 定性被根复算改写(分面坏→org 级零摄入 9h57m,泊松≈10^-1101 证伪低频假说)。
 - 第二考(自进化):loop 自主一圈——monitor 发现→researcher 两轮→architect 卡 v1→review 驳(需修)→architect v2。根只在终审裁决。

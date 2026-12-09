@@ -131,7 +131,7 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 
 ## eve-ccoe 接管对齐(2026-12-08 启动,进行中)
 
-**定位**:eve = t79 进化版,工位 lan-mac/t32(app: eve 自研 agent,ai-ccoe 仓,node :9300);用户令用 herdr-mcp 交流,配平其接管 ccoe 所需资源(docker 配置运维与服务全量)。
+**定位**:eve = 本智能体(eve 框架 agent 总称),此处指 t79 进化版,工位 lan-mac/t32(app: eve 自研 agent,ai-ccoe 仓,node :9300);用户令用 herdr-mcp 交流,配平其接管 ccoe 所需资源(docker 配置运维与服务全量)。
 
 **eve 现状实勘**:ccoe CLI 可用(ai-ccoe 仓 dist,fleet status 实弹通)· registry 副本 15 条(已漂移:缺 pi-server vuln-db-airflow)· openobserve-mcp 在手(自验过)· 金库部分键(mac 侧 ~/.ccoe 有 app.key/identity.enc)。
 
