@@ -5,7 +5,7 @@ tags: [research, eve, llm-gateway, overcast, deepseek]
 
 # eve(Vercel)开发流程研究 + deepseek flash 网关测试
 
-研究动因:用户带来一份 Mac 开发 Eve Agent 指南(粘贴材料),按 /evo:adr 验证;gh-mcp 401 降级 gh CLI + 包内 docs + 本机实跑三道取证。
+研究动因:用户带来一份 Mac 开发 Eve Agent(eve) 指南(粘贴材料),按 /evo:adr 验证;gh-mcp 401 降级 gh CLI + 包内 docs + 本机实跑三道取证。
 
 ## 一手来源(npm pack eve@1.9.0 实证)
 
