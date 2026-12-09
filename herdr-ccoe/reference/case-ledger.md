@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 99
+cases: 103
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1050,4 +1050,19 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **校正后的判据形(以本条为准)**: `hc_get <台>` 读**三处** —— ① `foreground` **非 null**(有前台进程对象,`argv` / `cwd` / `name` / `pid` 俱在);② `labels.agent` **存在**(注意 `agent` 在 `labels` 里,**不是顶层字段**);③ `status.app` **有值** ⇒ **agent 台,可用 `hc_send`**;**三者缺任一项 ⇒ shell 台**,驱动它用 `hc_exec`(一次性)/ `hc_run`(新台)。
 - **正负控(2026-12-09,根面实勘,两侧同形取证)**: 正控 agent 台 `t54`(eve):顶层 `foreground` = 对象(`argv` / `cwd` / `name` / `pid` 齐全)、`labels.agent = eve`、`status.app = eve` ⇒ 三处齐,判 agent 台;负控 shell 台 `lan-ubuntu/t3n`:`foreground` 为 **null**、`labels` 里**无 `agent` 键** ⇒ 判纯 shell 台。只验一侧不算证(#82:负控须自证敏感)。
 - **连带纪律**: ①字段名与层级一律按**实勘的形**写,不按推测的顶层位置写(#84 规则按形不按值;本条即一次「顶层 `agent` 字段」的推测被实勘推翻);②本校正进账 ≠ 进注入面(#93),要用它去挡误派,还得同步到运行时那份失败/判据清单;③`hc_run` 是模板工位启动器不是 shell(#100),故 shell 台的正形是 `hc_exec` 一次性 / `hc_run` **起新台**,不要拿 `hc_run` 当通用命令通道。
+- **status**: active · observed_at=2026-12-09
+
+### 104. `dispatch/list_without_source`
+- **现象(2026-12-09)**: owner 派单写「七条活体验收」,但两份相关 doc(`arch-card-0009` / `impl-0009-blackboard`)内既无「七条」也无「活体」字样(`rg` 逐模式取证,两模式均 exit 1 = 零命中)。执行面据实停手上报,**不把六条或四条凑成七条**;owner 追认为派单纪律问题,不是执行面的问题。
+- **规则**: 派单里引用任何清单/判据,必须带 **doc 名 + 条目号**(或 `file:line`);**口头概括不算出处**。执行面照不出出处 ⇒ 停手上报,不自行补全成数。
+- **判据形(可机读)**: 收到「N 条」「某清单」类引用,执行面第一步按派单给出的出处取数,两问:①出处能否定位(doc 名 + 条目号 / `file:line`)?②按该出处逐模式 `rg`,命中条数 = N 且逐条可指认?两问皆是 ⇒ 可执行;**任一问否(零命中 / 条数不符) ⇒ 停手上报**,并附逐模式取证(模式清单 + 各自 exit code)。
+- **同族**: #98(`naming/abbreviation_slip_happens_in_casual_enumeration`:随手列举族 —— 口头列举会漏会错,天然不成出处)、#7(`doc/read_whole_paragraph`:引文档前读完段落)、#84(`verify/rule_must_be_built_by_shape_not_by_value`:出处也必须是形,不能是印象)。
+- **status**: active · observed_at=2026-12-09
+
+### 补记(#102 期望失败记账 · 2026-12-09)
+- **挂载说明**: 标题按派单给定形落账。按本账今日编号,`#102` = `channel/wrong_face_two_ways`;「期望失败 / 失败记账」族内的锚点是 `#103` = `tool/action_result_failed_needs_named_branch_rule`(见下方同族行)。编号口径要不要改挂 #103,由 owner 定,本面不擅改给定形。
+- **事实**: 同一 turn 内 4 条 board 负控(`G1` / `G2` / `G5` / `G4`)被工具失败记账面记成 `board/action_result_failed ×4` —— 而这 4 次失败**正是机制生效的证据**(负控本就该红)。
+- **规则**: 读到失败签名先分诊,只问一件事:**动作与预期是否一致**?一致(负控 / 闸门拒写 / 探针阴性)= **期望失败**;不一致 = 真故障。**判据是「动作与预期是否一致」,不是「调用是否成功」**。期望失败 ⇒ **不复发清理、不改动作重试、不计入故障面**;要记就记成「机制生效 ×N」并附负控编号。
+- **与 #82 互补**: 负控本就该失败,**红才是证据**。#82(`verify/negative_control_must_be_shown_sensitive`:只验一侧不算证)管的是「负控须自证敏感」;本条补的是见到那片红之后**不要把它计成故障再抹掉**。
+- **同族**: #103(`tool/action_result_failed_needs_named_branch_rule`:失败签名须按支路名分诊 —— 本条即「期望失败」这一支)、#13(`verify/self_destructive_needs_external_recovery`:同样要区分「按设计坏了」与「真坏了」)、#94(`platform/diagnosis_must_match_field_reality`)。
 - **status**: active · observed_at=2026-12-09
