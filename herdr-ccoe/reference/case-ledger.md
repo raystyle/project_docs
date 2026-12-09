@@ -1033,3 +1033,14 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **已排除的伪因**: 不是「notes 模式被关」—— `~/.config/herdr-core/config.toml` 里**没有 notes 键**,settings 未改动;把通道选错归因到配置态会白查一轮。
 - **同族**: #16(`channel/cwd_two_baselines`:同属「同一命令形在不同通道语义不同」)、#85(`hc_exec` 不带 `-i` 不转发 stdin:通道形差异先于命令内容)、#94(诊断要匹配现场实况 ——「对面是什么面」是现场第一条,先于任何配置怀疑)。
 - **status**: active · endorsed_by=`t29` · 2026-12-09
+
+### 103. `tool/action_result_failed_needs_named_branch_rule`
+- **现象(2026-12-09 本会话自省)**: 一个 turn 内 3 个签名共 4 次失败(`context-gateway__brainmd_context_for_query/action_result_failed` ×2、`eve__search/action_result_failed` ×1、`workflow/action_result_failed` ×1)。逐签名回查判例账:三个签名 **0 命中** —— `context_for_query` / `RAG_DISABLED` / `eve__search` / `brainmd__` / `pending` / `allSettled` 逐个 grep 全空(`action_result_failed` 这个串只在 #29 由来、#93 现象、版本沿革里被**提到**,无一条以它为主题);而我运行时那份「工具判例」块里**这三条都在**。⇒ #93 记的是「账里有、注入面没有」;本条是**反向缺口**:「注入面有、账里没有」—— 这类判例只活在本 runtime 的上下文里,读账的人看不到、无法复核,换面即归零。
+- **规则**: 失败签名处置规则必须写成四件:**支路名 + 动词 + 对象 + 停止条件**。缺「支路名」= 文本映射不到动作;缺「停止条件」= 鼓励原地重试。**只写「先读失败文本再做两族分诊」不合格** —— 它把不同义的失败硬塞进同两族(本 turn 实证:三条支路没有一条属于语法族或契约族)。
+- **三条支路(名字可在真实失败文本里逐字 grep)**
+  1. **`RAG_DISABLED`**(`brainmd_context_for_query`):**能力未启用**,既不是超限也不是无命中 ⇒ 动作 = **换面**(`brainmd_search_notes` + `read_note` 后在本面程序内按标题行/关键词切片投影);**停止条件 = 不再调用 `context_for_query`**。按「超限」支路缩预算重试属原地重试。
+  2. **`No entries are named … Closest connections: …`**(`eve__search`):**命名空间错**,错误体自带答案 ⇒ 动作 = 用它点名的**连接前缀**再搜(`context-gateway__`),不要拿工具自身名前缀(`brainmd__`)去搜 catalog;停止条件 = 拿到结果,或按连接前缀搜空(此时才按 #22 处理)。
+  3. **`returned while a call was still pending`**(`workflow`):**编排错,不是工具故障** ⇒ 动作 = 全部调用(含 `Promise.all` 的每个成员)await 完再 return,或用 `allSettled` / 逐个 try-catch 收住;**停止条件 = 程序体里不存在未 await 的调用**。别去查被 pending 那次的入参/权限。
+- **措辞可操作性的三问(答不全按没规则记)**: ①这条规则能否让下一刻的手**只有一个动作**可做(给两三个分支却不给选支依据 = 不合格);②支路名能否在**该签名的真实失败文本**里逐字 grep 到(取不到 = 名字是编的,同 #84 规则按形不按值);③它住在账里还是注入面(#93),两边是否**同一份**(本条实证两边不同源)。
+- **同族**: #93(账 ≠ 注入;本条补反向缺口:注入 ≠ 账)、#84(规则按形不按值 —— 支路名必须能命中真实文本)、#80(机械形而非警觉形)、#22(搜索面报错/为空 ≠ 不存在;本条的正面用法:报错体里往往**自带正确的形**)。
+- **status**: active · observed_at=2026-12-09
