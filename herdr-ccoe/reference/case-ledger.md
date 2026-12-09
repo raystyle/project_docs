@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 111
+cases: 112
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1181,3 +1181,27 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **推论**: 派单侧的计数类验收项应写成「≥N 且给出全部出现位置」,而不是只给一个数字;数字与载荷冲突时以载荷事实为真源。
 
 **同族**: #104(清单类引用须带出处,照不出即停手上报)、#109(总数只认运行值,文本计数只能定位)、#60(沿革与实体集合双证)。
+
+### 112. `http/401_not_handler_proof`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 openobserve 域名线取证(orchestrator 自曝,owner 采纳入账)
+
+**入账**: 2026-12-09(librarian 代录入,纯 append)
+
+**适用**: 一切「catch-all 前置鉴权」命名空间里的路径 / handler 存在性判定;一切拿 401 / 403 当「通到应用层」证据的场合;一切反代后单进程多路由的探测设计
+
+**规则**: **在「catch-all 前置鉴权」的命名空间里,401 不能证明路径 / handler 存在。**
+
+**判据 / 正解三条**:
+
+1. **负控先行**:拿一条必然不存在的路径打同前缀(如 `/api/__nope__`、`/__nope__`)。若它与目标路径**同状态码同响应体** ⇒ 该前缀是统一鉴权,401 对「是否存在」零信息量。
+2. **能证与不能证要分开说**:响应体 sha256 逐字节相同 + `via: 1.1 Caddy` 只能证「域名被反代到同一应用进程」;**不能证**「该 handler 存在」。
+3. **闭合靠分化**:带一次**最低权限凭据**(值走 stdin,不入 argv)看 401 是否变成非 401 / 404 分化;有 MCP 协议面的,直接打一次 `initialize` 看 200(本轮即以此闭合)。
+
+**反例(本轮实弹)**:先按「401 ⇒ 通到应用层」下结论,被负控推翻;随后 owner 侧用 `POST initialize`(域名 / IP 双形均 200)才真正闭合。若不做负控,会把「整站鉴权」误当「路由命中」。
+
+**同族指针**: `http/status_code_semantics`(批件注「若有」)+ `authz/status_code_blind`(认证类失败按文案归因,不按码猜)—— **两条本账内均无独立条目**(注入面有、账内未见,即 #103 记的反向缺口),故在此只作指针、不作落点;账内落地同族 = **#59** `cred/401_source_can_be_client_side`(401 先用日志对拍定出处,不按码猜侧)、**#82** `verify/negative_control_must_be_shown_sensitive`(负控须自证敏感)、**#97** `mcp/dcr_register_failure_is_client_state`(「哪一侧坏了」本身是断言)。
+
+**备注(同批口径纠正,不单独立条)**: `/opt/edge/` 只在 **tc-hk** 存在;lan-linux / lan-linux2 的 Caddy 配置位是 **`/opt/fleet-proxy/Caddyfile`**(root:root 0644,世界可读,只是不在 home 树)。派单里带 `/opt/edge` 在两台 lan 机会**静默得空**(`grep` 回 rc=2 是路径缺失,不是无命中)。
