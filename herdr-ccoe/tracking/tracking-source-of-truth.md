@@ -16,7 +16,7 @@ maintainer: librarian
 |---|---|---|---|---|
 | 术语定义(术语表 / 十六位名 / 旧名映射 / 命名纪律) | [[glossary-terminology]] | 已归位 2026-12-09(hc doc `glossary-terminology` v3→v4,原位留 superseded 指针) | **术语定义一律取该笔记,不在此复述**;机读镜像待 `gen-glossary` 落仓内 yaml(生成方=surgeon) | 定义权 owner(改表须批)/ 日常维护 librarian |
 | RSI 体系定义(LOOP / GRAPH / 递归自进化 / CCoE 四职责 / 已作废引用) | [[rsi-system-definition]] | 已归位 2026-12-09(hc doc `rsi-system-definition` v3→v4,原位留 superseded 指针;status 仍 ratified) | **RSI 体系定义一律取该笔记,不在此复述**;机读镜像归 surgeon(同 `gen-glossary` 路线) | 定义权 owner / 日常维护 librarian |
-| 判例账(判例 ID 本体 / 每条 status 与背书 / 适用与落地形 / 修正段 / 版本沿革) | [[case-ledger]] | 已归位 2026-12-09;2026-12-09 重灌至 v49 快照 **66 条** + 追加 67–70,**共 70 条**(hc doc `case-ledger` v38→v49,**v50 终版已冻结**,原位留 superseded 指针:superseded_by/at/note) | **判例定义一律取该笔记,他处只引用不复述**(引用形 `判例取 case-ledger:<id>`);机读镜像 = 仓内 yaml(生成方 surgeon,`gen-case-families`),漂移对拍单向 本笔记 → yaml | 判例定义权 owner(改判例须批)/ 日常维护 librarian |
+| 判例账(判例 ID 本体 / 每条 status 与背书 / 适用与落地形 / 修正段 / 版本沿革) | [[case-ledger]] | 已归位 2026-12-09;2026-12-09 重灌至 v49 快照 **66 条** + 追加 67–70,其后同账续追加至 **共 105 条**(以 brainmd 判例账实体条数为基;#1–#105 连号无缺;hc doc `case-ledger` v38→v49,**v50 终版已冻结**,原位留 superseded 指针:superseded_by/at/note) | **判例定义一律取该笔记,他处只引用不复述**(引用形 `判例取 case-ledger:<id>`);机读镜像 = 仓内 yaml(生成方 surgeon,`gen-case-families`),漂移对拍单向 本笔记 → yaml | 判例定义权 owner(改判例须批)/ 日常维护 librarian |
 | 本面治理台账(librarian 动作流水 / 待办 / backlog) | [[tracking-librarian-ledger]] | 在用,2026-12-09 建(owner 批) | 凡 librarian 治理动作只记该笔记一行,**不在任何 hc doc 复制**;外部引用一律该笔记 | 维护 librarian;判据变更或删行须 owner 批 |
 
 > 待登记(**不得预登记为已归位**):(空)—— 归位三批(glossary / rsi / case-ledger)已全部落地(2026-12-09),hc doc 常驻知识面清零。新增待归位对象由 librarian 先登记于此,批落地后才得进表。

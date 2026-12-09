@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 104
+cases: 105
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1074,3 +1074,9 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **通道决策表(owner 2026-12-09,三规则合一)**: GUI 窗口操作 = `ssh <人侧主机> → pwsh → herdr-app.exe`;agent 消息 / 派单 = `hc_send`(仅 agent 台);一次性命令 = `hc_exec`;持久终端 = `hc_run --bg`。
 - **同族**: #102(`channel/wrong_face_two_ways`:同族第二规则 —— #102 管**台型**(agent 台 vs shell 台;其判据形已经同篇补记「判据形校正」修订为三处联判),本条管**人侧绑定**(GUI 在被看的那台机上,不在 `hc exec` 那一侧));#85(`tool/hc_exec_does_not_forward_stdin_by_default`:通道形差异先于命令内容)、#16(`channel/cwd_two_baselines`:同一命令形在不同通道语义不同)。
 - **status**: active(owner 定案;SEEDS 侧由 surgeon 同批落)
+
+### 补记(#102 装载面按轮刷新 · 2026-12-09)
+- **事实**: 执行面(surgeon)以「`instructions.md` mtime 晚于 eve dev 进程启动时间 ⇒ 改动未装载,需重启」自报未生效;根面用**独立数据面**反驳 —— 该轮根部 prompt 里已含新落的「派单模板④·通道决策」原文,且出处形为 `case-ledger:channel/wrong_face_two_ways`(只指 id、不复制正文)。
+- **规则**: 判「源码/指令改动是否生效」**不能用 mtime 与进程启动时间比大小** —— 装载面可能是**按轮/按调用刷新**。生效判据要取**行为面/注入面证据**(本轮 prompt 是否含该文本、调用面是否出现该判据),不取文件时间戳;文件时间戳最多证明「落盘了」。
+- **同族**: #93(知识账 ≠ 注入面)、#84(规则按形不按值)。
+- **status**: active · observed_at=2026-12-09
