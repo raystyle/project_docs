@@ -121,17 +121,17 @@ tags: [decision, adr, evals, rsi, verdict, binding, evidence-tier, exit-code]
 | 锚 | 观测 |
 |---|---|
 | 目录存在性 | ls -la evals/ 回 No such file or directory；.eve/evals/ 同；find 全树排除 node_modules 与 .git 后只剩 eve 包自带的 dist/src/evals 与 docs/evals |
-| 从未跑过 | .eve/ 下只有 compile/ traces/ in-process/ logs/ discovery/ 等；find .eve -iname 星 eval 星 为空 |
-| 接线来源 | 三处全部 git blame 命中 ^d6eb5ac【Initial commit from eve，2026-12-07 20:23:02】：package.json:7 的 #evals/ 星、package.json:13 的 eval 脚本、tsconfig.json:12 的 include |
+| 从未跑过 | .eve/ 下只有 compile/ traces/ in-process/ logs/ discovery/ 等；find .eve -iname '*eval*' 为空 |
+| 接线来源 | 三处全部 git blame 命中 ^d6eb5ac【Initial commit from eve，2026-12-07 20:23:02】：package.json:7 的 #evals/*、package.json:13 的 eval 脚本、tsconfig.json:12 的 include |
 | **反向证伪「有意留位」** | git ls-tree -r d6eb5ac 后过 grep eval **为空** ⇒ 初始提交里根本没有 evals/ 目录 ⇒ 三行是模板字符串，不是「给未来留的接口位」 |
-| 生成器同源 | node_modules/eve/dist/src/setup/scaffold/create/project.js:12 原文即 #evals/星 映射到 ./evals/星 ⇒ 确系 eve scaffold 生成器带的 |
-| 无删除史 | git log --all 带 pathspec 星 evals 星 为空；git ls-files 过后 grep eval 为空；两份 .gitignore 均未忽略 evals【排除「被忽略所以没入库」】 |
+| 生成器同源 | node_modules/eve/dist/src/setup/scaffold/create/project.js:12 原文即 #evals/* 映射到 ./evals/* ⇒ 确系 eve scaffold 生成器带的 |
+| 无删除史 | git log --all 带 pathspec '*evals*' 为空；git ls-files 过后 grep eval 为空；两份 .gitignore 均未忽略 evals【排除「被忽略所以没入库」】 |
 | **补测没建目录【对照归因】** | 三条入口跑完 evals/ 与 .eve/evals/ 仍 ENOENT，.eve 列表与跑前逐字相同。同长 3 秒空窗口也产生同样 22 个 .eve 新文件，抽 trace span 全是 chat、agent.step、execute_tool hc_doc_get 等，**无 eval 字样** ⇒ 那些写入是活跃会话常态埋点，不是 eval 写的 |
 | **补测未改受跟踪文件** | package.json 与 tsconfig.json 前后 sha256 一致；探针期 git status 非 rename 行 23 降到 8 系并发改名批提交【HEAD e9805ff】所致，与 eval 无关 |
 
 **定性：脚手架残留。** 三条独立反向锚【初始提交无目录 / 生成器同源字符串 / 无删除史且无忽略规则】已排他，「某人有意留的接口位」不成立。
 
-**同时修正一处措辞**：researcher 的「接线在、内容零」应写成「**接线在、目录不在**」。差别在机器行为：tsconfig include 空 glob **静默通过** ⇒ **typecheck 绿是空集绿**，不构成接线证据【判例 verify/empty_glob_silent_pass，pending review 写入】；而 #evals/ 星 指向不存在目录时任何对应 import 会**立刻解析失败**【fail loud，反而是安全侧】。
+**同时修正一处措辞**：researcher 的「接线在、内容零」应写成「**接线在、目录不在**」。差别在机器行为：tsconfig include 空 glob **静默通过** ⇒ **typecheck 绿是空集绿**，不构成接线证据【判例 verify/empty_glob_silent_pass，pending review 写入】；而 #evals/* 指向不存在目录时任何对应 import 会**立刻解析失败**【fail loud，反而是安全侧】。
 
 ### §7.2 因此：首次配置 ＝ 一个新决策【按 t29 分支 1 走】
 
@@ -166,9 +166,9 @@ tags: [decision, adr, evals, rsi, verdict, binding, evidence-tier, exit-code]
 
 | 项 | 决定 |
 |---|---|
-| package.json:7 的 #evals/星 | **删** |
+| package.json:7 的 #evals/* | **删** |
 | package.json:13 的 eval 脚本 | **删** |
-| tsconfig.json:12 的 include evals 星 星 ts | **删** |
+| tsconfig.json:12 的 include evals/**/*.ts | **删** |
 
 **已裁理由【t29 原话，照抄】**：「接 eval 走 B' 后，接线位是将来建 evals/ 时同批重建【三行而已】，留着只重复『接线在、目录不在』的误导；『留而不接』的态不许长存，删净是唯一闭合解。」
 
@@ -178,7 +178,7 @@ tags: [decision, adr, evals, rsi, verdict, binding, evidence-tier, exit-code]
 
 **D-wire-3 转为已裁理由**：现状【留接线 + 无 evals/】已实测付出两次代价——① 整一轮把「接线在」误读成「内容零或有人留了接口位」，多花一次排他取证【§7.1】；② 一条无法归类的 EXIT=2【§3.1】。**「留而不接」不许长存**，这是删净的直接理由。
 
-**D-wire-4 转为禁止重建误导**：**不得**为了让 #evals/ 星「有东西」而把它指到 node_modules/eve/dist/src/evals——那会跑**框架自带**的 eval 而不是本仓的，且 eve eval 会静默找到别人的用例【判断，unverified】。将来重建 evals/ 时，三行与 evals/evals.config.ts【eve 要求每个 evals/ 目录恰有一个，index.mdx:45-47，转引】**同批建**。
+**D-wire-4 转为禁止重建误导**：**不得**为了让 #evals/*「有东西」而把它指到 node_modules/eve/dist/src/evals——那会跑**框架自带**的 eval 而不是本仓的，且 eve eval 会静默找到别人的用例【判断，unverified】。将来重建 evals/ 时，三行与 evals/evals.config.ts【eve 要求每个 evals/ 目录恰有一个，index.mdx:45-47，转引】**同批建**。
 
 **谁动**：三行属代码面【self 面】，须 owner 批；本卡只出决定与随证。
 
@@ -230,7 +230,7 @@ tags: [decision, adr, evals, rsi, verdict, binding, evidence-tier, exit-code]
 | artifacts 被静默清掉 ⇒ 分母消失【ledger/bounded_table_silent_eviction】 | 率值必能指到 summary.json 的行数与 cases 条数，指不到不出率值 |
 | **tsconfig 空 glob 静默通过 ⇒ typecheck 绿是空集绿**【本卡已证；判例 verify/empty_glob_silent_pass，pending review 写入】 | 「typecheck 零错」**不作** evals 接线证据；接线证据只认「目录在 + evals.config.ts 在 + 行为面退出码有解释」 |
 | **退出码撞码：2 ＝ 配置错 并 未配置** | 硬闸必须按文案分类【not_configured 与 config_broken】，并在 evals_binding 里落 exitClass【§3.1 与 §6】 |
-| #evals/ 星 指向不存在目录 | §7.3 已裁：先删，将来同批重建；**禁**指到 node_modules/eve/dist/src/evals【会跑框架自带用例】 |
+| #evals/* 指向不存在目录 | §7.3 已裁：先删，将来同批重建；**禁**指到 node_modules/eve/dist/src/evals【会跑框架自带用例】 |
 | 只看 exit 非 0 就判红或绿【blind-trust/tool/exit0_and_name_collision】 | 四联判据【§3.1 判定三】 |
 | 相对路径跨通道两基线【channel/cwd_two_baselines】 | 一律绝对路径 |
 | 判例 id 当文档名【platform/ledger_id_is_not_doc_name】 | eval-<taskId> 命名只许小写字母数字连字符下划线点，且不超 32 字符 |
