@@ -15,7 +15,7 @@ maintainer: librarian
 |---|---|---|---|---|
 | 1 | [[glossary-terminology]] | 术语定义(术语表 / 十六位名 / 旧名映射 / 命名纪律) | hc doc `glossary-terminology` v3→v4 | 术语定义只取该篇,不在此复述;机读镜像待 `gen-glossary` 落仓内 yaml(生成方=surgeon) |
 | 2 | [[rsi-system-definition]] | RSI 体系定义(LOOP / GRAPH / 递归自进化 / CCoE 四职责 / 已作废引用) | hc doc `rsi-system-definition` v3→v4(status 仍 ratified) | RSI 体系定义只取该篇,不在此复述;机读镜像归 surgeon |
-| 3 | [[case-ledger]] | 判例账(99 条判例 ID / status 与背书 / 适用与落地形 / 修正段 / 版本沿革) | hc doc `case-ledger` v38→v39 | 判例定义只取该篇,引用形 `判例取 case-ledger:<id>`;53 条正文一律不复述 |
+| 3 | [[case-ledger]] | 判例账(99 条判例 ID / status 与背书 / 适用与落地形 / 修正段 / 版本沿革) | hc doc `case-ledger` v38→v39 | 判例定义只取该篇,引用形 `判例取 case-ledger:<id>`;99 条正文一律不复述 |
 
 ## 维护口径
 
