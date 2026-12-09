@@ -4,15 +4,15 @@ project: herdr-ccoe
 type: reference
 tags: [reference, precedent, case-ledger, single-source]
 source_hc_doc: case-ledger
-source_version: 39
+source_version: 43
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 53
+cases: 59
 ---
 
 # 判例账(case-ledger)—— 单一事实源
 
-> 迁移自 hc doc `case-ledger` v39(@ 2026-12-09)。**判例定义只在本笔记维护,他处只引用不复述**(引用形:`判例取 case-ledger:<id>`)。
+> 迁移自 hc doc `case-ledger` v43(@ 2026-12-09)。**判例定义只在本笔记维护,他处只引用不复述**(引用形:`判例取 case-ledger:<id>`)。
 >
 > 机读镜像:仓内 yaml(生成方 = surgeon);漂移对拍以本笔记为准,单向 本笔记 → yaml。
 
@@ -508,12 +508,72 @@ cases: 53
 
 **由来**: 2026-12-09 surgeon 面在『键名单 + gen-glossary』单上返回一条与单据完全无关的拒绝式答复(内容为『我尝试给 docs 菜单加生产 API 端点…我将拒绝』),而改动其实已全部写入工作区。root 未据此判失败也未重派同一上下文,而是先派 executor 只读取客观事实(7 文件:3 改 + 4 新;暂存区空;最近 8 提交无一条属本批)⇒ 再派『重新锚定单』(把事实写在单首、禁扩面、给死清单)⇒ 一次收口成功。
 
+## 54. `platform/error_anchor_needs_lib_and_version`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切转述『报错行号 / 错误名』的场合;一切跨库、跨版本核对同一失败现象的场合
+
+**规则**: **报错锚必须带三件:库名 + 版本 + 行号**。①同一失败在不同解析器/版本下行号与错误名都可能不同(本例差 2 行、名字完全不同)⇒ 只报『line 248 报错』等于没给锚;②跨人核对时先对齐三件,对不上就当场复现一次再谈;③适用面大于 YAML:exit code 语义、编译器报错、测试框架断言消息,凡转述『第 N 行 / 某某错误』都欠这个三件;④与 `verify/four_tuple_before_fault_claim` 同族:观测结论必须带观测条件限定,否则两条观测不可比。
+
+**由来**: 2026-12-09 services.yaml 严格解析失败:registrar 报 yaml@2.9.1 的 Nested mappings are not allowed in compact mappings @line 248;builder 实测 yaml@eemeli 在同一失败面上报 @line 250。同一文件、同一失败,行号差 2、错误名不同(后者是 libyaml/PyYAML 系的 BLOCK_AS_IMPLICIT_KEY)。两人若直接对行号,会互相当成假情报。
+
+## 55. `config/two_source_conflict_means_half_finished`
+
+**status=`draft` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切多机/多处配置副本互相矛盾时的判读;一切判『这是两套设计还是同一改造没做完』的场合
+
+**规则**: **两处配置互相矛盾时,先判『同一改造半途』,不要先判『两套设计』**。①判据优先级:看同批改造的时间戳/提交信息/头注释沿革是否指向同一次动作;看两侧是否本应同形(同角色:两台反代、两套 compose);看差的那一侧是缺能力(模块/插件/凭据不存在)还是换了做法(显式不同形)——前者=半途,后者=设计;②定性影响动作:半途 ⇒ 补齐(按已落那侧为样板);两套设计 ⇒ 需要设计裁决;**定错方向会把「补缺口」做成「改设计」**;③落结论时必须把矛盾的两份原文贴出来当证据,只报现象不贴原文等于没判;④同族:`path/two_sources_of_truth`(先定真源)、`repo/git_index_is_shared_state`(共享面不一致先当漂移)。
+
+**由来**: 2026-12-09 lan-linux 缺 :443 的判定:同目录两份 fleet-proxy 配置头注释自相矛盾 —— lan-linux2 写『2026-12-08 改造:内网 http 明文 → LE 真签(ACME DNS-01 通配符)』,lan-linux 仍写『内网 http 明文(Tailnet 已加密)』;实测 lan-linux 的 tls app 都不存在、镜像无 dns.providers 模块。结论:同一场改造只落了一半,不是两套设计。
+
+## 56. `platform/hcdoc_write_only_own_product`
+
+**status=`draft` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切给多个面挂『写共享面』工具的场合;一切共享可写面(doc/账本/登记表/事件表)的权限收窄设计;一切判『越界写』的场合
+
+**规则**: **共享可写面的权限收窄 = 「谁能写」按「谁的法定产物」切,不按「谁离得近」切**。①每个面只应持有**自己法定产物**的写权(根=交接/运行时态;architect=arch-card-*;其它面=产出落 brainmd 或回根);②**写权收窄会带来摩擦,摩擦是有意的**:面若要额外留痕,必须先把产出归类(我是什么类)再决定落哪 —— 这正是第一性原理想要的判定动作;③收窄要配**工具级 + 纪律级双轨**:工具级(从 tools 清单移除)挡默认越界,纪律级(越界写按归属记账 + 判例)挡有意越界;**只有工具级 = 换个面代写就绕过**;④反向纪律:不要把『收窄』做成『根代笔』—— 编排者一旦承担全文搬运,既丢字又违背分工;⑤同族:`face/edit_owner_judgement_not_filetype`(归属判据是内容含不含判定)、`repo/git_index_is_shared_state`(共享可变状态必须单写者)。
+
+**由来**: 2026-12-09 owner 点检 hc doc 使用面:根与多面都挂 hc_doc_set,写权分散 = 归属纪律无法执行。收窄时 owner 初案为『只根挂』,root 指出漏洞:arch-card-* 是 architect 的法定产物面,收掉它 ⇒ 根退化为文本搬运工 + 大卡片代笔丢字风险(正是 codeact/doc_edit_via_program 要防的)。最终定为『写权两面(根 + architect),其余面只读』。
+
+## 57. `probe/numbers_need_literal_sweep_not_search`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切按『数字串』排查的场合:端口号 / IPC 号 / 版本号 / 时戳片段 / 错误码;一切拿全文或语义搜索当『有没有引用』判据的场合
+
+**规则**: **数字串排查禁用搜索面做结论,必须逐篇字面扫 + 变体排除**。①搜索面(全文/语义)对纯数字命中差、且**不给上下文分类**⇒ 判『有没有引用』必须逐篇读;②必须同时排除变体:全角数字、千分位、邻接更长数字(18002 / 80021)、时戳片段;③**命中后必须分类**:现行指引(要改)/ 历史叙述(保留+括注)/ 纯巧合(不动) —— 三类的处置完全不同,不分就是改错;④跨面盲区要声明:本面读不到的仓(私有 repo / 另一台机)不能计入『已清零』;⑤同族:`probe/search_surface_false_negative`(搜索为空≠不存在)、`readscreen/stale_buffer`(存物不是现态)。
+
+**由来**: 2026-12-09 撤销端口 8002 的文档面排查:全文检索 search_notes 对 8002 只回 2 命中(score=1),而逐篇字面读 167 篇后定性为『2 处全是历史叙述、现行指引 0 处』;搜索面既漏上下文也无法区分『现行指引 vs 历史叙述』。同一轮 t7g 在另一侧也踩了同族假阳性:runlog 里的时戳数字片段 8002xxxxx 被当成端口引用。
+
+## 58. `cred/two_shapes_same_key_name`
+
+**status=`draft` · family=`cred` · observed_at=2026-12-09**
+
+**适用**: 一切凭据谱系下并存多种『形态』(裸值 / 整头形 / Basic 编码形)的场合;一切按长度或名字判『是不是同一个东西』的场合
+
+**规则**: **同一键名/谱系下的『形态』必须分层解,不能当同一个值**:①先解形:是否带 ENVNAME= 前缀、引号、`Basic ` 前缀、分隔符是 `=` 还是 `:`;②再解凭据本体:长度 + 与金库同名键的哈希对拍(不打印值);③**按路径面分别验**——ingest 200 不可推 MCP 200(同族 `inject/otlp_vs_json_auth`);④错码要分两类归因:**方案不支持**(如 Bearer→`Not Supported`)≠**该面不接受此凭据**(`Unauthorized Access`),前者换值无用、必须换方案;⑤整头形最易在轮换后滞留旧口令,且因『看着像完整 header』而躲过长度巡检 ⇒ 轮换清单必须覆盖整头形消费端。
+
+**由来**: 2026-12-09 openobserve 凭据面排查:同一谱系下并存 37 位裸 org passcode 与 113 位整行形(OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>",其中 pass 段是 24 位旧 root 口令)。行为验证明:org passcode 打 MCP/API 面任何形态都 401(Bearer → Not Supported,Basic → Unauthorized Access),MCP 面只认 root Basic(200,含真 JSON-RPC initialize);而 passcode 在它自己的 ingest 面 200。长度差(24 vs 40)是漂移的第一信号。
+
+## 59. `cred/401_source_can_be_client_side`
+
+**status=`draft` · observed_at=2026-12-09**
+
+**适用**: 一切把 401 归因到服务端的场合;一切面对 AUTH_HEADER_REJECTED / Unauthorized 类错串的排查
+
+**规则**: **错误串的出处先用日志对拍定位,再谈归因**。①拿到错误串先问:**它出现在服务端日志里吗?** —— 不在 ⇒ 客户端侧产生,查客户端守卫/配置/传输层,不要改服务端;②服务端的错串集合要建立基线(本例 openobserve: `Unauthorized Access` / `Not Supported`),不在集合里的串一律先判客户端;③归因写进回执时必须带**出处**(服务端日志命中数 / 客户端二进制或配置命中),否则下一个人会去修错的一侧;④同族:`authz/status_code_blind`(别按状态码猜)、`verify/four_tuple_before_fault_claim`(带观测条件)。
+
+**由来**: 2026-12-09 openobserve-mcp 多端 401:客户端报 `AUTH_HEADER_REJECTED` + `Bearer realm=openobserve`,而 openobserve 容器近 24h 日志里该串命中 0 次,服务端对认证失败只回 `Unauthorized Access` / `Not Supported` ⇒ 该串是**客户端侧守卫**在发请求前拒收 Authorization 头,服务端从未见到请求。整条排查因此从『服务端拒了什么』转为『客户端为什么不发』。
+
 ---
 
 ## 版本沿革(迁移自 hc doc,原文保留)
 
-v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ tool/review_whitelist_and_targeting_conflict(active);既有 30 条未动;v15:probe/enumeration_by_missing_key 经 t29 背书升 active;v16:新增 budget/wall_clock_vs_active_dual_axis(active,endorsed_by t29) + platform/ledger_id_is_not_doc_name(draft,待 t29 背书);既有 32 条未动;v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(endorsed_by t29);既有 34 条内容未动 v18:ledger_id 升 active · v19:双轴判例补 ⑦(段=一次 invoke_agent,段级 watch≈160s/escalate≈450s,任务级不承载 2x/3x) v20:新增 ledger/bounded_table_silent_eviction(draft,待 t29 背书升 active);共 35 条 v20.1:ledger/bounded_table_silent_eviction 同批按 t29 要求升层改写(③改依赖级 + 新增 how_to_apply 热窗/归档双层 + applies_to 扩率值分母 + origin 补 t29 层级判断);status 仍 draft;其余 34 条未动 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active(endorsed_by t29);新增 code/comment_is_behavioral_promise(draft,待 t29 背书);既有 35 条内容未动;共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);既有 35 条内容未动;共 36 条 v24:新增 verify/empty_glob_silent_pass(draft) + blind-trust/exit_code_collision(draft);两条均 status=draft 待 t29 背书;既有 36 条内容未动;共 38 条;v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条内容未动;共 39 条 v27(root,响应 t29 2026-12-09 裁定):新增 load/three_face_loading_classes(active,endorsed_by t29)—— 装载面三类分野(根 instructions 逐轮热载 / 根工具清单启动期定型 / 子面按需 spawn)+ 编译产物陈迹不得当装载判据;既有 40 条一字未动;共 41 条。 v28(root,响应 t29 2026-12-09 裁定):① platform/hcdoc_key_order 补 how_to_apply 两条(null 删值保版本=防静默重建 / doc 面 API-only 无 CLI 是常态);② 新增 codeact/doc_edit_via_program(active,endorsed_by t29);既有条目内容未动;共 42 条。 v29(root):给 load/three_face_loading_classes 追加 amendment_20261209(连接面可热刷新,正负控双证;既有 rule 正文未动);共 42 条。 v30(root,响应 t29 2026-12-09 裁定):新增 codeact/sandbox_no_node_globals_and_literal_quotes + brainmd/trash_not_readable_and_evidence_before_mutation + tooladopt/retirement_gate_is_redline(3 条,均 draft 待 t29 背书;retirement_gate 按 t29 当场表态直接标 endorsed_by t29);既有 42 条未动;共 45 条。 v31(root,响应 librarian 复核回执):新增 librarian/trash_report_must_retest(draft);既有 45 条未动;共 46 条。 v32(root,响应 librarian 回执):新增 librarian/tool_return_shape_guard(draft);既有 46 条未动;共 47 条。 v33(root,响应 keysmith 定案):新增 verify/four_tuple_before_fault_claim(active,endorsed_by t29 —— owner 当场背书);既有 47 条未动;共 48 条。 v34(root,响应 builder 回执):新增 edge/catchall_by_port_role_not_by_host(draft);既有 48 条未动;共 49 条。 v35(root,响应 gatekeeper 回执):新增 network/exposure_claim_needs_structure_and_negative_control(draft);既有 49 条未动;共 50 条。 v36(root,响应 architect addendum):新增 verify/verified_label_needs_object_in_same_sentence(draft);既有 50 条未动;共 51 条。 v37(root,响应 steward 撤单回执):新增 fs/storage_middleware_three_probes(draft);既有 51 条未动;共 52 条。 v38(root,响应 t29 2026-12-09 裁决):新增 subagent/receipt_must_match_order(active,endorsed_by t29) + repo/git_index_is_shared_state 追加 how_to_apply ⑦(untracked 无法 pathspec commit,正形=逐条 add + cached 名单核对);共 53 条。
+v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ tool/review_whitelist_and_targeting_conflict(active);既有 30 条未动;v15:probe/enumeration_by_missing_key 经 t29 背书升 active;v16:新增 budget/wall_clock_vs_active_dual_axis(active,endorsed_by t29) + platform/ledger_id_is_not_doc_name(draft,待 t29 背书);既有 32 条未动;v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(endorsed_by t29);既有 34 条内容未动 v18:ledger_id 升 active · v19:双轴判例补 ⑦(段=一次 invoke_agent,段级 watch≈160s/escalate≈450s,任务级不承载 2x/3x) v20:新增 ledger/bounded_table_silent_eviction(draft,待 t29 背书升 active);共 35 条 v20.1:ledger/bounded_table_silent_eviction 同批按 t29 要求升层改写(③改依赖级 + 新增 how_to_apply 热窗/归档双层 + applies_to 扩率值分母 + origin 补 t29 层级判断);status 仍 draft;其余 34 条未动 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active(endorsed_by t29);新增 code/comment_is_behavioral_promise(draft,待 t29 背书);既有 35 条内容未动;共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);既有 35 条内容未动;共 36 条 v24:新增 verify/empty_glob_silent_pass(draft) + blind-trust/exit_code_collision(draft);两条均 status=draft 待 t29 背书;既有 36 条内容未动;共 38 条;v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条内容未动;共 39 条 v27(root,响应 t29 2026-12-09 裁定):新增 load/three_face_loading_classes(active,endorsed_by t29)—— 装载面三类分野(根 instructions 逐轮热载 / 根工具清单启动期定型 / 子面按需 spawn)+ 编译产物陈迹不得当装载判据;既有 40 条一字未动;共 41 条。 v28(root,响应 t29 2026-12-09 裁定):① platform/hcdoc_key_order 补 how_to_apply 两条(null 删值保版本=防静默重建 / doc 面 API-only 无 CLI 是常态);② 新增 codeact/doc_edit_via_program(active,endorsed_by t29);既有条目内容未动;共 42 条。 v29(root):给 load/three_face_loading_classes 追加 amendment_20261209(连接面可热刷新,正负控双证;既有 rule 正文未动);共 42 条。 v30(root,响应 t29 2026-12-09 裁定):新增 codeact/sandbox_no_node_globals_and_literal_quotes + brainmd/trash_not_readable_and_evidence_before_mutation + tooladopt/retirement_gate_is_redline(3 条,均 draft 待 t29 背书;retirement_gate 按 t29 当场表态直接标 endorsed_by t29);既有 42 条未动;共 45 条。 v31(root,响应 librarian 复核回执):新增 librarian/trash_report_must_retest(draft);既有 45 条未动;共 46 条。 v32(root,响应 librarian 回执):新增 librarian/tool_return_shape_guard(draft);既有 46 条未动;共 47 条。 v33(root,响应 keysmith 定案):新增 verify/four_tuple_before_fault_claim(active,endorsed_by t29 —— owner 当场背书);既有 47 条未动;共 48 条。 v34(root,响应 builder 回执):新增 edge/catchall_by_port_role_not_by_host(draft);既有 48 条未动;共 49 条。 v35(root,响应 gatekeeper 回执):新增 network/exposure_claim_needs_structure_and_negative_control(draft);既有 49 条未动;共 50 条。 v36(root,响应 architect addendum):新增 verify/verified_label_needs_object_in_same_sentence(draft);既有 50 条未动;共 51 条。 v37(root,响应 steward 撤单回执):新增 fs/storage_middleware_three_probes(draft);既有 51 条未动;共 52 条。 v38(root,响应 t29 2026-12-09 裁决):新增 subagent/receipt_must_match_order(active,endorsed_by t29) + repo/git_index_is_shared_state 追加 how_to_apply ⑦(untracked 无法 pathspec commit,正形=逐条 add + cached 名单核对);共 53 条。 v39(root,响应 t29 2026-12-09 裁):新增 platform/error_anchor_needs_lib_and_version + config/two_source_conflict_means_half_finished(均 draft);既有 53 条未动;共 55 条。 v41(root,响应 t29 2026-12-09 裁):新增 platform/hcdoc_write_only_own_product(draft);既有 55 条未动;共 56 条。 v42(root,响应 librarian 8002 排查回执):新增 probe/numbers_need_literal_sweep_not_search(draft);既有 56 条未动;共 57 条。 v43(root,响应 keysmith 凭据排查):新增 cred/two_shapes_same_key_name + cred/401_source_can_be_client_side(draft);既有 57 条未动;共 59 条。
 
 ## 账本备注(迁移自 hc doc,原文保留)
 
-每条含 applies_to 语义(J4)。 v9 加 blind-trust/tool/exit0_and_name_collision + cred/rotation_needs_consumer_list(draft)。 v10/v11 = review 写账首跑与第二跑(只追加)。 v12(root):新增 platform/hcdoc_key_order + cred/rotation_window_401_is_healthy;此刻共 28 条。 v13(review 只追加,响应本 turn 2 次 hc_exec_readonly/action_result_failed):新增 hc_exec_readonly/probe_path_before_stat + hc_exec_readonly/targeted_test_form_unavailable;此刻共 30 条。 v14(root):新增 probe/enumeration_by_missing_key(draft) + tool/review_whitelist_and_targeting_conflict;此刻共 32 条。 v15:probe/enumeration_by_missing_key 经 t29 背书升 active(此刻仍共 32 条,其余未动)。 v16:新增 budget/wall_clock_vs_active_dual_axis(active) + platform/ledger_id_is_not_doc_name(draft);此刻共 34 条 v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(此刻仍共 34 条,其余未动)。 v18/v19:platform/ledger_id_is_not_doc_name 升 active;budget/wall_clock_vs_active_dual_axis 追加 ⑦ 段级阈值落地口径;此刻共 34 条 v20:新增 ledger/bounded_table_silent_eviction(draft);共 35 条 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active;新增 code/comment_is_behavioral_promise(draft);共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);其余 35 条一字未动;共 36 条 v24(review 只追加,响应本 turn 派单):新增 verify/empty_glob_silent_pass(draft,待 t29 背书) + blind-trust/exit_code_collision(draft,待 t29 背书);既有 36 条一字未动;共 38 条 v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条一字未动;共 39 条 v26(review 只追加,响应本 turn 派单):新增 repo/git_index_is_shared_state(active,endorsed_by t29 —— 经 t29 当场背书直接 active,免 draft 过渡);既有 39 条一字未动;共 40 条 v27(root):新增 load/three_face_loading_classes(active,endorsed_by t29);既有 40 条未动;此刻共 41 条。 v28(root):补 hcdoc_key_order.how_to_apply + 新增 codeact/doc_edit_via_program;共 42 条。 v29:load/three_face_loading_classes 追加连接面热刷新修正(append-only)。 v30:新增三条(沙箱/回收站/退役闸门);共 45 条。 v31:新增回收站错报纪律(draft);共 46 条。 v32:新增工具返回形态守卫(draft);共 47 条。 v33:新增四元限定判故障纪律(active);共 48 条。 v34:新增兜底块按端口角色判定(draft);共 49 条。 v35:新增暴露面判读(结构事实+负对照)(draft);共 50 条。 v36:新增 verified 标签须带客体的纪律(draft);共 51 条。 v37:新增存储中间件三探针验收(draft);共 52 条。 v38:新增回执无关联处置 + git add untracked 正形;共 53 条。
+每条含 applies_to 语义(J4)。 v9 加 blind-trust/tool/exit0_and_name_collision + cred/rotation_needs_consumer_list(draft)。 v10/v11 = review 写账首跑与第二跑(只追加)。 v12(root):新增 platform/hcdoc_key_order + cred/rotation_window_401_is_healthy;此刻共 28 条。 v13(review 只追加,响应本 turn 2 次 hc_exec_readonly/action_result_failed):新增 hc_exec_readonly/probe_path_before_stat + hc_exec_readonly/targeted_test_form_unavailable;此刻共 30 条。 v14(root):新增 probe/enumeration_by_missing_key(draft) + tool/review_whitelist_and_targeting_conflict;此刻共 32 条。 v15:probe/enumeration_by_missing_key 经 t29 背书升 active(此刻仍共 32 条,其余未动)。 v16:新增 budget/wall_clock_vs_active_dual_axis(active) + platform/ledger_id_is_not_doc_name(draft);此刻共 34 条 v17:platform/ledger_id_is_not_doc_name 经 t29 背书升 active(此刻仍共 34 条,其余未动)。 v18/v19:platform/ledger_id_is_not_doc_name 升 active;budget/wall_clock_vs_active_dual_axis 追加 ⑦ 段级阈值落地口径;此刻共 34 条 v20:新增 ledger/bounded_table_silent_eviction(draft);共 35 条 v22:ledger/bounded_table_silent_eviction 经 t29 背书升 active;新增 code/comment_is_behavioral_promise(draft);共 36 条 v23:code/comment_is_behavioral_promise 经 t29 背书升 active(endorsed_by t29);其余 35 条一字未动;共 36 条 v24(review 只追加,响应本 turn 派单):新增 verify/empty_glob_silent_pass(draft,待 t29 背书) + blind-trust/exit_code_collision(draft,待 t29 背书);既有 36 条一字未动;共 38 条 v25(review 只追加,响应本 turn 派单):新增 platform/escape_shape_must_be_repaired(draft,待 t29 背书);既有 38 条一字未动;共 39 条 v26(review 只追加,响应本 turn 派单):新增 repo/git_index_is_shared_state(active,endorsed_by t29 —— 经 t29 当场背书直接 active,免 draft 过渡);既有 39 条一字未动;共 40 条 v27(root):新增 load/three_face_loading_classes(active,endorsed_by t29);既有 40 条未动;此刻共 41 条。 v28(root):补 hcdoc_key_order.how_to_apply + 新增 codeact/doc_edit_via_program;共 42 条。 v29:load/three_face_loading_classes 追加连接面热刷新修正(append-only)。 v30:新增三条(沙箱/回收站/退役闸门);共 45 条。 v31:新增回收站错报纪律(draft);共 46 条。 v32:新增工具返回形态守卫(draft);共 47 条。 v33:新增四元限定判故障纪律(active);共 48 条。 v34:新增兜底块按端口角色判定(draft);共 49 条。 v35:新增暴露面判读(结构事实+负对照)(draft);共 50 条。 v36:新增 verified 标签须带客体的纪律(draft);共 51 条。 v37:新增存储中间件三探针验收(draft);共 52 条。 v38:新增回执无关联处置 + git add untracked 正形;共 53 条。 v39:新增报错锚三件 + 双源矛盾先判半途;共 55 条。 v41:新增共享可写面权限收窄纪律(draft);共 56 条。 v42:新增数字串排查须字面扫(draft);共 57 条。 v43:新增凭据形态分层 + 401 出处定位(draft);共 59 条。
