@@ -1066,3 +1066,11 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **与 #82 互补**: 负控本就该失败,**红才是证据**。#82(`verify/negative_control_must_be_shown_sensitive`:只验一侧不算证)管的是「负控须自证敏感」;本条补的是见到那片红之后**不要把它计成故障再抹掉**。
 - **同族**: #103(`tool/action_result_failed_needs_named_branch_rule`:失败签名须按支路名分诊 —— 本条即「期望失败」这一支)、#13(`verify/self_destructive_needs_external_recovery`:同样要区分「按设计坏了」与「真坏了」)、#94(`platform/diagnosis_must_match_field_reality`)。
 - **status**: active · observed_at=2026-12-09
+
+### 105. `gui_ops/host_session_binding`
+- **现象(2026-12-09,owner 定案)**: herdr-app 的 GUI 窗口操作(`space.new` / `tab.new` / `agent.focus` / `peek`)若在 `hc exec` 通道里执行,那台 herdr-app 与用户面前的 GUI **是两个实例世界** —— 建出来的东西 GUI 不显示。实证: 当天 eve-ccoe space **三次重建**的根因即此。
+- **规则**: GUI 操作必须在**人面对的、带界面的主机用户会话**里执行;本舰队形 = 从 lan-mac `ssh 100.64.0.3` → `pwsh` → `herdr-app.exe`。**执行前先判「人在哪台机看界面」**,再选通道。
+- **判据形(可机读)**: 先定**人侧主机**(GUI 所在机器的用户会话),再定执行通道;`hc exec` 里的 app 实例 ≠ GUI 实例。两问顺序不可颠倒 —— 先选通道再找界面,必落「实例世界错配」。
+- **通道决策表(owner 2026-12-09,三规则合一)**: GUI 窗口操作 = `ssh <人侧主机> → pwsh → herdr-app.exe`;agent 消息 / 派单 = `hc_send`(仅 agent 台);一次性命令 = `hc_exec`;持久终端 = `hc_run --bg`。
+- **同族**: #102(`channel/wrong_face_two_ways`:同族第二规则 —— #102 管**台型**(agent 台 vs shell 台;其判据形已经同篇补记「判据形校正」修订为三处联判),本条管**人侧绑定**(GUI 在被看的那台机上,不在 `hc exec` 那一侧));#85(`tool/hc_exec_does_not_forward_stdin_by_default`:通道形差异先于命令内容)、#16(`channel/cwd_two_baselines`:同一命令形在不同通道语义不同)。
+- **status**: active(owner 定案;SEEDS 侧由 surgeon 同批落)
