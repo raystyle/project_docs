@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 112
+cases: 116
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1205,3 +1205,77 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **同族指针**: `http/status_code_semantics`(批件注「若有」)+ `authz/status_code_blind`(认证类失败按文案归因,不按码猜)—— **两条本账内均无独立条目**(注入面有、账内未见,即 #103 记的反向缺口),故在此只作指针、不作落点;账内落地同族 = **#59** `cred/401_source_can_be_client_side`(401 先用日志对拍定出处,不按码猜侧)、**#82** `verify/negative_control_must_be_shown_sensitive`(负控须自证敏感)、**#97** `mcp/dcr_register_failure_is_client_state`(「哪一侧坏了」本身是断言)。
 
 **备注(同批口径纠正,不单独立条)**: `/opt/edge/` 只在 **tc-hk** 存在;lan-linux / lan-linux2 的 Caddy 配置位是 **`/opt/fleet-proxy/Caddyfile`**(root:root 0644,世界可读,只是不在 home 树)。派单里带 `/opt/edge` 在两台 lan 机会**静默得空**(`grep` 回 rc=2 是路径缺失,不是无命中)。
+
+
+### 113. `probe/matrix_per_path_per_layer`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 余账清理,`ch-mcp.ts.d3fend.cn` 探活取样
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切判「某域名的服务码 / 某路径的服务语义」的探活设计;一切拿登记注释与现网单点取样对拍的场合
+
+**规则**: **单路径单层测一次不可归因**。判「某域名的服务码」必须做「**逐路径 × 逐层**」矩阵(0.5 反代 / 0.4 反代 / 应用直连),并分层看响应头判是谁发的。
+
+**可复现锚(矩阵三行码一致)**: `/mcp` → **401 / 401 / 401**;`/` → **404 / 404 / 404**。三行 = 0.5 反代 / 0.4 反代 / 应用直连;逐层看头:`/mcp` 是应用 Bearer 中间件(`www-authenticate: Bearer`),`/` 是应用无该路由(`server: uvicorn`)。
+
+**反例(今日实弹)**: `ch-mcp.ts.d3fend.cn` 我按 `/` 测到 404,与登记注释写的 401 不符,差点判「登记与现网偏离」;补矩阵后发现 `/mcp` → 401、`/` → 404,三层码完全一致 ⇒ **注释没错,是取样路径不同**。
+
+**附带**: **探活必带 SNI**(`curl --resolve` 或 `-k --connect-to`);不带 SNI 打 https 会得 `000`(`tlsv1 alert internal error`),那是**探法缺 SNI**,不是链路故障。
+
+**同族**: #112(`http/401_not_handler_proof`:同一命名空间里的码不证 handler 存在)、#48(`verify/four_tuple_before_fault_claim`:观测须带限定条件)、#59(`cred/401_source_can_be_client_side`:401 先定位出处)、#50(`network/exposure_claim_needs_structure_and_negative_control`:负对照)。
+
+### 114. `vault/sops_direct_read_not_viable`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 余账清理,读取本仓 `vault.yaml` 明文的取证
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切要读本仓 `vault.yaml` 明文的场合;一切判「解密报错 = 文件坏了 / 身份丢了 / 凭据失效」的场合;一切给 sops 类工具准备备份件的场合
+
+**规则**: **本仓 `vault.yaml` 不能用 `sops -d` 直读** —— 带 `SOPS_AGE_KEY_FILE=~/.ccoe/app.key` 会报 `identity did not match any of the recipients`。机理:`app.key` 是 **AES 载体密钥**,age 身份由 ccoe CLI 自己托管(`identity.enc` + `app.key`,不在 sops 默认搜索路径)⇒ 这条报错是**工具面不匹配**,不是文件损坏、不是身份丢失。
+
+**正解**: 走 CLI 解密面(`ccoe_cli` 的 `loadMasterToken()` / `secrets` 子命令),不自己拼 sops 参数与身份经。
+
+**附带**: `*.bak-<ts>` 这类备份名会让 sops 按扩展名嗅探失败 ⇒ 备份要么带 `.yaml` 后缀,要么显式 `--input-type yaml`。
+
+**同族**: #17(`probe/anchor_must_exist`:「是否持有」与「能否干活」分两层判)、#73(`probe/official_doc_boundary_is_first_gate`:正解机制已在时不要自造绕道)、#21(`backup/not_in_scan_tree`:文件名即语义,后缀会改变工具对它的处理)。
+
+### 115. `archive/permissions_and_sha`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 余账清理,fleet-proxy 部署位历史件归档
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切把历史副本 / 暂存件从部署位清出的场合;一切「先留档再删」的动作设计;一切以部署位目录当台账取数源的场合
+
+**规则**: 历史副本 / 暂存件归档 = **先 `mkdir` + 逐件 sha 留痕 → `mv`(禁通配 `rm`)→ 归档目录 700、封存包 600、`root:root` → 归档后逐件对拍**;归档位统一 `/srv/<service>/archive-<UTCts>/`,**不落部署位目录**。
+
+**反例(今日实弹)**: 本轮 fleet-proxy 部署位堆了 **19 件**历史件(含 `Caddyfile.new` 暂存件里还留着已删站点的反代段)⇒ **台账读暂存件而非活配置,会得出「站点还在」的错判**。
+
+**同族**: #8(`repo/backup_commit_pollution`)、#21(`backup/not_in_scan_tree`)(本条把「备份不进扫描面」推到部署位:归档位与部署位必须分离)、#71(`config/static_lists_rot_against_reality`:静态产物跟不上现实,暂存件被当现态)、#92(`config/repo_copy_silently_diverges_from_deployment`:真源判据,本条补第三份 —— 暂存件)。
+
+### 116. `tool/jq_on_yaml_silent_zero`
+
+**status=`active` · observed_at=2026-12-09**
+
+**来源**: 2026-12-09 余账清理,判例账 / 术语表机读镜像的计数核对
+
+**入账**: 2026-12-09 入账
+
+**适用**: 一切拿 `jq` 读 yaml 产物、或读未知 schema 的 json 做计数 / 断言的场合;一切「脚本产出 0 条」的判读;一切派单里写「缺则回退」式验收式的场合
+
+**规则**: **`jq` 只吃 JSON,拿它判 YAML 产物的计数会报 parse error 或被当成 0**;判据写法必须按**实际 schema**(`yq` 或仓内 yaml 解析),且**同一事实至少两处交叉核**。
+
+
+
+
+**关联(本面台账)**: `[[tracking-librarian-ledger]]` 第 32 行(镜像重生退单)已记同一条 —— 派单验收式「顶层 `casesTotal` 缺则回退 families 长度」在该 schema 恒回 0,真实形 = `value.cases` 长度;本条是把那条现场经验升为**可复用判据**。
+
+**同族**: #109(`verify/test_count_by_execution_not_grep`:总数只认运行值,文本计数只能定位)、#111(`verify/count_shortfall_take_actual`:计数与载荷不符按实际值收)、#47(`librarian/tool_return_shape_guard`:工具返回形态不可假设)、#94(`platform/diagnosis_must_match_field_reality`:诊断须匹配现场实况)。
