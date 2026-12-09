@@ -97,7 +97,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 - **风险**:`OTEL_LOG_USER_PROMPTS=1` + `OTEL_LOG_TOOL_DETAILS=1` 会把**提示词原文与工具输出**送 OO(`default` logs 面),凭据形字符串会随之落库 ⇒ 事故放大器;建议至少 logs 面置 0,metrics 保留(成本/用量靠 metrics)。
 
 ### 3.2 eve(ccoe 主 agent)
-- traces:`app/agent/instrumentation/openobserve.ts:29` 写死 `OTLP_TRACES_URL = http://100.64.0.4:5080/api/cc_telemetry/v1/traces`;app 内**无 MeterProvider**(不产 metrics)。
+- traces:`app/agent/instrumentation/openobserve.ts:29` 写死 `OTLP_TRACES_URL = http://100.64.0.4:5080/api/cc_telemetry/v1/traces`;app 内**无 MeterProvider**(不产 metrics)。**已更新(2026-12-09):本行为迁移前形态 —— eve 两腿现写 `eve_telemetry`(见 §2.1.1;锚同 [[decision-0028]] R6);此处代码行未核是否已改。**
 - logs:`eve_ops_tools` 面由 eve 工具面写入。
 - MCP 查询面:`app/agent/connections/openobserve-mcp.ts` → `http://100.64.0.4:5080/api/cc_telemetry/mcp`。
 - 取数工具:`otel_query`(七 org 枚举,**必带 streamType**:不传一律当 logs,metrics/traces 流会 400 20002);`openobserve-mcp StreamList`(org 固定 cc_telemetry)。
