@@ -8,13 +8,14 @@ tags: [adr, vault, sops, age, ccoe-agent, credentials]
 
 # ADR-0004 金库架构三支柱:age+SOPS+Vault 结合
 
-## 裁定(owner 原话,五连)
+## 裁定(owner 原话,六连)
 
 1. 「选择我们的金库是 age sops 和 Vault 结合」(附通用参考方案「个人多机完整方案」四段)
 2. 「本地是 keys.txt 远程是 vault kv get -field=key secret/sops/age-key」(**分发拓扑终裁**)
 3. 与 [[herdr-ccoe/decisions/decision-0032]] 宪法层同构:「核心仍是 SOPS + Age,用本地 Docker Vault 做中心分发,配合 Tailscale。」
 4. 「这样我们 agent 不接触明文密钥也能使用密钥和部署密钥」(**agent 面设计宪法**)
 5. 「另外就是 环境变量注入密钥 sops exec-env」(**使用面终裁:值消费走 exec-env 环境注入**)
+6. 「export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt; sops exec-env secrets/app.enc.yaml 'your-app'」(**本地面标准形,与远程形配对**)
 
 ## agent 面宪法(裁定 4,第一设计原则)
 
@@ -28,16 +29,23 @@ tags: [adr, vault, sops, age, ccoe-agent, credentials]
 
 **不是纪律要求 agent 不看值,是结构上值根本不经过 agent**(散判例 #110/cred_env_dump/#108 的架构级升格)。
 
-## 远程机标准链(裁定 2+5 合成,一条命令形)
+## 标准链(本地+远程双面,消费动词统一 exec-env)
 
+**本地/开发机(裁定 6)**:
+```bash
+export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt
+sops exec-env secrets/app.enc.yaml 'your-app'
+```
+
+**远程机(裁定 2+5)**:
 ```bash
 SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
   sops exec-env secrets/app.enc.yaml './start.sh'
 ```
 
-三段性质:①私钥 KV 拉→env(内存,不落盘)②exec-env 官方 CLI 解密(**MAC 校验在链上**——与 sops-age 库流的差异面)③值只进子进程 env,退出即消。agent 发起此链时,两段值(私钥/明文)都不经过 agent 上下文。
+双面同构差异只在**身份来源**:本地=keys.txt 文件(SOPS_AGE_KEY_FILE,macOS 平台链已在:identityCandidates SOPS_AGE_KEY_FILE→平台缺省→~/.config/age);远程=KV 值(SOPS_AGE_KEY,内存不落盘)。解密消费统一官方 sops CLI——**MAC 校验在链**(与 sops-age 库流的差异面);值只进子进程 env,退出即消,不经过 agent 上下文。
 
-**加密文件来源**:项目加密配置(registry/服务定义/编排配置)进 Git → 远程机 clone 获得;金库本体不进 Git(decision-0032 §1.3 判据不变)。
+**加密文件来源**:项目加密配置(registry/服务定义/编排配置)进 Git → clone 获得;金库本体不进 Git(decision-0032 §1.3 判据不变)。
 
 ## 三支柱与分工
 
@@ -51,12 +59,12 @@ SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
 
 | 机器 | age 身份 | 消费形 |
 |---|---|---|
-| **中心面/Vault 宿主**(lan-mac, lan-linux2) | 本地 keys.txt(自举链铁律:宿主身份在 Vault=死锁) | 金库工具面(sops-age 进程内/sops CLI) |
-| **远程机**(LAN 其余/云/agent 部署机) | KV 拉,env 内存持有 | **sops exec-env 直注**(裁定 5);compose 栈用 env_file 消费渲染产物(既有裁定不变) |
+| **中心面/Vault 宿主**(lan-mac, lan-linux2) | 本地 keys.txt(自举链铁律:宿主身份在 Vault=死锁) | exec-env(裁定 6)/金库工具面(sops-age 进程内) |
+| **远程机**(LAN 其余/云/agent 部署机) | KV 拉,env 内存持有 | exec-env(裁定 5);compose 栈用 env_file 消费渲染产物(既有裁定不变) |
 
 **两条值流并存(各归其位)**:
-- **流 1 exec-env(裁定 5 主形)**:加密文件→官方 CLI(验 MAC)→进程 env。适合单进程/启动脚本/agent 发起的服务。零落盘、完整性在链
-- **流 2 渲染道(保留面)**:金库→sops-age→Vault KV→AppRole 拉取→渲染 0600→compose env_file/多进程读。适合容器栈、多进程共享、已落地面(eve-dev-env.mjs 启动链)
+- **流 1 exec-env(裁定 5/6 主形)**:加密文件→官方 CLI(验 MAC)→进程 env。单进程/启动脚本/agent 发起。零落盘、完整性在链
+- **流 2 渲染道(保留面)**:金库→sops-age→Vault KV→AppRole 拉取→渲染 0600→compose env_file/多进程读(eve-dev-env.mjs 启动链)
 
 **等价关系**:读 KV `sops/age-key` 权限=金库解密权,按私钥面治理;单主钥取代多接收者,updatekeys 退役。
 
@@ -72,7 +80,7 @@ SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
 | 6 | 开发机 root token 直连 | 中心面本地 keys.txt | 案 A |
 | 7 | vault.hcl file storage+手动 init | raft 案 A+分片入金库 | 案 A |
 | 8 | .sops.yaml dev(age)/prod(transit) 双规则 | 单 age 规则;分发差异在拉取端 | 本 ADR #3 |
-| 9 | compose 里 `command: sh -c "sops exec-env ..."` | compose 走 env_file 消费渲染产物(不把 sops 塞容器);exec-env 留给容器外启动 | 既有裁定(decision-0032 §D2) |
+| 9 | compose 里 `command: sh -c "sops exec-env ..."` | compose 走 env_file 消费渲染产物;exec-env 留给容器外启动 | decision-0032 §D2 |
 
 ## Windows 面(承接 decision-0032 §D2,exec-env 主形后更关键)
 
@@ -80,6 +88,7 @@ SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
 - Git-Bash(MSYS)支持性 unverified——不得当前置假设排期
 - Windows 端 exec-env 失败时退化形:exec-file→0600 临时文件,或分发端渲染落地
 - 必测三项(sops -d 路径形/icacls 权限/缺键 fail-loud)未做,exec-env 铺 Windows 前必须过
+- keys.txt 路径 Windows=%APPDATA%\sops\age\keys.txt(SOPS_AGE_KEY_FILE 显式指)
 
 ## ccoe-agent 落点
 
@@ -92,7 +101,7 @@ SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
 
 - KV 面 43 键无 age-key——`secret/sops/age-key` 缺位,金库门第一待办
 - 实现件全在:secrets sync plan/apply(幂等)+AppRole face——零新代码只差一键
-- exec-env 面:官方 sops CLI 在 13 机部署面(ccoe host 分发),实跑未在本轮验证
+- exec-env 面:官方 sops CLI 在 13 机部署面,本地/远程实跑未在本轮验证
 
 ## 风险承接
 
@@ -107,7 +116,8 @@ SOPS_AGE_KEY=$(vault kv get -field=key secret/sops/age-key) \
 - 2026-12-10 初版:三支柱+「age 私钥永不入 Vault」(泛化过度)
 - 2026-12-10 修订 1:裁定 2——循环只在宿主 boot 链;远程 KV 拉私钥为正形
 - 2026-12-10 修订 2:裁定 4(agent 面宪法)入档;KV 实证 43 键无 age-key
-- 2026-12-10 修订 3:裁定 5——使用面终裁 exec-env;两值流分位(exec-env 主形/compose 渲染道保留);MAC 双面账;Windows 限制专节
+- 2026-12-10 修订 3:裁定 5——使用面终裁 exec-env;两值流分位;MAC 双面账;Windows 限制专节
+- 2026-12-10 修订 4:裁定 6——本地面标准形(SOPS_AGE_KEY_FILE+exec-env)入档;标准链节改双面;补 Windows keys.txt 路径
 
 ## 关联
 
