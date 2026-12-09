@@ -14,6 +14,7 @@ tags: [decision, adr, evals, rsi, verdict, binding, evidence-tier, exit-code]
 
 # evals 接入 RSI verdict：一次复现场景的绑定位、机器落点与四层定序
 
+> 旧面名对照:self 面 = 现 surgeon 面
 > 本卡边界：不改代码、不派单、不碰凭据面、不动 tracking/ 索引与 decisions/README 索引【归 librarian】。
 > hc 侧同文：arch-card-0005【version 1】。
 > 取证面：本面无一等执行工具。标 [exec 锚] 的为 executor 面跨机实测转引【本面未复核】；标 [转引] 的为 researcher 证据包或仓内文件内容【本面未直读】。

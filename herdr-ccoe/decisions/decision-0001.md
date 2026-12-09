@@ -18,7 +18,7 @@ tags: [decision, adr]
 ai-ccoe 的功能要集成进 herdr 生态。集成面侦察(`.reference/` 快照证据)给出五条路径:
 
 - **A** herdr-app mod 包:纯 JS(QuickJS),零编译,UI 全能力(面板/窗格头/浮块/弹窗/含活终端的浮窗),但逻辑随窗口亡;
-- **B** herdr-core(`hc`)OpenRPC 编排面:32 方法(terminal.run 父子树 / send / wait / 事件流 / 跨机 / 文件 / 文档),外部编排器与 app 平权(app 自己只用 8/32);
+- **B** herdr-core(`hc`)OpenRPC 编排面:32 方法(terminal.run 父子树 / send / wait / 事件流 / 跨机 / 文件 / 文档),外部编排者与 app 平权(app 自己只用 8/32);
 - **C** herdr-app 控制通道:外部脚本驱动 app,无自定义 UI;
 - **D** fork app 源码:Rust+Zig+vendored gpui 栈,维护重担;
 - **E** 小接口:programs.json / OSC 7501 / hc 模板。
