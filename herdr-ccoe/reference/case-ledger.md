@@ -782,3 +782,13 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **规则**: 凭据面的「值可达面」是**两个**: ①stdout/stderr/日志(判例 72);②**临时文件 / 命令行参数 / 远端命令串**。后两者形与修法:临时文件必须 `umask 077` + `mktemp -d`(700)+ 文件 600 + **用完即删并核无残留**;值走 **stdin** 喂,不进命令行参数(远端 `ps` / 审计面可见)、不拼进远端 shell 命令串(本仓 `core/rs-core.ts:89` 即此形,待改 stdin)。
 - **哨兵自测**: 判「投影/掩码生效」必须拿含哨兵串的**假样本**先跑,输出里看不到哨兵才算生效;看到 = 掩码静默失效(与 `mask/sed_silent_fail` 同族,但面更宽)。
 - **status**: active · 2026-12-09
+
+
+### 77. `cred/rotate_then_find_is_self_inflicted_outage`
+- **现象(2026-12-09 04:30 UTC,实测)**: 为收口泄漏轮换 rustfs 密钥后,一把 11 位 `AK==SK` 老凭据(IAM 记录被清 ⇒ `InvalidAccessKeyId`)**两个活消费者未被枚举** ⇒ ①`openobserve` 用同一把值把遥测往桶 `oo-telemetry` 里写,自 04:30 起 `PermissionDenied`/`lacked the necessary privileges` **持续写失败**(rustfs 侧当日记 `InvalidAccessKeyId` **63,536 条**);②`opengist-restic` 的 `restic -r s3://…/opengist-backup` 最后成功 03:30:01 UTC,之后 `restic snapshots` → `Stat: Access Denied`。
+- **根因**: 换凭据的**动作正确**(泄漏值确实该死),错在**顺序** —— 先换后找消费者。消费者枚举不是轮换的前置检查,而是**轮换的一部分**;没列出来的消费者,在 IAM 记录被清那一刻同时断。
+- **规则**: 轮换必须**先枚举后换**,枚举面三处缺一不可:①**配置面**(compose / env / 各服务的 `ZO_*`/`AWS_*`/`RESTIC_*` 类键)②**运行面**(容器 env 与实际调用)③**残迹面**(`.env.bak`、旧 `mcp.env`)。**枚举结果要落成清单**(键名 + 消费者 + 恢复方式),轮换单里带这张表才准动手。
+- **止血形(记下来,别每次现想)**: 若 IAM 允许**以指定 AK/SK 重建用户**,则「用原值重建身份」= 消费者零改动、不重启、几十秒恢复(代价:弱凭据续命,须同时定死换掉期限);否则才走「改两处 env + 重建两容器」,并预算断窗。
+- **鉴别力证据(本次可取)**: 同端点用**已知好的另一把凭据**能列出 11 桶 ⇒ 失败面与成功面同端点对照,归因锁在「这把凭据失效」而非「端点/仓库坏了」。**单看报错文案不足以定性**,因为三个面会把同一根因说成三种话(`Stat: Access Denied` / `InvalidAccessKeyId` / `PermissionDenied`)。
+- **与既有条目的关系**: `cred/rotation_needs_consumer_list` 是本条的**前瞻形**,本条是它的**事故实例**(那条已入账仍复犯 ⇒ 说明「知道要列消费者」不够,要**把清单做成轮换单的必填项**)。
+- **status**: active · 2026-12-09
