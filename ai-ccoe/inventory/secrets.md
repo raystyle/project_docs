@@ -34,3 +34,13 @@
 ## 孤儿键/缺口键
 孤儿:infisical_* ×6 · rustfs_app_vuln_db_server_*(无消费方)· rustfs_app_rustfs_mcp_*(疑似残留,消费位是 /opt/rustfs/mcp.env AWS_*)· app_vuln-db-server_age_pub-20261204。
 缺口(消费者有、键不可派生):pve-mcp OTEL headers(106/322059)· gh-mcp OPENOBSERVE_AUTH_TOKEN(86/f1f251)· 金库 ingest_headers 内层(86/1c1dd9)· pi-server AWS 键/XAI_API_KEY(len=0 空值)。
+
+
+
+## 补记·2026-12-09 夜(admin 账号 + gist 面完整化)
+
+- **新账号 admin/admin 已建**(owner 实测浏览器登录成功;`sops set --value-stdin` 写入金库:`opengist_admin_username`/`opengist_admin_password` 两键,5B/5B)——内网域弱形,owner 裁定「我们是内网」接受,按 #110 分级记为**内网域弱口令(可选轮换)**。
+- 原 `gistadmin`(admin)仍在,PAT/程序面走它;web 面新增 `admin` 备用入口。
+- CLI 通道(运维正道):容器 `docker exec opengist /app/opengist/opengist admin create-user|reset-password|toggle-admin`;**密码传 stdin**(`--password-stdin`),不进 argv。创建回执原文「User admin has been created with administrator privileges.」
+- 注:本服务登录路由 = `/-/login`(非 /login);curl CSRF 头形(`X-CSRF-Token`)在该 echo 版有 500 假阴性坑,浏览器实测为准——「401/5xx 不能当登录失败判据」同 #112 精神。
+- gist 地址:`https://gist.ts.d3fend.cn`(内网 `100.64.0.4:6157`);MCP 面经 context-gateway gist target(3 gists:两枚 mcp-smoke-test + mcp-smoke,均 gistadmin 私有)。
