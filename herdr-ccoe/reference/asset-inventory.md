@@ -204,3 +204,28 @@ tags: [inventory, fleet, assets, dns, services, mcp, github]
 - 域名与 drift:[[tracking-tailnet-domains]] / [[tracking-fleet-drift]]
 - 遥测面:[[telemetry-inventory]]
 - 判例支撑:`probe/anchor_must_exist`、`resolver/fake_soa`、`bind_change/upstream_enum`、`port_rule/proto_enum`、判例 #91(暴露面按监听地址与按域名两份对拍)
+
+
+## 补记·2026-12-09 夜（openobserve 域名线闭合 + 两条新发现）
+
+### 1. `observe.ts.d3fend.cn` 就是 openobserve 的域名（本账 §2.3 / §3.2 的口径澄清）
+- 昨夜 MCP 表单列了 `observe.ts`，但未把 openobserve 的 MCP 面与域名显式挂在一起 ⇒ 易被读成"openobserve 没域名"。**本补记钉死**：openobserve 面域名 = **(observe.ts.d3fend.cn)**（标准形 `<服务>.<类>.ts`，web 类省段）。
+- 三源证据：①tailnet 权威 `dig @100.100.100.100` → 100.64.0.5（NOERROR）②**负控** `openobserve-mcp.ts.d3fend.cn` → **NXDOMAIN**，且两机 `grep -rn openobserve-mcp /opt/fleet-proxy/` **零命中**（该名字从未存在，只出现在 `/opt/brain/vault/**.md` 文档里）③配置位：lan-linux2 L115-117 `@observe host observe.ts.d3fend.cn → reverse_proxy 100.64.0.4:5080`（在 L22 `*.ts.d3fend.cn {}` TLS 块内）；lan-linux L8-9 `http://observe.ts.d3fend.cn → 127.0.0.1:5080`。
+- **闭合**：owner 侧带凭据做 `POST initialize`（域名/IP 双形）均 **HTTP 200** ⇒ MCP handler 在域名路径下可用。
+
+### 2. 方法学（重要）：401 不能证明 handler 存在
+- 该命名空间是 **catch-all 前置鉴权**：`/api/__nope__`、`/__nope__` 同样 401，`OPTIONS` 对存在/不存在路径均 200。
+- 能证与不能证：响应体 sha256 逐字节相同（44B）+ `via: 1.1 Caddy` **只证**"域名反代到同一应用进程"；**不证**"该 handler 存在"。
+- 已入判例账（librarian：#112 `http/401_not_handler_proof`）。
+
+### 3. 两处配置位口径纠正
+- `/opt/fleet-proxy/Caddyfile` = lan-linux2(187 行, sha 5ef88e73…) 与 lan-linux(75 行, sha 67c5d62a…) 的真源；**root:root 0644、世界可读**，只是不在 home 树 ⇒ 在 home 里 `find` 必然空，**不是权限问题**。
+- **`/opt/edge/` 只在 tc-hk 存在**；lan 两台无此目录 ⇒ 派单里带 `/opt/edge` 会静默得空（`grep` rc=2 是路径缺失，不是无命中）。
+
+### 4. 新增待决策：孤儿站点 `infisical.ts.d3fend.cn`
+- 该站点仍在 lan-linux2 的 Caddyfile 在册 24 条之内，而 **Infisical 面 2026-12-08 已彻底删除** ⇒ 反代指向死 upstream。
+- 处置：并入明日「孤儿站点清理」批（同批：`haoxuan.dthack.io` 公网 A 记录、`ops-ch.ts.d3fend.cn` 半成品）。`openwrt.ts` 无 site 属设计内，**不动**。
+
+### 5. 客户端缺省值与取舍（已知限制）
+- CC 侧 `.mcp.json` 的 openobserve 缺省原本是裸 IP；`OPENOBSERVE_URL=https://observe.ts.d3fend.cn` 已灌入 settings.json（备份 `.bak-oourl-*`），重启会话生效。
+- 取舍：`*.ts.d3fend.cn` 是 **tailnet 内部解析**，脱离 tailnet 的会话会解析失败（IP 形反而"总能连"）⇒ 常驻 tailnet 的工作机是纯升级；离网场景记为**已知限制**，不是缺陷。
