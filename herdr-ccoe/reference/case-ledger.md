@@ -1122,3 +1122,21 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **frontmatter 校正**:`cases` 由 **105** 校正为 **109**;原值 105 与正文既有 109 条不一致,属陈旧计数,本轮只改这一字段,frontmatter 其余字段逐字保持。
 - **本圈关联**:面名改名批 R1(`review` → `verifier`)与批 3(十五面新名)已在账内落定;本条不改动任何既有条目的面名写法与正文。
 - **正文纪律**:既有条目正文 **一字未动**(append-only;本条为纯追加,不做原地改写)。
+
+## pitfalls 沿革(自 incident-lessons 迁入)
+
+真值仍以 `agent/lib/pitfalls.ts` 的 SEEDS 字段为准,本表仅为账。
+
+| signature | 收编日期 | 状态 | 锚点 |
+|---|---|---|---|
+| `hc_file_read/not_found` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-22) | §6 |
+| `remote_target/discipline` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-22) | §6 |
+| `bind_change/upstream_enum` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-22) | §2 / §8 |
+| `port_rule/proto_enum` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-22) | §4 / 公理节 |
+| `path/stale_mirror` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-23) | §6 |
+| `patch_path/rebase` | 2026-12-08 | 已撤钉(pinned:false · 观察期至约 2026-12-23) | §8 |
+| `infisical/copy_not_source` | — | 已撤钉(pinned:false,仅留计数) | §7 |
+| `mask/sed_silent_fail` | 2026-12-09 | pinned(判例 A 节四条齐) | 判例 A |
+| `inject/otlp_vs_json_auth` | 2026-12-09 | pinned(判例 B 节四条齐) | 判例 B |
+
+观察期内若复发或出现新 case 合并(`recordFailure` 使该条 `count+1`)→ 回滚 `pinned: true`;满 2 周无复发才从 SEEDS 移除,只在正文 + 本表留账。
