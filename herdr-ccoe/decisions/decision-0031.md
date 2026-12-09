@@ -205,3 +205,62 @@ TigerFS 已不投产，多机**本圈不做**。清单挂账，不入本圈执�
 ---
 
 本卡边界重申：不改代码、不派单、不碰凭据值（全篇只点键名与机制）、不写 case-ledger、不写 decisions/README 索引、不移不改他人文档。凡属代码面、schema 面、surgeon 面动作，本卡只出规格与判据。
+
+## §11 addendum【落盘后追加，2026-12-09；§0–§10 正文一字未改】
+
+> 本节由 architect 面在接到 researcher 证据包 research-tigerfs-heatwrite【v1，as_of 2026-12-09】后追加。追加形＝**只增不改**：凡与正文不一致处一律写「更正为」，正文原句保留以便追溯。本节两侧（hc arch-card-0006 的 3_addendum 键 / 本笔记尾部）逐字一致。
+
+### §11.1 90 天起点判定闭合（闭合 §9 待补 3）【转引 research-tigerfs-heatwrite v1】
+
+| 锚 | 值 |
+|---|---|
+| last functional commit | 96d41a9fc6 ＝ **2026-06-02** |
+| 末次 commit | fc7d11175f ＝ 2026-11-03，**chore(ci)**（非功能） |
+| 近 90 天提交数 | 1（即上面那条 chore(ci)） |
+| 提交总量 / 分布 | 584；2026-02-01 至 06-30 ＝ 380；2026-06-01 至 12-09 ＝ 9 |
+
+**判定**：距 2026-12-09 已 **190 天**无功能提交 ⇒ §4-5「上游 90 天内仍无功能提交 ⇒ 红线不解除」的**维持侧成立**。
+
+**更正为**（§4-5 现状列）：「契约已立，计时器未启动」→「**已判定：维持侧成立（190 天 ＞ 90 天），红线不解除**」；§9 待补 3「90 天钟尚无起点判定」→ **闭**（不再是契约态，有实测锚）。
+
+**边界（必须同读）**：此更正**不构成投产的任何许可**，方向恰好相反——它把红线钉在「已成立」侧。§4-5 附则不变：升投产必须重过退役闸门 ＋ 实测，不得靠时间漂移自动转正。
+
+### §11.2 与 research-tigerfs-heatwrite v1 逐条比对与更正清单
+
+共比对 **14 组**（证据包 hypotheses H1–H4 ＋ anchors 全 13 个子集 ＋ unverified ＋ verdict_shape），逐条列下：
+
+| # | 比对项（证据包出处） | 卡内现表述 | 判定 | 更正为 / 结论 |
+|---|---|---|---|---|
+| 1 | anchors.activity | §2 最近 push 2026-11-03；§4-5 现状「契约已立，计时器未启动」；§9 待补 3 | **更正（闭合）** | 见 §11.1：190 天无功能提交 ⇒ 维持侧成立、待补 3 闭 |
+| 2 | hypotheses.H2 | §0-a「refuted 的是『可作热写落点』假设」＋§4-1 | **更正（术语，防误读）** | 证据包 H2 标签为「verified 但需改期待」，其内容是**负面锚**（无 advisory lock、无内容级乐观检查、同文件并发写＝last-write-wins、CAS 仅 rename）。**更正为**：H2 一律记作「verified 的是『无锁 ＋ last-write-wins』这一**机制现状**」，**不得**简写为「H2 verified」或「并发已验证」。与 §0-a **不冲突**：两者层级不同——证据包判「机制现状」，本卡判「能否当热写落点」 |
+| 3 | hypotheses.H3 | §4-2 判据「『undoable』承诺能真回放」，现状「未满足」 | **更正（强度）** | H3 已 verified：.history/ ／ .savepoint/ ／ .undo/(id｜to-id｜to-savepoint)/.apply **机制存在**。**更正为**：§4-2 缺的**不是机制**，是**崩溃 / 掉电后的一致性实测**——机制存在 ≠ 崩溃一致性 |
+| 4 | anchors.write_path | §4-2 现状「未满足」 | **更正（升级为反向锚）** | row.go:239-241 **Fsync 是 no-op**，数据靠 Flush 落库；只支持 offset 0 起写 / off==0 整体替换；nfs memFile.Lock/Unlock **空实现** ⇒ §4-2 由「未办」升为「**有反面证据**」，不只是「未验」 |
+| 5 | anchors.test_shape | §0-c 硬纪律 | **增强（给出机器锚）** | crud_test.go:372 TestCRUDConcurrentOperations ＝ 并发 INSERT（5 goroutine），**无同路径并发写文件测试**；release-process.md:7 无 PGHOST/TEST_DATABASE_URL 时 DB 测试**静默跳过**。⇒ 这是「把观察子句读成并发安全已验证＝误读」的**实证锚**，且「静默跳过」与 verify/empty_glob_silent_pass **同族**（空集通过） |
+| 6 | anchors.concurrency ＋ 代码实勘 | §0-a／§4-1 | **增强（不冲突）** | 三条负面锚：docs/spec.md:3430 No filesystem-level locking；:3437-3452 No additional locking in TigerFS / **Last write wins per column**；query.go:195 裸 UPDATE … WHERE pk；UpdateColumnCAS **仅用于 rename**；全仓 pg_advisory **0 命中**。⇒ §0-a 的 refuted 有代码级支撑 |
+| 7 | anchors.open_pits ＋ anchors.deploy | §5.1-5「macOS 不作落点」判据「含 macFUSE 类安装包」 | **更正（机制写错）** | macOS **不走 macFUSE**：README.md:15 ＝ **FUSE on Linux ／ NFS on macOS**。**更正为**：判据写「方案内不出现 **macOS 内建 NFS 挂载形**」。并补三条当期 open 缺陷：#37 macOS-NFS 的 .export/* 恒 0 字节（open/reopened 2026-05-20）、#34 macOS 26.4.1 loopback NFS mount EADDRNOTAVAIL（open 2026-05-14）、#74 fchmod after O_CREAT → ENOENT（v0.7.0 回归，根因 fb74bade，2026-09-21 起 0 回应）⇒ 该禁令由「判断」升为「**有当期 open 缺陷支撑**」 |
+| 8 | anchors.deploy | §5.1-1／§4-3 | **增强** | 容器需 --device /dev/fuse ＋ **--cap-add SYS_ADMIN**；docker-compose 样例 **privileged: true**（timescaledb-ha:pg18）；docs/spec.md:103-106 **不支持非特权 K8s / Fargate / Cloud Run**；Min PG 12＋。⇒ §5.1-1「不进生产链」的失效形补一格：**它只能以特权容器进**，任何「顺手放进现有编排」都必然带 SYS_ADMIN |
+| 9 | anchors.maturity_wording | §2「旁证不入判」 | **增强（现场实证）** | README.md:456「TigerFS is early, but the core idea is stable」；README.md:463「**ACID concurrent writes**」**宣传语**——与 docs 的反向锚正相反。⇒ 同一份 README 同时承载宣传语与早期声明，正是「旁证不入判」的现场实例 |
+| 10 | hypotheses.H1 | §2 上游引用 | **口径补充（非更正）** | 卡内引的是 **GitHub 仓库简介**（gh_search_repositories 返回）；证据包引的是 **README.md:3 原文**「A versioned filesystem backed by PostgreSQL, and a filesystem interface to PostgreSQL. **Built for agents.**」。**更正为**：引用取 README.md:3 原文；「为多智能体协作设计」是**转述**，不必再写成原文 |
+| 11 | hypotheses.H4 | 卡内无对应表述 | **无冲突（卡外新事实）** | H4：todo/doing/done ＝ recipe **非内建**；--user-id verified 但为 **mount 级身份**；.log/.by/user_id 过滤 verified。卡未涉身份面 ⇒ 不动红线任何一条 |
+| 12 | anchors.license | §2 Go／MIT | **一致（并加固）** | LICENSE:1 MIT；LICENSE:3 Copyright (c) 2026 Timescale, Inc. d/b/a Tiger Data；全仓 BUSL ／ Business Source **0 命中** ⇒ MIT 非仅凭仓库标签 |
+| 13 | anchors.export ／ append ／ history ／ authors ／ issues ／ releases | 卡内无对应 | **无冲突** | export 仅 csv/tsv/json/yaml（**无 jsonl/ndjson**，ADR-006 列将来项）；文件级**无 durable append**，真 append 仅 data-first .import/.append（行 INSERT，PK 冲突即失败）；history 需目标库有 timescaledb 扩展；authors n=584（Mike Freedman 572 / dependabot 11）；issues open 3 ／ closed 3、open PR 12（9 bot）／ merged 47；releases 0.7.0 ＝ 2026-06-02（与「自 2026-06-02 起无功能提交」**互证**）。以上**均不动红线** |
+| 14 | unverified（资源占用/吞吐、releases 官方列表、Discussions、#74 fix 分支） | §9 待补 | **一致** | 卡未就这四项作任何断言 ⇒ 无夸大、无需更正；§11.4 另行点名「证据包未覆盖项」 |
+
+**总判定**：共 14 组 —— **更正 5 处**（#1 90 天起点闭合、#2 术语防误读、#3 强度、#4 升级为反向锚、#7 macOS 机制）、**口径补充 1 处**（#10）、**增强 4 处**（#5 #6 #8 #9）、**一致 1 处**（#12）、**无冲突 3 处**（#11 #13 #14）。无一处需要推翻「不投产」判定；#1 #2 #4 #5 #6 #7 全部**同向加固**红线（#2 加固的是分句纪律）。
+
+### §11.3 全撤已执行【2026-12-09】
+
+**2026-12-09 全撤已执行（容器 / 卷 / 挂载 / 二进制清理）**——owner 拍选项 A，steward 执行。⇒ 本卡的「不投产」**不是纸面标签，已由行动闭合**：判死 → 撤净。
+
+**反证责任**：将来任何「TigerFS 已稳、可评估」的主张，必须从 §4 五条**重新开始**，并先解释三条既有反向锚为何失效——①190 天无功能提交；②#74 自 2026-09-21 起 0 回应；③Fsync no-op ＋ 无同路径并发写测试。三条不解，讨论不得进入「要不要投产」。
+
+### §11.4 证据包未覆盖项（不得当作 package 背书）
+
+证据包明示「零执行、零写库」「unverified：资源占用/吞吐、releases 官方列表、Discussions、#74 fix 分支」。故正文两句**仍只由 owner 面 exec 锚支撑，本节不升格**：① §8.1 pg_hba trust 实况与 127.0.0.1:5432 无口令可连；② §8.2「TigerFS 对非 localhost 强制 sslmode=require」。要升格须单独实测，不得以「证据包已核实」引用。
+
+### §11.5 新增待补（本节之后仍开的口子）
+
+1. §4-1 若要落「同 row 并发 ＝ last write wins per column」为判据，须做复现实验——证据包只到代码与文档实勘，**未跑**。
+2. #74（fchmod after O_CREAT → ENOENT）与「190 天无功能提交」同向，构成维持红线的**第二条独立理由**；本卡未把它写进 §4-5 条文，仅登记备查。
+3. 全撤的执行清单与证据（容器 / 卷 / 挂载 / 二进制逐项）归 **steward 侧记录**；本卡只登记「已执行」这一事实，不复述清理细节。
+4. §11.2-#2 的防误读条款需 review 面沉淀为判例（「证据包的 verified 标签 ≠ 用途判定」），本面无写权。
