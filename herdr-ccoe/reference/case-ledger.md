@@ -994,3 +994,16 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
   2. **不得为证明已死而重放旧值**(#87): owner 改强后, 失效结论只由**元数据**给出(shadow 被重写 + hash 前缀变更),**不**拿旧临时口令再登一次。
 - **残留风险(记账)**: 该机 `pam_unix` **无 faillock**、`8006` 绑 `*`(LAN+tailnet 双面) ⇒ 临时口令存续期间等于一个**不限次尝试**的 root 密码入口 —— 以后此类临时口令必须带短 TTL + 到期提醒。
 - **status**: active · 2026-12-09
+
+
+
+### 100. `tool/hc_run_is_a_template_launcher_not_a_shell`
+- **现象(2026-12-09,两次连撞)**: 想给根找一条「单命令直跑」的通道,拿 `hc_run` 试一条 `date`:
+  - `hc_run{cmd:"date +%T", task:"…"}` ⇒ 实际被拼成 `hc run bash -lc date +%T <task 文本> --json` ⇒ **task 文本变成 bash 的额外参数** ⇒ `bash` 打 usage 错误、exit 2;
+  - `hc_run{cmd:"date"}` ⇒ `hc run bash -lc date --json`,同样失败。
+  再查模板清单:`hc_templates` ⇒ **`{"templates":[]}`(0 个)**。
+- **规则**: **`hc_run` = 「起一个模板工位」(`hc run <template> <task>`),不是通用 shell 通道**。它内部把 `cmd` 塞进 `bash -lc`、并把 `task` 拼在后面 ⇒ 含空格/引号/命令替换的复合命令必被拆错。判「根有没有执行通道」的正形:先 `hc_templates` 取模板清单,**空数组 = 无通道**,**不要用 `hc_run` 去试命令**。
+- **判据形**: 报「单命令秒级可跑」之前必须有一次**成功原文**;没有成功原文,只能报「通道不存在」。(同 #94:看到工具名像 run 就推它能跑命令,等于拿结构当实际值。)
+- **代价实例**: 因为误判有该通道,我在“PVE 口令验证”这类单命令活上反复走子面派单,把秒级的事拖成分钟级 —— 错的通道认知直接变成效率损失。
+- **同族**: #94(诊断要匹配现场实况)、#95(活进程/活链要用实测钉,不靠推断)。
+- **status**: active · 2026-12-09
