@@ -1,0 +1,30 @@
+---
+title: librarian 治理台账
+project: herdr-ccoe
+type: tracking
+tags: [tracking, ledger, librarian, governance, single-source]
+maintainer: librarian
+created_at: 2026-12-09
+---
+
+# librarian 治理台账(librarian-ledger)
+
+本面**唯一**台账:一格一行,只追加不改写(勘误另起一行,前缀「纠:」)。**只存在于 brainmd**——不在任何 hc doc 复制(owner 2026-12-09 明令:不制造第二个 hc doc 常驻知识面);外部引用一律 `[[tracking-librarian-ledger]]`。
+
+| # | 日期 | 事项 | 内容 / 证据 | 状态与权属 |
+|---|---|---|---|---|
+| 1 | 2026-12-09 | 术语表归口 | glossary-terminology(定义权 owner / 维护 librarian) | 待办:漂移对拍首轮(ccoe/CCoE、eve、eve-ccoe、orchestrator、十六位名) |
+| 2 | 2026-12-09 | 记忆相真源归位 | 三件 hc doc → brainmd | 原「方案待批」;**2026-12-09 更新**:批 1(glossary)/批 2(rsi)已归位,批 3(case-ledger)待 ③ yaml 镜像(surgeon) |
+| 3 | 2026-12-09 | 根面写权收窄 | 根 context-gateway 66→2(仅 brainmd_write_note/append_note) | 实证:正负控双证,连接面可热刷新不需重启;探针笔记已删 |
+| 4 | 2026-12-09 | 谱系漂移 | keys.yaml:72 `openobserve_org` 在金库无对应键;另 `GIST_API_KEY` 确定错名 | 判定:`openobserve_org` = ③ 合法占位 / `GIST_API_KEY` = 确定错名;判定归 keysmith,改动归 surgeon + owner 批 |
+| 5 | 2026-12-09 | 路由表建面 | herdr-ccoe/tracking/tracking-source-of-truth.md(单一事实源路由 + 归位判据附录) | 首条=术语表真源;rsi 已归位;case-ledger 明写「不得预登记为已归位」 |
+| 6 | 2026-12-09 | 归位批 2 复核 | rsi-system-definition hc doc v3→v4(指针)+ brainmd reference/rsi-system-definition.md(实测 3202 字符/72 行/9 键/七节齐) | 三同数过、结构齐、`superseded_by` 目标路径可解析;③ yaml 镜像归 surgeon |
+| 7 | 2026-12-09 | 决策索引纳管 | decisions/README 加 0031(tigerfs-no-production-and-experiment-face-ban,proposed)+ 索引自述范围 0030→0031 + 主题线加「存储与接缝」 | 未碰任何卡正文;索引面归 librarian |
+| 8 | 2026-12-09 | 归位批 1 复核结论 | glossary-terminology hc doc v3→v4(指针)+ brainmd reference/glossary-terminology.md(4281 字符,实测 103 行) | 结构侧通过:12 键齐/五节齐/20 术语(5 核心+16 逐条去重)/11 旧名/5 纪律/4 示例/1 备注;①三同数归档、②三字段回读全过、④入链 0 无悬挂;③归 surgeon;行数以复核方实测为准 |
+| 9 | 2026-12-09 | backlog | `brainmd 缺 purge_trash` | 证据:`delete_note(.brain/…)`→INVALID_NAME、`delete_folder(.brain/trash/…)`→INVALID_PATH(refuse root/brain)、工具面仅 list_trash/restore_from_trash;残留 1 笔快照 `.brain/trash/20261209-030607-297/herdr-ccoe/reference/_root-write-probe-20261209.md` |
+
+## 常规定规(owner 2026-12-09)
+
+1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
+2. **归位判据**:统一见 `[[tracking-source-of-truth]]` 附录(三同数 / 指针三字段 / yaml 镜像零 diff 归 surgeon / 旧引用清点 / 行数以复核方实测为准、尾换行=已知一字节差)。
+3. **本笔记是唯一台账**:hc doc 面不得复制;新增行由 librarian 直接追加,判据变更或删行须 owner 批。

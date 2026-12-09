@@ -16,6 +16,7 @@ maintainer: librarian
 |---|---|---|---|---|
 | 术语定义(术语表 / 十六位名 / 旧名映射 / 命名纪律) | [[glossary-terminology]] | 已归位 2026-12-09(hc doc `glossary-terminology` v3→v4,原位留 superseded 指针) | **术语定义一律取该笔记,不在此复述**;机读镜像待 `gen-glossary` 落仓内 yaml(生成方=surgeon) | 定义权 owner(改表须批)/ 日常维护 librarian |
 | RSI 体系定义(LOOP / GRAPH / 递归自进化 / CCoE 四职责 / 已作废引用) | [[rsi-system-definition]] | 已归位 2026-12-09(hc doc `rsi-system-definition` v3→v4,原位留 superseded 指针;status 仍 ratified) | **RSI 体系定义一律取该笔记,不在此复述**;机读镜像归 surgeon(同 `gen-glossary` 路线) | 定义权 owner / 日常维护 librarian |
+| 本面治理台账(librarian 动作流水 / 待办 / backlog) | [[tracking-librarian-ledger]] | 在用,2026-12-09 建(owner 批) | 凡 librarian 治理动作只记该笔记一行,**不在任何 hc doc 复制**;外部引用一律该笔记 | 维护 librarian;判据变更或删行须 owner 批 |
 
 > 待登记(**不得预登记为已归位**):`case-ledger`(归位批 3)—— 待 owner 批落地后,由 librarian 加行。
 
