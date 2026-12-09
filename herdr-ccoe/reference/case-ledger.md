@@ -4,10 +4,10 @@ project: herdr-ccoe
 type: reference
 tags: [reference, precedent, case-ledger, single-source]
 source_hc_doc: case-ledger
-source_version: 49
+source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 66
+cases: 99
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
