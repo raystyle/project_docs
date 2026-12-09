@@ -1,89 +1,64 @@
 ---
 name: adr-0005-keeper-subagent
 title: ADR-0005 密钥管理者子 agent(keeper)+ ccoe secrets 代码抽离
-status: proposed
+status: accepted
 date: 2026-12-10
 tags: [adr, ccoe-agent, keeper, secrets, extraction, herdr-popup]
 ---
 
 # ADR-0005 密钥管理者子 agent(keeper)+ ccoe secrets 抽离
 
-## 裁定链(2026-12-10,九连)
+## 裁定链(2026-12-10,十三连)
 
 - 「我是希望 ccoe-agent 集成一个密钥管理者 agent」(裁定 8)
-- 「secrets set 应该是一个 herdr app 浮层交互」(裁定 9a)
-- 「由 agent 自定义」(浮层参数 agent 定义,裁定 9b)
-- 承接 [[ccoe-agent/adr/adr-0004-vault-three-pillars]](三支柱+agent 零明文宪法+四段生命周期)
+- 「secrets set 应该是一个 herdr app 浮层交互」(9a)
+- 「由 agent 自定义」(浮层参数 agent 定义,9b)
+- 「把 ccoe secrets 代码抽离出来 变成 agent 的内置工具」(10)
+- 「包括 vault 对不同应用 role 和 SECRET 的管理分发」(11)
+- 「lan-xxx 各端机器应该都带初始的 VAULT_TOKEN 和 sops/age/keys.txt,可以操作 vault 录入密文,可以本地加密解密 token,agent 只是帮助自动操作」(12)
+- 「可以管理 role 去远程分发」(13a)
+- 「keeper 应该要本地检查是否注入了和 bash ssh 远程检查是否注入了」(13b)
+- 承接 [[ccoe-agent/adr/adr-0004-vault-three-pillars]](三支柱+agent 零明文宪法)
 
-## 决策
+## 落地(2026-12-10,commit adc6c1a,GitHub 已推)
 
-**把 ccoe_cli 的 secrets 域实现抽离进 ccoe-agent,作为 keeper 子 agent 的工具面。**
+**lib 八件**(agent/lib/,抽离自 ccoe_cli 只读复制,零 eve-ccoe 改动):
+vault-core(读链 sops-age/写链 sops CLI/闸/快照/身份链)/vault-errors/vault-brands(Secret 红线盒)/vault-keystore(app.key+identity.enc)/vault-getpass(promptHidden+0600 回传)/vault-approle(AppRole login+KV v2 REST)/vault-sync(SYNC_KEYS 43+diff+plan/apply)/vault-role-admin(建 role/签发/销毁/隔离;VAULT_MGMT_TOKEN 门)
 
-### 抽离面(源码级盘点,2026-12-10)
+**keeper 八工具**(agent/subagents/keeper/tools/):
 
-| 文件 | 行数 | 职责 |
+| 工具 | 面 | 写? |
 |---|---|---|
-| src/lib/vault.ts | 657 | 金库真源:loadVaultTree/saveVaultEntries/deleteVaultEntries/writeVaultTree(写前闸/快照/YAML 形)/身份链/迁移 |
-| src/lib/getpass.ts | 184 | 密录四级梯队:promptHidden/spawnPromptWindow/herdrSpawnSecretPopup/waitForFile |
-| src/lib/keystore.ts | 94 | app.key+identity.enc 二次加密(appRoot ~/.ccoe) |
-| src/lib/brands.ts | 53 | Secret 红线盒(序列化恒 [REDACTED]) |
-| src/core/vault-sync.ts | 425 | Vault KV 同步:vaultFace/vaultToken/vaultSyncPlan/vaultSyncApply(AppRole login+KV v2) |
-| 计 | ~1413 行 | +errors.ts 里 ActlError(抽最小面) |
+| vault_status | 体检(路径/身份链/快照/sops bin) | 读 |
+| vault_list | 键名+len 清单 | 读 |
+| vault_set | herdr 浮层人面录入(title/hint agent 自定义) | 金库写 |
+| vault_sync | KV 同步 dry-run/apply | KV 写 |
+| vault_check | 注入验证:本地+hc exec 远程逐机(VAULT_TOKEN/SOPS_AGE_KEY/keys.txt/sops/vault.yaml/AppRole) | 读 |
+| approle_ls | 列 role/CIDR/policy/secret 数 | 读 |
+| approle_grant | create(名形闸+/32 双绑+policy 收窄)/issue(守卫 ≥3 拒;值直入金库键)/destroy | Vault 写 |
+| approle_distribute | role_id/secret_id/KV 值落远端 0600(hc stdin,值不进对话) | 远端写 |
 
-依赖:node:fs/os/path/crypto/child_process/net/readline + age-encryption + sops-age(ccoe-agent 新增两个 npm 依赖,与 ccoe_cli 同版本 ^4.0.2/age-encryption)。
+**scripts/vault-input-entry.ts**:浮层录入台(TTY promptHidden;0600 回传即焚)
 
-### 抽离纪律
+## 验收记录(全绿)
 
-1. **只读复制,不碰 eve-ccoe 仓**(AGENTS.md 红线);ccoe_cli 原件不动,双轨并存
-2. **金库位置不变**:`~/.ccoe/vault.yaml` 同一真源,两轨读写同一文件(keystore appRoot/键名契约冻结的既有裁定)
-3. **保 8 个写前闸**:多收件人闸(VAULT_MULTI_RECIPIENT_WRITE_BLOCKED)/空树守卫/快照/明文 tmp 即焚/YAML 单引号保 string/身份链/SOPS 官方二进制写/Secret 红线盒
-4. 零注释纪律(ccoe-agent tslint hook 拦)+去密录四级梯队中的 spawnPromptWindow(级 3 弹终端窗)——keeper 用 herdr 浮层替代,不引入 WT/xterm 分支
-5. 测试面:新写 keeper 域单测(不搬 ccoe_cli 25 测试文件,量级不匹配)
+- typecheck 0 错;26/26 测试绿(6 新闸测:Secret 盒 REDACTED/mask/recipient 计数/多收件人拒写+盘面零改动/身份链/首建 undefined)
+- 真金库活体:vault_status(92 top 键,sops bin 在,custody 在)+vault_list 91 数据键零值投影全通
+- 热载实战:34 次 reload failed→根因 authored-modules 缓存旧 entry(`createOpenAICompatible from "ai"`)→修 import+内容变更→01:25 缓存全新→失败停涨。**新判例:缓存不随源码修好自动换,须内容再变更触发重编译**(与「热载失败不重试须 touch」同根)
 
-## keeper 子 agent 形态
+## 未完(下一批,待 owner)
 
-```
-agent/subagents/keeper/
-├── agent.ts          # defineAgent({description:"密钥管理者:金库键的增删查/人面录入编排/Vault KV 同步。凭据任务交给它", model: overcast("ds-cx-flash")})
-├── instructions.md   # 守则:零明文宪法/闸纪律/浮层流程/先报后动清单
-└── tools/
-    ├── vault_status.ts   # 状态:路径/身份链/键数/len(零值)
-    ├── vault_get_meta.ts # 键名+len+h6(零值投影,maskSecret 形)
-    ├── vault_set.ts      # 人面录入编排:发 herdr 浮层→等 0600 回传→saveVaultEntries
-    └── vault_sync.ts     # KV 同步 plan/apply(AppRole face)
-```
+- vault_set 浮层活体:链路代码绿,需 owner 人在 GUI 前真录一次
+- approle 面:须 VAULT_MGMT_TOKEN 注入(generate-root 或 admin AppRole)
+- vault_sync 活体:43 键 diff 对拍(4 create 待同步:ssh_fleet/ssh_lan 四件)
+- age-key 入 KV(ADR-0004 第一待办):keeper vault_set 直接可录 sops/age-key
 
-工具只做四件事:**status / list-meta / set(经浮层) / sync**。delete/rotate 不给工具面(敏感写先报 owner,由 owner 在 ccoe_cli 侧执行)。
+## 边界(恒)
 
-## 浮层录入流(裁定 9a+9b 的实现形)
-
-```
-keeper.vault_set(key, {title, hint})
- 1. hc run --bg --name vault-input-N --cwd ~/.ccoe claude   (起录入台,agent 环境)
- 2. herdr-app do terminal.peek --terminal <台址>            (浮层,人面对话框)
- 3. hc send <台> "读 <0600文件路径> 待写;读 vault-set-prompt.md"  (agent 自定义:标题/提示/键名说明)
- 4. 录入台 TTY promptHidden → 0600 文件回传
- 5. keeper 读文件 → saveVaultEntries({key: value}) → 即焚
- 6. 回执:键名+chars,零值
-```
-
-浮层由 **agent 定义**(裁定 9b):vault_set 工具参数 title/hint 由调用方 agent 传;录入台内跑的是一段 agent 自定义的 markdown 提示(vault-set-prompt.md 由 vault_set 动态生成),不依赖缺位的 actl-prompt 插件。
-
-**安全四零**继承:零 argv(promptHidden)/零回显(掩码)/零消息面(文件回传)/零半写(超时即焚)。值全链:人剪贴板→浮层 TTY→0600 文件→saveVaultEntries 加密→金库。keeper agent 本身不见值(读文件的是录入台进程,keeper 只收 chars 回执)——**agent 零明文宪法(ADR-0004 裁定 4)在录入面也成立**。
-
-## 排序
-
-1. 抽离五文件进 agent/lib/(改名 vault-*.ts,去注释,零 eve-ccoe 改动)
-2. keeper 子 agent 四工具+instructions
-3. 单测(金库闸/同步 plan/Secret 盒)
-4. 活体验收:status→set(浮层真录)→get_meta 验 chars→sync plan
-5. 提交推送
-
-## 边界
-
-- ccoe_cli 侧不动:双轨并存,secrets 域以 ccoe-agent keeper 为新操作面,ccoe_cli 保留 CLI 直用形态
-- 金库写闸全继承,一处不加不减
-- keeper 不做 delete/rotate/deleteVaultEntries(先报 owner 红线);sync 只 plan+apply(apply 是 KV 写,属分发面,过 ADR-0004 落地批)
+- 删除/轮换/隔离不在 keeper 工具面(owner 红线先报后动)
+- 金库 ~/.ccoe/vault.yaml 双轨真源不变(ccoe_cli/keeper 读写同一文件)
+- 值永不进 keeper 对话(结构性:录入走浮层回传,分发走 hc stdin,签发直入金库键)
+- ccoe_cli 原件零改动
 
 ## 关联
 
