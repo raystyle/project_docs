@@ -25,6 +25,8 @@ created_at: 2026-12-09
 | 10 | 2026-12-09 | 术语漂移对拍首轮 | 真源=`glossary-terminology`;全库 164 篇逐篇字面比对(排除真源自身)。命中:eve-ops 15 处(2 处沿革字段 + 13 处历史叙述,保留)/ 旧面名 `self` 面 11、`exec` 面 1、`services` 面 1、`tailnet` 面 1(历史文本,按命名纪律 §五-5 不回改)/ 「编排器」3 处(半称,待人工确认)/ `Eve Agent` 1 处(大小写)/ 面名拼错 0、`CCOE` 裸写 0(`CCOE_*` 6 处豁免)、`EVE` 0、十六位数字表述 0 漂移 | 结论:索引/标题面 0 漂移;非豁免的现行文本漂移 0;回改他人笔记另批 |
 | 11 | 2026-12-09 | 术语面增补与漂移收口 | ①glossary 增补「命名豁免」条(owner append:4281→4453 字符 / 103→107 行;CCOE_* 前缀 + 外部专名 vault/桶名/mod exec 豁免);②对拍口径固化进 [[tracking-source-of-truth]] 附录二(语义限定匹配 / 真源排除 / 豁免清单 / 判定分级);③`eve-agent/research-eve-dev-workflow.md`:8 按批加括注 `Eve Agent(eve)`,题名未改 | C 类定调:0006:23 豁免;0001:21 交 architect 改「编排者」;harness-plugins 业界引述保留;B 类头注交 architect(0029/0030,H1 后 `>` 形,不动 frontmatter) |
 
+| 12 | 2026-12-09 | 归位批 3 复核(case-ledger)+ 三批全落·里程碑 | hc doc `case-ledger` v38→v39(加 `superseded_by/superseded_at/superseded_note`,53 条未丢)+ brainmd `reference/case-ledger.md`(复核方实测 **32677 字符 / 520 行 / 53 条**;frontmatter `cases: 53`、`source_version: 38`) | ①三同数过:渲染侧 32677 = 实读 32677;编号 1..53 连续无缺号、53 个 ID 唯一无重复、逐族计数合计 53(31 族);无围栏(0 个 ```)/末字符为完整句「。」②结构:`## 41. load/three_face_loading_classes` 内修正段在位(发现/落地形/备注三段全;标识符 `amendment_20261209` 仅存于版本沿革 v29 行,节内标题为中文「修正(2026-12-09,append-only)」= 内容不缺、标识符未落节内,待 owner 定是否补)→ ③尾部两段原文齐(版本沿革 v14→v38 连续、账本备注 v9→v38 连续)④`superseded_by` 目标路径 **实读可解析**(该笔记本体存在且合规);旧引用清点 = backlinks 为空、0 悬挂。路由表已改「已归位」+ 指针留位;③ yaml 镜像(`gen-case-families`)仍归 surgeon。**里程碑:hc doc 常驻知识面清零(glossary / rsi / case-ledger 三批全落)** |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
