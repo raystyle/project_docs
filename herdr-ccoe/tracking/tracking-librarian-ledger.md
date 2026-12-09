@@ -29,6 +29,8 @@ created_at: 2026-12-09
 
 | 13 | 2026-12-09 | 判例账**双侧零 diff** 定档 + 标识符补正回填 | ①`case-ledger.md` 程序侧补标识符:§41 修正段标题 →「修正(`amendment_20261209`,2026-12-09,append-only)」,复核实测 **32696 字符(+19 = 标识符本身)/ 520 行(不变)**、`amendment_20261209` 全文 **2 处**(§41 内 @17589 + 版本沿革 v29 @29368),可 grep 可对拍;②严格双侧比对:hc doc v39 导出 53 ID vs 笔记侧 `## N. <id>` 53 条 ⇒ **集合相等(仅 hc 有 0 / 仅笔记有 0),顺序亦逐位一致(hc:53 唯一 / 笔记:53 唯一)** | **结论:双侧零 diff 成立**(①三同数 ②结构齐 ③`superseded_by` 目标实读可解析 ④旧引用 0 悬挂 ⑤yaml 镜像仍归 surgeon `gen-case-families`)。`reference/index.md` 经 owner 批已建(3 篇各一行);附录二第 4 条补注行模板全角形。**判例面归位收口,不再有待登记项** |
 
+| 14 | 2026-12-09 | 8002 撤销的文档同步(**库内**全扫) | 范围:brainmd **167 篇逐篇字面扫 `8002`**(含 hidden/skip-search)+ gist 3 篇全文。命中 **2 处**,假阳性 **0 处**,现行指引需改 **0 处**。①`harness-plugins/vuln-db-server/journal/adr-legacy-snapshot.md:241`「- MCP 面(:8002)读 **silver**(agent 要最新状态;gold 是漏扫引擎稳定交付物)」—— 位于 **ADR-010** 决策正文,该篇自标「已归档(只读)· 库化前快照」⇒ **历史叙述**;②`harness-plugins/vuln-db-server/journal/self-reflection-3.md:22`「端口 8001/8002」自省裁定表 ⇒ **历史记录**。另:`herdr-ccoe` 四篇 runbook(fleet-inventory / services-cleanup / tc-bj-oob-rescue / vault-cleanup)**全篇无 8001/8002 端口表述**(逐篇扫 0 命中,只提 vuln-db 为 4 容器栈/extra-records 域名指向),故**不存在「runbook 把 :8002 当 agent 入口」的现行说法** | **改了 0 处 / 保留 2 处 / 假阳性 0 处**(另:全库 0 处 `过渡别名/重复发布/8002→8001` 类表述)。两处均在 `journal/` —— **非本面写面**,且 snapshot 标只读 ⇒ **括注尚未落,待 owner 批**;ADR-015 本体不在库内(快照仅有 ADR-010,无 ADR-015 节)。**建议**:若接入指南/README 在私有 repo,须派 gatekeeper 或 surgeon 仓内扫 `8002`(本面无 bash、gh 面仅公开仓) |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
