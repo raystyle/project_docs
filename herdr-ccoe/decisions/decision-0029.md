@@ -8,7 +8,7 @@ tags: [decision, adr, budget, telemetry, subagent, threshold, granularity]
 
 # 预算双轴：判读粒度（段 / 任务）与阈值承载面
 
-> 旧面名对照:self 面 = 现 surgeon 面
+> 旧面名对照：self 面 = 现 surgeon 面
 > **状态**：t29 于 2026-12-09 裁决**采纳**（按 arch-card 草案落盘）；按裁定 frontmatter 保留 `status: proposed`，采纳事实逐条记在 §14。
 > 本卡出判据与规格：**不改代码、不派单、不动阈值表、不动 `instructions.md`**（后者留给改名批同窗口）。
 > hc 侧同文：`arch-card-0004`（version 1）。
