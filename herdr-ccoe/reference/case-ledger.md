@@ -930,3 +930,19 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **取真样本的形**: 主动制造一次**最小真失败**(受控探针),把**工具返回原文**抄下来当样本;然后才写形态表。真样本一般比想象的更怪(解析器的词表是它的,不是我们的)。
 - **判据一句话**: 人造样本证明**规则能红**;真样本证明**规则接得上现场**。两者都要,只有后者能防"写了等于没写"。
 - **status**: active · 2026-12-09
+
+
+
+### 97. `mcp/dcr_register_failure_is_client_state`
+- **结论(owner 2026-12-09 口径)**: **CC(Claude Code)侧的 MCP DCR(Dynamic Client Registration)注册失败 = 客户端态问题**,不是服务端/网关配置故障。处置方向先去客户端收口,**不要先动服务端**。
+- **规则**: 见到 DCR 失败,先跑两件:①**双客户端对照** —— 换一个干净客户端(或另一台机上的同形客户端)对同一注册端点重试;②**服务端日志有无请求** —— 到服务端/反代/网关日志里找这一次注册请求。
+- **判据形**: **日志里没有这条请求 ⇒ 请求根本没发出 = 客户端态**;**请求到达但被拒(4xx / 校验错) ⇒ 才是服务端态**。只凭客户端报错文本判服务端,等于用报错文案代替链路证据。
+- **同族**: #91(「内网/服务端是好的」也是要被检验的断言)、#88(落点 ≠ 消费者) —— 同一条根:**「哪一侧坏了」本身是断言,两侧各要一次实证**。
+- **status**: active · 2026-12-09
+
+
+### 勘误(2026-12-09):圈报 1 的 pitfalls 窗口读数更正
+- **原文(错)**: 圈报 1 里写「#8 `workflow/syntax_error` 是 pinned seed,恒 #7 在窗」。
+- **更正**: **pinned seed 恒在窗的是 #7**(signature `workflow/syntax_error_looks_like_identifier`,count=0);窗口里的 **#8 是另一条 learned 条目**(signature `workflow/syntax_error`,count 由 `recordFailure` 机械写入)。两者 signature 不同、**并存不互覆**。
+- **教训**: 窗口位次是**每次重排的结果**,不是条目的身份 —— 引用窗口条目必须带 `signature + pinned + count` 三元组;**只报位次(「第 8 位」)会被读成「第 8 条 seed」**。
+- **另记(账本完整性,待 owner 定)**: 编号 **95 位空缺** —— 上一代进程写 `deploy/live_process_may_run_code_older_than_your_edit` 时被重启打断(工具调用记 `cancelled`,落盘**零痕迹**、无半截残段);现最大编号 **96**。本条**不擅自补号**。
