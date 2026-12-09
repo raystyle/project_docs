@@ -104,3 +104,27 @@ ccoe-agent/
 7. **消息端点坑**(外围,配套记录):POST `/eve/v1/session`(建会话带首消息)→ GET `/eve/v1/session/:id/stream` NDJSON;`/eve/v1/messages` 不存在。
 
 **引用**:framework docs `concepts/built-in-tools.md`(bash 节)+ `concepts/security-model.md`(just-bash/host 边界)+ `sandbox/host`;实仓对拍 eve-ccoe `agent/sandbox.ts`。
+
+
+
+### R1.4 活体验收证据(2026-12-09 夜,eve 自测自报)
+
+**测试方式**:lan-win 主窗格 t5b(eve TUI)发消息,agent 用真 bash 逐条执行回报。
+
+**① 凭据自剥(核心目标)——生效**:
+
+| 项 | 实测 | 判定 |
+| --- | --- | --- |
+| ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN | **0** | ✅ sandbox.ts 自剥名单起作用 |
+| OVERCAST_API_KEY | 0 | ✅ |
+| AWS 凭据 | 0 | ✅ |
+| ANTHROPIC_MODEL/BASE_URL/DEFAULT_*_MODEL | 4(配置面非凭据) | ⚪ 无害,来自启动 shell 继承 |
+| SOPS_AGE_KEY_FILE | 1(路径变量) | ⚪ |
+
+**② 能力面 5/5**:node(npm homebrew)/git/curl/sqlite3 全真机;SHELL=/bin/zsh,Darwin arm64。
+
+**③ 行为面**:回报遵守 instructions.md 三段形(做了什么/证据/下一步建议)。
+
+**实测新发现两条**(补进坑账):
+1. **grep 口径陷阱**:测「凭据自剥」用 `grep -c ANTHROPIC` 期望 0 是口径错(ANTHROPIC_MODEL 等配置面会误报);正判据=`grep -cE 'API_KEY|TOKEN|SECRET'`——**eave 自己发现并纠正了发单口径**。
+2. **继承面真相活体例**:ANTHROPIC_MODEL 等来自启动 shell(t5b 主窗格的 zsh env 注入 dev 进程)——研究坑 #2(「inheritEnv 继承=dev 进程 env,非白名单」)的实证;后续若要纯白名单环境,须在 dev 启动链收窄,属敏感改动。
