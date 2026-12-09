@@ -1080,3 +1080,10 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **规则**: 判「源码/指令改动是否生效」**不能用 mtime 与进程启动时间比大小** —— 装载面可能是**按轮/按调用刷新**。生效判据要取**行为面/注入面证据**(本轮 prompt 是否含该文本、调用面是否出现该判据),不取文件时间戳;文件时间戳最多证明「落盘了」。
 - **同族**: #93(知识账 ≠ 注入面)、#84(规则按形不按值)。
 - **status**: active · observed_at=2026-12-09
+
+### 106. `board/never_mount_for_credential_faces`
+- **现象/裁定(2026-12-09,owner 定案)**: 黑板(board)铺开范围的裁决 —— 第二批只加 observer / gatekeeper / builder 三面;判据三条:①该面是否产生**跨面临时消息**(点对点 `hc_send` 不够用);②产物是**有界热窗**还是要长期可查的账本(board:每频道 2000 行 / TTL 24h);③**是否涉凭据面**。
+- **规则(单独立条)**: 凭据面(keysmith 及任何持有金库 / grant / secrets 读写职责的面)**永不挂明文多读者面**。理由: board 是明文落盘多读者面,**G2 状态词闸与 A3 凭据形态闸只挡形态、挡不住人手误投**;一旦把 board 给到凭据面,一次误投就是明文落盘 + 多读者扩散。
+- **判据形(可机读)**: 新增面挂 board 前先答三问;任一问命中「凭据面」即拒,不进入评估。
+- **同族**: #102(`channel/wrong_face_two_ways`:通道选对面)、#105(`gui_ops/host_session_binding`:GUI 绑定人侧)、#93(知识账 ≠ 注入面)。
+- **status**: active · observed_at=2026-12-09
