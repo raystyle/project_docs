@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 105
+cases: 109
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1115,3 +1115,10 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **判据形(可机读)**: 报测试总数必须附「运行命令原文 + `tests N` 输出」;凡只给数字不给命令形的转述,不进批件(转述要溯源)。
 - **同族**: #82(`verify/negative_control_must_be_shown_sensitive`:只验一侧不算证)、#108(`verify/tool_stub_exit_zero`:同批 —— 同样打「门是否真的验了」)、#51(`verify/verified_label_needs_object_in_same_sentence`:转述他人结论须同句带对象)与 #54(`platform/error_anchor_needs_lib_and_version`:转述须带库名+版本+行号)—— 后两条即「转述/自报不可信」族在本账的落点(批件原写「#108 族」,#108 已由同批件 1 占用,故按签名落指)。
 - **status**: active · observed_at=2026-12-09
+
+### v52(librarian,响应 root 判例账收口单·2026-12-09):判例账终态 109 条
+
+- **本圈收口**:判例账终态 **109 条** —— 标题编号(`## N.` / `### N.`)编号集覆盖 **1..109 连续无洞**(程序内提取:个数 109 / 最大值 109 / 缺号集合为空 / 无重号)。
+- **frontmatter 校正**:`cases` 由 **105** 校正为 **109**;原值 105 与正文既有 109 条不一致,属陈旧计数,本轮只改这一字段,frontmatter 其余字段逐字保持。
+- **本圈关联**:面名改名批 R1(`review` → `verifier`)与批 3(十五面新名)已在账内落定;本条不改动任何既有条目的面名写法与正文。
+- **正文纪律**:既有条目正文 **一字未动**(append-only;本条为纯追加,不做原地改写)。
