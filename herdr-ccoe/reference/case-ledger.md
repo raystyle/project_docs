@@ -946,3 +946,6 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **更正**: **pinned seed 恒在窗的是 #7**(signature `workflow/syntax_error_looks_like_identifier`,count=0);窗口里的 **#8 是另一条 learned 条目**(signature `workflow/syntax_error`,count 由 `recordFailure` 机械写入)。两者 signature 不同、**并存不互覆**。
 - **教训**: 窗口位次是**每次重排的结果**,不是条目的身份 —— 引用窗口条目必须带 `signature + pinned + count` 三元组;**只报位次(「第 8 位」)会被读成「第 8 条 seed」**。
 - **另记(账本完整性,待 owner 定)**: 编号 **95 位空缺** —— 上一代进程写 `deploy/live_process_may_run_code_older_than_your_edit` 时被重启打断(工具调用记 `cancelled`,落盘**零痕迹**、无半截残段);现最大编号 **96**。本条**不擅自补号**。
+
+
+> 上条「现最大编号 **96**」指本批追加**之前**的账面事实（#95 空缺时最大号为 96）；追加完成后最大号 = **97**，缺号仍为 {95}。
