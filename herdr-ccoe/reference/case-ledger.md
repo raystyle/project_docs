@@ -1101,3 +1101,17 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **与 #71 的分界**: #71 管「静态名单要按实体回扫」(名单条目 × 现存实体双向差集);本条管**断言的极性** —— 负控式断言即便名单回扫干净,也表达不出「该有的有没有」,回扫补不上极性错误。
 - **同族**: #82(只验一侧不算证)、#93(知识账 ≠ 注入面)、#94(诊断须匹配现场实况)。
 - **status**: active · observed_at=2026-12-09
+
+### 108. `verify/tool_stub_exit_zero`
+- **现象(2026-12-09 实证,首个案例)**: `npx tsc --version` 在本机落到**占位包**,打印 `This is not the tsc command you are looking for`,**仍然 exit 0** ⇒ 验证门「跑了但没验」,绿灯毫无信息量。同日多条「npx tsc exit 0」的记录因此全部作废(改用 `app/node_modules/.bin/tsc` 后真值 exit 0,且造一条必错样本 exit 1 完成灵敏度自证)。
+- **规则**: 验证命令**只许用仓内 bin**(`app/node_modules/.bin/<tool>`)或明确绝对路径;**每类验证工具在一台机器上第一次用时,先做两条自证**:①`--version` 输出与预期实现一致(真版本号);②造一条**必错样本**看 exit ≠ 0。两条都过才算「验证门已武装」。
+- **判据形(可机读)**: `<bin> --version` 含真实版本号 + 必错样本 exit≠0,两条同时成立。
+- **同族**: #82(`verify/negative_control_must_be_shown_sensitive`:只验一侧不算证)、#107(`test/false_green_hides_semantic_drift`:假绿掩盖语义漂移)、#94(`platform/diagnosis_must_match_field_reality`:诊断须匹配现场实况)。**本条比它们更底层**:前几条假设「工具真的运行了」,本条打的是「连运行都不成立」。
+- **status**: active · observed_at=2026-12-09
+
+### 109. `verify/test_count_by_execution_not_grep`
+- **现象(2026-12-09 实证)**: 同一棵树,运行值 **117**、行首 `grep -c 'test('` **105** —— 差 12,全部来自 `endpoints-fallback.test.ts` 的**循环内动态生成**用例。任何文本计数对这类文件**稳定少算**,且少算量随数据驱动用例数线性变化。
+- **规则**: 测试总数**只认运行值**(`node --test` 的 `ℹ tests N`);文本计数(`grep -c`)只能用于**定位「哪个文件增了」**,不能用来报总数,也不能用来跨时间点做基线对比。
+- **判据形(可机读)**: 报测试总数必须附「运行命令原文 + `tests N` 输出」;凡只给数字不给命令形的转述,不进批件(转述要溯源)。
+- **同族**: #82(`verify/negative_control_must_be_shown_sensitive`:只验一侧不算证)、#108(`verify/tool_stub_exit_zero`:同批 —— 同样打「门是否真的验了」)、#51(`verify/verified_label_needs_object_in_same_sentence`:转述他人结论须同句带对象)与 #54(`platform/error_anchor_needs_lib_and_version`:转述须带库名+版本+行号)—— 后两条即「转述/自报不可信」族在本账的落点(批件原写「#108 族」,#108 已由同批件 1 占用,故按签名落指)。
+- **status**: active · observed_at=2026-12-09
