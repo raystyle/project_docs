@@ -754,3 +754,18 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 ①先搜**负面声明**:官方文档里写「never / not supported / does not cross / starts empty / isolated」的段,通常直接判死一个方案,**不需要实测**;②再看**正解存在性**:官方若已有一个专门做这件事的机制(本例 `@eve/board`),自造一份就是重复建设 + 重踩坑;③文档声明与代码实现要**双证**,冲突时取更严一方并记账;④**「方向可」不等于「可采纳」**:方向由需求决定,可采纳由框架边界决定;⑤与 `probe/existence_double_witness` 分工:那条讲「有没有」,本条讲「允许不允许」。
 
 **由来**: 2026-12-09 黑板方案评估:`docs/concepts/state.md:115`「State is never shared with subagents」+ `subagents/index.mdx:137/148/176/194`(子面 inherits nothing / state starts empty)+ `execution-model-and-durability.mdx:136`(Nothing crosses the boundary implicitly)+ 实现侧键 = `sessionId → serializedContext → name` ⇒ **一轮文档+源码就判死**,无需实测;而官方 `@eve/board` 早就是跨 session 共享的正解。
+
+
+---
+
+## 74. `probe/verdict_must_say_property_or_implementation`
+
+**status=`active` · endorsed_by=`t29` · observed_at=2026-12-09**
+
+**适用**: 一切评估否决/结论;一切拿「某实现的限制」推「某类方案不可行」的场合
+
+**规则**: **评估结论必须标注它依赖的是「性质」还是「某个实现的边界」;后者不能当否决依据。**
+
+①**性质** = 换任何实现都绕不过的约束(例:跨进程共享必须有共同存储;并发写必须有串行化点);**实现边界** = 某个具体实现的限制(例:`defineState` 是 session 级)。②**钉在实现边界上的否决,一换实现就失效** —— 否决前必须自问:我否定的是这类方案,还是这个写法?③回执显式写 `依赖:性质 / 依赖:实现边界(哪个实现)`;④与 `platform/predeclare_gives_branches_not_leanings` **配对**:那条管「结论先于判据」,本条管「否决钉错层」。
+
+**由来**: 2026-12-09 黑板方案评估。第一版(依赖 `defineState`)我引 `state.md:115`「State is never shared with subagents」判硬否决 —— 但那只是 **defineState 这个实现的边界**;owner 换 SQLite 版(进程外持久文件)后**该否决立即失效**,重算后从硬否决降为有条件窄口采纳。**同一方案两版在四问下判出不同结论 ⇒ 公式要每版重算。**
