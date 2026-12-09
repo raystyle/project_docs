@@ -27,6 +27,8 @@ created_at: 2026-12-09
 
 | 12 | 2026-12-09 | 归位批 3 复核(case-ledger)+ 三批全落·里程碑 | hc doc `case-ledger` v38→v39(加 `superseded_by/superseded_at/superseded_note`,53 条未丢)+ brainmd `reference/case-ledger.md`(复核方实测 **32677 字符 / 520 行 / 53 条**;frontmatter `cases: 53`、`source_version: 38`) | ①三同数过:渲染侧 32677 = 实读 32677;编号 1..53 连续无缺号、53 个 ID 唯一无重复、逐族计数合计 53(31 族);无围栏(0 个 ```)/末字符为完整句「。」②结构:`## 41. load/three_face_loading_classes` 内修正段在位(发现/落地形/备注三段全;标识符 `amendment_20261209` 仅存于版本沿革 v29 行,节内标题为中文「修正(2026-12-09,append-only)」= 内容不缺、标识符未落节内,待 owner 定是否补)→ ③尾部两段原文齐(版本沿革 v14→v38 连续、账本备注 v9→v38 连续)④`superseded_by` 目标路径 **实读可解析**(该笔记本体存在且合规);旧引用清点 = backlinks 为空、0 悬挂。路由表已改「已归位」+ 指针留位;③ yaml 镜像(`gen-case-families`)仍归 surgeon。**里程碑:hc doc 常驻知识面清零(glossary / rsi / case-ledger 三批全落)** |
 
+| 13 | 2026-12-09 | 判例账**双侧零 diff** 定档 + 标识符补正回填 | ①`case-ledger.md` 程序侧补标识符:§41 修正段标题 →「修正(`amendment_20261209`,2026-12-09,append-only)」,复核实测 **32696 字符(+19 = 标识符本身)/ 520 行(不变)**、`amendment_20261209` 全文 **2 处**(§41 内 @17589 + 版本沿革 v29 @29368),可 grep 可对拍;②严格双侧比对:hc doc v39 导出 53 ID vs 笔记侧 `## N. <id>` 53 条 ⇒ **集合相等(仅 hc 有 0 / 仅笔记有 0),顺序亦逐位一致(hc:53 唯一 / 笔记:53 唯一)** | **结论:双侧零 diff 成立**(①三同数 ②结构齐 ③`superseded_by` 目标实读可解析 ④旧引用 0 悬挂 ⑤yaml 镜像仍归 surgeon `gen-case-families`)。`reference/index.md` 经 owner 批已建(3 篇各一行);附录二第 4 条补注行模板全角形。**判例面归位收口,不再有待登记项** |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
