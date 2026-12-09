@@ -4,7 +4,7 @@ project: herdr-ccoe
 type: reference
 tags: [reference, precedent, case-ledger, single-source]
 source_hc_doc: case-ledger
-source_version: 38
+source_version: 39
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
 cases: 53
@@ -12,7 +12,7 @@ cases: 53
 
 # 判例账(case-ledger)—— 单一事实源
 
-> 迁移自 hc doc `case-ledger` v38(@ 2026-12-09)。**判例定义只在本笔记维护,他处只引用不复述**(引用形:`判例取 case-ledger:<id>`)。
+> 迁移自 hc doc `case-ledger` v39(@ 2026-12-09)。**判例定义只在本笔记维护,他处只引用不复述**(引用形:`判例取 case-ledger:<id>`)。
 >
 > 机读镜像:仓内 yaml(生成方 = surgeon);漂移对拍以本笔记为准,单向 本笔记 → yaml。
 
@@ -386,7 +386,7 @@ cases: 53
 
 **由来**: 2026-12-09 第二圈装载终验:根进程 10:43 起,而本轮根身份行已含 10:48 才写入 app/agent/instructions.md 的四职责表字串(『secrets rotate / schedules 巡检 / CodeAct / secrets sync』)⇒ 根 instructions 逐轮热载;同批 surgeon 查 app/.output/.eve/compile/compiled-agent-manifest.json(12-08 22:06)仍含旧文案,据此判『未生效』——两条装载路径被混为一谈
 
-**修正(2026-12-09,append-only)**: 发现 = ②『根工具清单 = 启动期定型』只对 **工具注册表 / agent 定义面** 成立;**连接面(context-gateway 的 MCP 工具清单 + tools.allow)在本会话内即可热刷新**。实证:提交 dc13500 把根面 allow 收窄为两枚 brainmd 写工具后,同一会话内 catalog 即更新;随后真调用 context-gateway__brainmd_write_note 成功落盘(路径 herdr-ccoe/reference/_root-write-probe-20261209.md),阴性对照 context-gateway__brainmd_search_notes 回 "Connection context-gateway has no tool named brainmd_search_notes",**全程未重启**。 ; 落地形 = 判『改工具面要不要重启』先问是 **注册表面还是连接面**:①注册表(agent 定义 / 工具装配)按启动期定型处理;②连接面(MCP 工具清单 / allowlist)改完可在同会话生效,验法 = **一正一负两名真调用**(正:目标写工具真落盘;负:allowlist 外一名回『has no tool named』,连发现面都取不到)。两类都不许用编译产物 mtime 判(第四类陈迹)。 ; 备注 = 单实例实证(1 次)。若下圈出现『连接改了必须重启才生效』的反例,按同一正负控两证法复议,不回退本条。
+**修正(amendment_20261209,2026-12-09,append-only)**: 发现 = ②『根工具清单 = 启动期定型』只对 **工具注册表 / agent 定义面** 成立;**连接面(context-gateway 的 MCP 工具清单 + tools.allow)在本会话内即可热刷新**。实证:提交 dc13500 把根面 allow 收窄为两枚 brainmd 写工具后,同一会话内 catalog 即更新;随后真调用 context-gateway__brainmd_write_note 成功落盘(路径 herdr-ccoe/reference/_root-write-probe-20261209.md),阴性对照 context-gateway__brainmd_search_notes 回 "Connection context-gateway has no tool named brainmd_search_notes",**全程未重启**。 ; 落地形 = 判『改工具面要不要重启』先问是 **注册表面还是连接面**:①注册表(agent 定义 / 工具装配)按启动期定型处理;②连接面(MCP 工具清单 / allowlist)改完可在同会话生效,验法 = **一正一负两名真调用**(正:目标写工具真落盘;负:allowlist 外一名回『has no tool named』,连发现面都取不到)。两类都不许用编译产物 mtime 判(第四类陈迹)。 ; 备注 = 单实例实证(1 次)。若下圈出现『连接改了必须重启才生效』的反例,按同一正负控两证法复议,不回退本条。
 
 ## 42. `codeact/doc_edit_via_program`
 
