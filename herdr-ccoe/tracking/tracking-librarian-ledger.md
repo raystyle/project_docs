@@ -31,6 +31,8 @@ created_at: 2026-12-09
 
 | 14 | 2026-12-09 | 8002 撤销的文档同步(**库内**全扫) | 范围:brainmd **167 篇逐篇字面扫 `8002`**(含 hidden/skip-search)+ gist 3 篇全文。命中 **2 处**,假阳性 **0 处**,现行指引需改 **0 处**。①`harness-plugins/vuln-db-server/journal/adr-legacy-snapshot.md:241`「- MCP 面(:8002)读 **silver**(agent 要最新状态;gold 是漏扫引擎稳定交付物)」—— 位于 **ADR-010** 决策正文,该篇自标「已归档(只读)· 库化前快照」⇒ **历史叙述**;②`harness-plugins/vuln-db-server/journal/self-reflection-3.md:22`「端口 8001/8002」自省裁定表 ⇒ **历史记录**。另:`herdr-ccoe` 四篇 runbook(fleet-inventory / services-cleanup / tc-bj-oob-rescue / vault-cleanup)**全篇无 8001/8002 端口表述**(逐篇扫 0 命中,只提 vuln-db 为 4 容器栈/extra-records 域名指向),故**不存在「runbook 把 :8002 当 agent 入口」的现行说法** | **改了 0 处 / 保留 2 处 / 假阳性 0 处**(另:全库 0 处 `过渡别名/重复发布/8002→8001` 类表述)。两处均在 `journal/` —— **非本面写面**,且 snapshot 标只读 ⇒ **括注尚未落,待 owner 批**;ADR-015 本体不在库内(快照仅有 ADR-010,无 ADR-015 节)。**建议**:若接入指南/README 在私有 repo,须派 gatekeeper 或 surgeon 仓内扫 `8002`(本面无 bash、gh 面仅公开仓) |
 
+| 15 | 2026-12-09 | ADR-010 快照端口时效头注(owner 批,纯增不改) | `harness-plugins/vuln-db-server/journal/adr-legacy-snapshot.md`:既有 `>` 归档注块末追加 2 行(一行 `>` 分隔 + 「**端口时效注**:本篇正文所述 MCP 面 :8002 已于 2026-12-09 撤销(过渡别名期结束),现行统一 :8001/mcp;以下 ADR 正文按原样保留,不作回改。」);实测 **11520→11615 字符(+95)/ 356→358 行** | **纯增已证**:删去插入的 2 行后与改前**逐字相等**(逐行还原比对 true),正文一字未动;体例按该篇取**半角**括号与冒号(实测该篇全角括号 0 / 半角 175、全角冒号 0 / 半角 135)。`self-reflection-3.md:22` 按批**不动**(当时裁定记录,已自带「缺 ADR 固化」状态,加注价值低于噪声)。**顺带发现(待批下一轮)**:`reference/case-ledger.md` 现 `source_version: 39` / `cases: 53`,而 hc doc 已到 **v42 / 57 条**(判例 `probe/numbers_need_literal_sweep_not_search` 已由根入账)⇒ **笔记落后 3 个版本、差 4 条**,需下一轮增量归位(渲染归 surgeon / 或 owner 程序侧),归位后我按附录一三同数 + 双侧集合比对复核 |
+
 ## 常规定规(owner 2026-12-09)
 
 1. **索引不得说谎**:凡加索引行,同批维护索引自述里的编号范围(如 0001..0030 → 0031);不做即视为索引失真。
