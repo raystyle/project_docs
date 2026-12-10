@@ -1335,3 +1335,66 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **附带高危点**: 该实例里 **11 个随机 ID 空 org 中有 8 个的显示名与在役 org 同名**(`rdg_telemetry` / `pve_mcp` / `harness_call` / `vuln_db_server` / `gh_mcp` / `llm_telemetry` / `cc_telemetry` / `eve_telemetry`)—— OO 路由按 **identifier** 走,但**按名字操作(含面板手工点选)极易打到在役 org** ⇒ 任何 org 级写动作必须**按 identifier 精准点名**。
 
 **同族**: #23(`blind-trust/tool/exit0_and_name_collision`:名字类判据会撞名)、#73(`probe/official_doc_boundary_is_first_gate`:官方文档边界是判死的第一道闸)、#112(`http/401_not_handler_proof`:野路径与真路径同形 ⇒ 码不证 handler 存在)、#22(`probe/search_surface_false_negative`:空/同形不构成存在性结论)。
+
+### 120. `verify/preflight_container_before_prod_change`
+
+**status=`active`** · observed_at=2026-12-10 · family=`变更前置验收`
+
+**适用**: 一切 headscale(policy / config)改动;一切「校验器能跑但不确定它校了什么」的上线前验收;一切中控级配置(改错即全舰队掉线)的变更形
+
+**规则**: 任何 headscale(policy/config)改动,先备份 → 起一次性容器(`headscale/headscale:<与生产同版本>`,`--network none` + tmpfs 空库 + 生产配置目录**只读**挂载)→ 用容器内真实 `--help` 找到的校验入口跑 → **生产文件 sha256 前后比对**证明零触碰 → 全过才推生产 → 推后验活 → 失败即回滚。
+
+**实证来源**: 容器输出原文 + 2026-12-10 两役
+
+1) **policy 候选 v2**:昨版 broken 的失败点被**精确复现** —— `Error: parsing policy file: parsing policy: tag not found: "tag:aliyun"`(exit 1);候选 `Policy is valid`(exit 0)。证明校验台**不假绿**。
+
+2) **config.yaml 候选**(想在 dns 段加 `extra_records`):容器验直接 exit 1 —— `FTL fatal config error: dns.extra_records and dns.extra_records_path are mutually exclusive. Please remove one of them from your config file`。若直接改生产,headscale 立刻起不来 —— **容器验挡下一次启动级事故**。
+
+**校验台边界(必须一起记,否则下次会误信)**:`headscale policy check` 只校语法 / 结构 / tag 定义,**不校 owner 用户是否存在**(实测写不存在用户 `ghost@` 也回 `Policy is valid`);0.29.8 对 config **未知字段不严格**(静默忽略)⇒ **「没报错」不能证明字段受支持**,要么看语义校验(如上面的互斥错误),要么在二进制里 grep 字面量。
+
+**同族**: #66(`verify/failure_needs_zero_side_effect_proof`:sha256 前后对拍即该纪律的正面用法)、#82(`verify/negative_control_must_be_shown_sensitive`:昨版 broken 就是「负控能红」的样本)、#37(`verify/empty_glob_silent_pass`:校验器空转也是空集绿)。
+
+### 121. `policy/tagged_device_not_covered_by_autogroup_self`
+
+**status=`active`** · observed_at=2026-12-10 · family=`headscale policy`
+
+**适用**: 一切打 tag 的变更;一切「端口通、服务在,但 SSH / ACL 被拒」的排障;一切 policy 里靠 `autogroup:self` 兜底的权限设计
+
+**语义**: `autogroup:self` **只覆盖用户自有设备,不适用于 tagged 设备**。实证来源:**官方 policy-syntax 文档明写**。
+
+**实证(客户端 / 服务端输出)**: `ali-bj` 打上 `tag:aliyun` 后,`root@100.64.0.13` 立刻被拒 `tailnet policy does not permit SSH`(端口可达、SSH 服务在跑,纯 policy 侧)。
+
+**修法**: policy ssh 段补一条 `{ "action":"accept", "src":["autogroup:member"], "dst":["tag:aliyun"], "users":["root"] }`(`users` 严格收窄,**不顺手加 `autogroup:nonroot`**)。
+
+**判据(不只是「通了就行」)**: 补完实测 —— `root` 通(exit 0)、`ubuntu@` **仍拒(exit 255)** ⇒ 「**放行面被精确控制**」本身也是一条判据。
+
+**推论**: 任何「打 tag」变更都要预判三件事 —— SSH 策略覆盖、ACL 归属、以及该 tag 上挂的 `nodeAttrs` 会下发给谁。
+
+**同族**: #107(`test/false_green_hides_semantic_drift`:只验通不验面、结论无信息量)、#82(负控须自证敏感 —— 此处的 `ubuntu@` exit 255 就是那条负控)。
+
+### 122. `policy/nodeattrs_attr_name_needs_client_proof`
+
+**status=`active`** · observed_at=2026-12-10 · family=`headscale policy`
+
+**适用**: 一切 `nodeAttrs` / attr 名的落地;一切「校验器回 valid」就以为生效的场合;一切与 tailscale CGNAT drop 规则相关的网络排障
+
+**目标**: 让阿里云节点不再被 tailscale 的 CGNAT drop 规则吃掉 `100.100.0.0/16`(阿里云 VPC 内网 DNS `100.100.2.136`)。
+
+**落地链**: policy 里 `"tagOwners": {"tag:aliyun": ["ray@"]}`(**owner 写法实测**:裸用户名 `ray`、`user:ray`、`autogroup:admin` 全被拒 invalid owner format;`ray@` 通过)+ `"nodeAttrs": [{"target":["tag:aliyun"], "attr":["disable-linux-cgnat-drop-rule"]}]`。
+
+**判据(客户端侧,唯一可信)**:
+1. ts-input 里原 `iifname != "tailscale0" ip saddr 100.64.0.0/10 drop`(**handle 53**)→ 实测变 `return`(**handle 56**);
+2. `tailscale status --json` 的 Capabilities / CapMap 里出现 `disable-linux-cgnat-drop-rule`;
+3. 端到端:`dig @100.100.2.136` 0ms 成功、metadata 200、到 tc-bj 22 通、return 规则计数随查询递增。
+
+**附带(排障方法学)**: `100.100.2.136:443` 曾被当成「出网被墙」的证据;跨三机实测(该机 / 腾讯云 tc-bj / 局域网 lan-linux)**443/80 全超时、仅 53 通** ⇒ 它就是 VPC 内网 DNS 端点,**没有 443 监听面**。教训:**别拿业务端口假设当连通性判据;同目标多端口 + 多机视角交叉,能一眼分开「对端无服务」与「本机被拦」**。
+
+**同族**: #113(`probe/matrix_per_path_per_layer`:逐路径逐层矩阵同根)、#48(`verify/four_tuple_before_fault_claim`:四元限定)、#120(同批「校验器回 valid 不等于生效」的另一半)。
+
+### 补记(#102 · notes 开关验证法 · 2026-12-10)
+
+- **挂载说明**: 本条并入 `#102 channel/wrong_face_two_ways` 的「已排除的伪因」一节 —— 那里只记了「把通道选错归因到 notes 配置态会白查一轮」,**没给正向验证法**;本补记补上正向判据,**不新开平行条目**。
+- **事实(2026-12-10 今早,owner 做配置验证)**: owner 发来一句 `ping: notes 配置测试——如果你收到的是这句原文(无 <hc> 标签外壳),直接回「notes-off 生效」`;commander 收到的确实是**裸原文、无外壳包裹**,回了 `notes-off 生效`。
+- **可复用结论(记为 #102 该族的正向判据)**: 该类 notes / 注入开关的验证法 = **观察消息是否带注入外壳(hc 标签)**,而不是去读配置值或看进程参数;**「收到原文 = notes-off 生效」**。
+- **与 #102 原文的分工**: 原文说的是「不要去 `config.toml` 里找 notes 键(那里没有)」;本补记说的是「不要读配置,读**消息形态**」—— 两条合起来 = notes 开关**只能从注入面验证**,配置面与进程参数面都不是判据。
+- **同族**: #107(判据要有信息量:裸原文 vs 带外壳是唯一可分辨的两态)、#94(诊断须匹配现场实况 —— 现场是消息本体)、#93(知识账 ≠ 注入面)。

@@ -142,3 +142,9 @@ dmesg 证据文件在 tc-bj:/root/ccoe-hang-evidence.txt(挂死现场,留存备�
 **待**:eve 回差距清单自评(派单已发,它在忙自走修 hc_exec --json 追尾 bug 与 oo_query 流名校验)。
 
 **eve 侧判例(它屏上实勘,值得共库)**:oo_query 只吃 SELECT ... FROM "<流名>" 形,SHOW STREAMS 被当全文检索报流不存在;流清单走 openobserve-mcp StreamList;hc exec 裸数组调用的 --json 追尾是它工具壳 bug(13/13 失败同因),它自走修。
+
+## 变更 runbook 成册(2026-12-10)
+
+- 本笔记的 `extra_records` 互斥事故(2026-12-07)已升为可复用的标准动作:[[runbook-headscale-change]](herdr-ccoe/ 顶层)—— 先验容器 + 四关 + SIGHUP 轻载 + 记录落点边界。
+- 本轮判例入账:[[case-ledger]] #120(先验容器)、#121(tagged 设备不受 autogroup:self 覆盖)、#122(nodeAttrs attr 名靠客户端实证)。
+- 注意区分两形:本笔记 2026-12-07 那次是「**容器已经起不来**才发现的互斥」;新 runbook 那一次是「**容器验提前拦住**的互斥」—— 同一条互斥约束,一个是事故、一个是拦截。
