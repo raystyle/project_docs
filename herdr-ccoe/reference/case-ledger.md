@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 132
+cases: 134
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1682,3 +1682,53 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **由来**: 2026-12-10 `api_tokens` 确实 0 行,但联邦令牌有效 ⇒ 一条真凭据被误判为死。
 
 **同族**: #75(金库缺键不证未轮换:同一把刀 —— **侧面台账不能替代消费侧/行为面**)、#128(`vault_status` 单行回显 ≠ 收件人集合;**同一天的第二例「取错面」**)、#22(搜索面空 ≠ 不存在)、#88(落点 ≠ 消费者)。
+
+### 133. `network/publish_bind_tailnet_ip_not_wildcard_or_loopback`
+
+**status=`active`** · observed_at=2026-12-10 · family=`docker 发布面/暴露面` · 入账=2026-12-10(curator 代录,owner 裁定)
+
+**适用**: 一切容器端口发布(`-p` / compose `ports`);一切跨机反代的上游发布;一切「图省事写 `0.0.0.0` 或 `127.0.0.1`」的部署
+
+**现象(三条实测换来的)**:
+
+| 绑法 | 后果 |
+| --- | --- |
+| `0.0.0.0` | **公网 EIP 面被命中**,暴露面白增 |
+| `127.0.0.1` | 反代在**另一台机**(edge `100.64.0.5`)时**必然 502** —— 跨机访问不到回环 |
+| **该机 tailnet 具体 IP**(如 `100.64.0.13:8200` / `100.64.0.4:8200`) | **正解**:docker 只在那个地址发布,EIP 不命中,公网面零增长 |
+
+**规则**: 发布地址**必须绑具体地址**(该机 tailnet IP),既不许绑 `0.0.0.0`/`::`,也不许绑回环。
+
+**判据形(可机读)**: ①`ss -ltnp` 看实际 bind 地址,**不看出厂配置/注释**;②「通」必须带 vantage(本机 / 跨机 / 公网各一次),**loopback 通 ≠ 跨机通**(#48 四元限定);③「公网面零增长」要有结构证据 = 发布地址不是万兆通配且 `ss` 显示具体 IP(接 #50 / #91)。
+
+**备案坑(同条记,别单独立)**: 一旦启用 ufw,docker 发布端口走 **FORWARD** 链(ufw 默认 policy drop),而 ufw 的规则**不覆盖** FORWARD 镜像 ⇒ 必须在 **`DOCKER-USER`** 链收窄。否则「ufw 已开」只给人假安全感(与 #134 的「假启用」同族)。
+
+**由来**: 2026-12-10 owner 裁定;三条绑法的后果均为当日实测。
+
+**同族**: #124(`loopback_publish_unreachable_from_bridge`:本条是它的**跨机版 + 暴露面版**)、#48(四元限定)、#50 / #91(暴露面要结构事实 + 负对照)、#49(按端口角色判兜底)、#134(ufw 假启用)。
+
+---
+
+### 134. `net/ufw_enabled_is_runtime_state_not_systemd`
+
+**status=`active`** · observed_at=2026-12-10 · family=`防火墙/取数面` · 入账=2026-12-10(curator 代录,owner 定论)
+
+**适用**: 一切判「防火墙到底有没有生效」的场合;一切拿 systemd 状态 / 出厂配置文件当「已启用」证据的场合;一切两侧读数矛盾(云助手 vs SSH)时的分诊
+
+**现象(今日定论)**: 下面三件**都不能**当「已启用」的证据:
+
+| 面 | 实测形 | 它到底说明什么 |
+| --- | --- | --- |
+| `systemctl is-active ufw` | `active (exited)` | oneshot 加载完就退出 —— 只说明 unit 跑过 |
+| `systemctl is-enabled ufw` | 开机自启 | 下次开机行为,不是当下状态 |
+| `/etc/default/ufw` 的 `DEFAULT_INPUT_POLICY` | 出厂默认值 | 出厂预设,不是运行态 |
+
+今日就是据此产生了一次**两侧矛盾读数**(云助手 vs SSH)。
+
+**规则**: **生效态只认生效面**:`ufw status` + `/etc/ufw/ufw.conf` 的 **`ENABLED`**;再往下取**规则实际在位**:nft ruleset 里有没有 `ufw-*` 链、INPUT 有没有跳转。
+
+**判据形(可机读)**: 三件对齐才算数 —— ①`ufw status`、②`/etc/ufw/ufw.conf` 的 `ENABLED=` 值、③`nft list ruleset` 里 `ufw` 链计数 > 0 且 INPUT 有跳转。三件不一致时,以 ③(规则实际在位)为最严判据。
+
+**由来**: 2026-12-10 owner 定论;同日因取错面产生云助手 / SSH 两面对撞。
+
+**同族**: #128(`status_single_line_is_not_recipient_set`:同一把刀 —— **状态面取错**)、#94(结构 / 配置推不出实际值)、#95(改的那份 ≠ 跑的那份)、#48(观测须带限定条件)、#133 备案坑(ufw 开了但 FORWARD 没管 = 另一种假安全)。
