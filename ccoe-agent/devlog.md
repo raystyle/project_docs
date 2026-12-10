@@ -213,3 +213,38 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 
 - **战役收官报告已落档**:[[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]](七节 + 待验清单);快照 `agent/memory/pier-api/pier-map-metadata-2026-12-10.json`(**3010 B** / sha256 `8a1d7538…92dad` / 权限 600),报告只引路径 + sha256 + 字段摘要,不抄内容。
 - **新资产**:`pier_api` 工具(`agent/lib/pier-core.ts` + `agent/lib/pier-core.test.ts` + `agent/subagents/operator/tools/pier_api.ts`)**已建,待 dev 重启生效**;同批待重启:`vault_set` 的 `/usr/bin/env` 修复。
+
+## 2026-12-10 O5:OpenWrt 网关主机接入归档收尾(ADR-0012)
+
+**本单性质**:纯归档面(curator)。仓内件按 commander 派单口径为源,本面**无仓访问、未复跑**;凡未取一律标「本面未取」。
+
+**落了什么**
+
+| 面 | 件 | 备注 |
+| --- | --- | --- |
+| ADR 主档(仓内) | `ccoe-agent/docs/adr/openwrt-host-onboarding.md` | untracked,~6.2KB,`accepted`,3+1 混合形 |
+| ADR vault 镜像 | [[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]] | 同内容 + §十 O5 补记(两条派单口径) |
+| ADR 索引(新建) | [[ccoe-agent/adr/README]] | 12 行(0001..0012),0012 行含一句结论 |
+| 方案全文(仓内) | `docs/research/openwrt-host-onboarding.md` | vault **不镜像**;互链行待仓内补(本面不可达) |
+
+**O 线闭环时间线**(段级口径来自派单;细节真源 = 仓内 roadmap 第十节 + `docs/judgements.md`、本面未取)
+
+| 段 | 内容(一句) | 依据 |
+| --- | --- | --- |
+| O1 | 预检:锚点(OS/包管/硬件/存储/容器/网络模式/易失位/升级保面) | 研究稿 §2.6(转述) |
+| O2 | 写操作批文:九写面清单 + “未认证先 401、认证后进只读判定 403” | 研究稿 §6.5(转述) |
+| O3 | 落地 + 验收 13 项/12 过;唯一挂 = A16-3(500 + 泄宿主绝对路径) | roadmap 第十节(转述) |
+| O4 | 收尾闭环(派单称已闭环;**明细本面未取**,不复述) | 派单 |
+| O5 | 归档收尾(本单) | — |
+
+**三条判例溯源**(只留「哪条坑 → 落在哪」的指针;不复述细节,引用请回仓内)
+
+1. **`procd` env 单参数 → judgements J-03**:`procd_set_param env` 分行写 ⇒ **只有最后一个生效**(前面的静默丢);正形 = **单次调用多参数**(`env A=1 B=2 C=3`)。落点:ADR-0012 §四坑 1。
+2. **`/var -> tmp` 临时目录 ⇒ 需 `/opt` 持久化**:`/var -> tmp` 重启即空 + `sysupgrade` **默认只保 `/etc`** ⇒ 要活过重启的(docker data-root / 日志 / 运行态 / agent 状态文件)禁落 `/var` 默认位。收口面:本批已把 **`/opt` 显式加入 `sysupgrade` 保留清单**(派单口径;ADR-0012 §十 已记,主档 §六 待回填)。
+3. **容器 state 两路都 RUNNING 的归一化 bug**:两路状态来源对同一容器都报 RUNNING 时暴露的**归一化**缺陷(口径 = 单一状态出口,不在读数面拼语义)。**本面无该 bug 的原始记录**(真源=R8 交付/验收单),此处仅留溯源指针,**不猜现象形**。
+
+**纪律与待办**
+
+- 三条均**未在本面复跑** ⇒ 引用前回仓内 `docs/judgements.md` / 验收单取原文。
+- 仓内回填两件(派单外、需 commander/owner 落):①主档 §六 补「`/opt` 入保留清单」;②`docs/research/openwrt-host-onboarding.md` 顶部补一行「结论见 ADR-0012」。
+- 本单**不动** roadmap、**不动** DAG 状态、**不改** judgements 原文。

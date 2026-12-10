@@ -137,3 +137,12 @@ tags: [adr, ccoe-agent, openwrt, immortalwrt, pier, onboarding, readonly, accept
 [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] · [[ccoe-agent/research/pier-vault-index]] · [[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]](Pier 平台面现状) · [[herdr-ccoe/reference/asset-inventory]](机器/服务/域名总账) · [[ai-ccoe/inventory/services]] · [[ai-ccoe/inventory/machines]] · [[ccoe-agent/devlog]]
 
 仓内面:`docs/research/openwrt-host-onboarding.md` · `docs/judgements.md`(J-01/J-02/J-03) · `docs/roadmap.md` 第十节 · `agent/memory/services.yaml` · `agent/subagents/pierops/instructions.md`
+
+## 十、O5 归档补记(派单口径 · 待仓内主档回填) · 2026-12-10
+
+> 本节由 curator 在 **O5 归档收尾单**追加。两条口径来自 O5 派单(转述),**仓内主档 §五/§六 尚未逐字载明**;回填由 commander / owner 在仓内落,本页**不代仓内改主档**。
+
+- **`/opt` 已入 `sysupgrade` 保留清单**:§六 的「`sysupgrade` **只保 `/etc`**」是**默认面**;本机已把 `/opt` 显式加入保留清单 ⇒ 「要活过重启的东西」的合法持久位 = **`/etc` + `/opt`**。§六 纪律 3 的「必须指向 `/etc` 或 overlay 下持久路径」按此收窄读法:`/opt` 是首选落点(docker data-root / 日志 / 运行态 / agent 状态文件同此列)。
+- **日志通道暂不开**:注册面本轮只买两件 = **面板可见 + 观测注册**;日志采集通道**不开**(另单立项,不在本 ADR 内开口子)。
+
+**互链(双向)**:本页 ↔ 仓内主档 `ccoe-agent/docs/adr/openwrt-host-onboarding.md`(同内容,主档为本页的镜像源)· 方案全文仓内 `docs/research/openwrt-host-onboarding.md`(**结论见 ADR-0012**;该研究档顶部互链行待仓内补,本面无仓访问)。
