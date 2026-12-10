@@ -44,3 +44,11 @@
 - CLI 通道(运维正道):容器 `docker exec opengist /app/opengist/opengist admin create-user|reset-password|toggle-admin`;**密码传 stdin**(`--password-stdin`),不进 argv。创建回执原文「User admin has been created with administrator privileges.」
 - 注:本服务登录路由 = `/-/login`(非 /login);curl CSRF 头形(`X-CSRF-Token`)在该 echo 版有 500 假阴性坑,浏览器实测为准——「401/5xx 不能当登录失败判据」同 #112 精神。
 - gist 地址:`https://gist.ts.d3fend.cn`(内网 `100.64.0.4:6157`);MCP 面经 context-gateway gist target(3 gists:两枚 mcp-smoke-test + mcp-smoke,均 gistadmin 私有)。
+
+## 补记·2026-12-10(Pier token 跨机录入 + 收件人面现役读数)
+
+- **新增键**:`pier_api_token`(**len = 48 chars**;值零回显;名形符合 `vault_set` 入参 schema `^[a-z][a-z0-9_]{2,47}$`)—— 服务面见 [[ccoe-agent/research/pier-vault-index]](Pier 在 lan-linux `100.64.0.4`,API base `/api/v1`,无 token `GET /api/v1/projects` → **401**)。
+- **跨机事实(本次登记的理由)**:该键首次录入落在 **lan-win**(`ccoe secrets set`,**local scope**),mac 侧金库本无此键 ⇒ 跨机取键在存量工具里无解(`vault_sync` 只有「本机 SOPS→KV」单向)。结构诊断与 backlog 见 [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]]。
+  > **对本页计数口径的直接影响**:「金库是每机一份 local scope」⇒ 下文「金库三库」段的键计数**只对某一台机的金库成立,不是舰队总数**;引用时请带机名。
+- **收件人面现役读数(实测,mac 金库)**:`vault_status` 报 `recipient = age1wsgckl…`(**单收件人**)、`dataKeys: 92`。⇒ **单收件人写是本仓现役事实**,不是 2026-12-10 跨机录入引入的偏差(本页不记公钥全文,只记前缀)。
+- **计数未回扫**:本页「金库三库」段的 `87 / 39 / 48` 等旧计数**未**因本次新增键重算(避免用陈旧数字冒充现状);下次全量盘点时一并修正(接 #111 / #109:计数与载荷不符按实际值与出处记)。

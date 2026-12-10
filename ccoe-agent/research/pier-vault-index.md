@@ -42,8 +42,11 @@ tags: [research, index, pier, vault, ccoe-agent, cross-reference]
 
 ## 三、键面(零值)
 
-- **Pier API token**:键名 `pier_*`(真名待补 —— 本档**不猜名字**),**len = 48 chars**;值零回显。
-- 唯一真源 = 金库;键名/len 登记面见 [[ai-ccoe/inventory/secrets]](零值投影口径)。
+- **键名**:**`pier_api_token`**(小写 + 下划线,名形符合 `vault_set` 入参 schema `^[a-z][a-z0-9_]{2,47}$`)
+- **长度**:**48 chars**;值零回显(本页与登记页均不落值)
+- **录入面**:首次入 **lan-win**(`ccoe secrets set`,**local scope**,仅该机金库);mac 侧经 stdin 导入件补录,见 §四
+- **登记面**:已在 [[ai-ccoe/inventory/secrets]](零值投影口径)同日「补记·2026-12-10」段登记(key 名 + len,无值)
+- 唯一真源 = 金库;键名以金库实键为准
 
 ## 四、跨机取键:现状与用法
 
@@ -51,7 +54,7 @@ tags: [research, index, pier, vault, ccoe-agent, cross-reference]
 - **现在能用的形**(stdin 导入,零临时文件 / 零 argv):
 
 ```bash
-<远端读取命令> | npx tsx scripts/vault-import-stdin.ts --key <keyname>
+<远端读取命令> | npx tsx scripts/vault-import-stdin.ts --key pier_api_token
 # 演练:同上, 加 --dry-run(只报长度、不写盘)
 # 回执:OK <key> <- NN chars
 ```
@@ -64,22 +67,22 @@ tags: [research, index, pier, vault, ccoe-agent, cross-reference]
 | --- | --- | --- |
 | 金库三支柱(架构宪法) | [[ccoe-agent/adr/adr-0004-vault-three-pillars]] | age/SOPS/Vault 分工、录入面四级梯队、agent 零明文 |
 | keeper 八工具 + vault_sync | [[ccoe-agent/adr/adr-0005-keeper-subagent]] | `vault_sync` 的 43 键 / 4 create 已知漂移在此 |
-| 跨机取键缺口 + backlog | [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] | 本页的结构面母档 |
+| 跨机取键缺口 + backlog | [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] | 本页的结构面母档(§五 收件人面事实与风险分写) |
 | 判例:`hc run` 无 `--env` | [[herdr-ccoe/reference/case-ledger]] #126 | 通道形坑(argv 被当程序名) |
 | 判例:录入台三件套 | 同上 #127 | env + TTY + `npx tsx` |
 | 判例:`.ts` 冷载 / `.md` 热载 | 同上 补记(#95 · 2026-12-10) | 在役未生效修复的口径 |
-| 判例:CLI 写点单收件人 | 同上 #118 | import 写链的折叠风险 |
+| 判例:CLI 写点单收件人 | 同上 #118 | 收件人面折叠风险(未来形) |
 | Pier 先例研究 | [[work/ccere-agent/research-pier-paas]] | 拓扑、端口占用、成熟度(外部项目,只引用) |
-| 金库键登记 | [[ai-ccoe/inventory/secrets]] | 键名/len 零投影真源 |
+| 金库键登记 | [[ai-ccoe/inventory/secrets]] | 键名/len 零投影真源(`pier_api_token` 已登) |
 | 分发架构宪法 | [[herdr-ccoe/decisions/decision-0032]] · [[herdr-ccoe/decisions/decision-0006]] | 统一分发链 / 形态维持 |
 | 域名与 MagicDNS | [[herdr-ccoe/runbook-headscale-change]] | `pier.ts.d3fend.cn → 100.64.0.4` 追加记录在此 |
 
 ## 六、待补 / 待验
 
-- [ ] Pier token **键名真名**(派单未给;本页只记 `pier_*` + len=48)
+- [x] Pier token 键名真名 —— **`pier_api_token`**(2026-12-10 commander 补齐;len=48 chars)
 - [ ] Pier 面板端口 8000 vs 8443 的对拍(见 §一 待对拍)
 - [ ] `vault_import` 工具立项(ADR-0011 §三,待 owner 批)
-- [ ] import 写链是否折叠多收件人(#118 风险,ADR-0011 §五)
+- [ ] 收件人面:多接收者样本库上验一次「折叠」(单收件人态下不可验,见 ADR-0011 §5.2 第 2 条)
 - [ ] dev 重启后复验 `vault_set` 浮层 / `vault_import` 真链路
 
 ## 七、实测 / 推断分栏
@@ -90,4 +93,5 @@ tags: [research, index, pier, vault, ccoe-agent, cross-reference]
 | API base `/api/v1`;`/api/v1/projects` 无 token → 401 `{"error":"Unauthorized"}` | **实测(转述 commander)** | 响应原文 |
 | `/api/projects` `/api/health` 404、`/projects` 303 | **实测(转述 commander)** | 响应码原文 |
 | `ccoe` CLI 在 lan-win 有、mac 无 | **实测(转述 commander)** | owner 实操 + mac 侧无该命令 |
+| 键名 `pier_api_token`、len=48 chars | **实测(转述 commander)** | 派单补齐的键名 + 实测长度 |
 | 8000 是 Pier 面板(coolify 已让位) | **推断** | 与 pier 研究笔记「8000=coolify」冲突,待对拍;本页不落定论 |
