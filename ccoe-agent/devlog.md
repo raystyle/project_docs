@@ -142,3 +142,11 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 3. **ccoe-agent 落点四条**:金库门走分发链消费端(不自解 SOPS)/sandbox 剥离面维持/进程内解密复用 sops-age(显式 secretKey,防 SSH 自动发现卷私钥面)/MAC 缺口只认官方 CLI 完整性
 
 余:无。ADR-0004 是接收性裁定,零代码动;未来金库门实现时按 ADR 落点执行。
+
+## 2026-12-10 巡检归档指针(遥测自省窗 `06:52:55Z`→`07:07:55Z`)
+
+本轮 watchman 巡检结论已单独成页:[[ccoe-agent/patrol-2026-12-10T0652Z-telemetry-introspect]](org定案`cc_telemetry` / P1 停写挂账 / P2 主 agent 面结构性不可见 / P3 窗外历史错误面不派单 / P4 工具面已进修复)。
+
+- **口径定调(后续每轮沿用)**:复验只认「新样本到账/锚推进」,不认「窗口 0 行」;「空 ≠ 干净」。
+- **待办(不属于本页)**:①`patrol_window.logs[]` 补 `lastTs`/`staleMin`(根本人改代码);②连接描述 `ccoe_agent`→`cc_telemetry` 收尾;③`agent/subagents/watchman/instructions.md` 与根指令里的 `ccoe_agent org` 口径待落盘(本岗沙箱无仓访问,见巡检页 §四-3)。
+- **台账记数**:轮次级逐腿锚仍以 [[herdr-ccoe/tracking/telemetry-inventory]] §2.1.1 为真源,本页不另建数。
