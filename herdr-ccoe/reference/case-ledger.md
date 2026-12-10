@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 119
+cases: 124
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1398,3 +1398,89 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 - **可复用结论(记为 #102 该族的正向判据)**: 该类 notes / 注入开关的验证法 = **观察消息是否带注入外壳(hc 标签)**,而不是去读配置值或看进程参数;**「收到原文 = notes-off 生效」**。
 - **与 #102 原文的分工**: 原文说的是「不要去 `config.toml` 里找 notes 键(那里没有)」;本补记说的是「不要读配置,读**消息形态**」—— 两条合起来 = notes 开关**只能从注入面验证**,配置面与进程参数面都不是判据。
 - **同族**: #107(判据要有信息量:裸原文 vs 带外壳是唯一可分辨的两态)、#94(诊断须匹配现场实况 —— 现场是消息本体)、#93(知识账 ≠ 注入面)。
+
+### 123. `verify/http_200_is_not_content_green`
+
+**status=`active`** · observed_at=2026-12-10 · family=`验收口径/假绿` · endorsed_by=`owner(2026-12-10 批)`
+
+**适用**: 一切「容器 Up + 端口通 + curl 200」就判部署成功的验收;一切静态站 / 资产端点 / 反代后的首个冒烟测试;一切「工件已生成」与「服务在跑的那份」可能不是同一份的场合
+
+**场景(2026-12-10 实测)**: Pier 面板部署 `pier-map` stack(资产 MAP 静态站)。容器起来、端口通、`curl` 回 200,但**页面内容是 Caddy 镜像欢迎页**、**资产 JSON 是 404**。
+
+**实证来源(命令 / 输出原文照抄,不改写)**
+
+1. **工件与在跑的不是同一份** —— 面板里实际落库的 `services.compose_content` 只有 **310B**(sha256 `5dbeae63ae81b27ca8d071df6cc43fee93262698894ea487143f47d6e2d7643d`);而我们准备的终版是 **2991B**,精简版 **730B**(sha256 `f73454e4e88dde7d408ebea8b42ffe38155fd32cb6882ea4db45e2e4f74daf1d`)。⇒ **「工件已备好」不等于「面板里跑的是它」**。
+2. **310B 那份的内容** —— 有 `image: caddy:2-alpine`、有挂载 `/opt/pier/data/pier-map:/srv:ro`,但**没有 `command`**(`caddy file-server --root /srv`)、**没有 healthcheck**。
+3. **结果三连(原文)**
+   - `curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/` → **200**
+   - `curl -sS http://127.0.0.1:8099/ | head -c 60` → `<!DOCTYPE html><html><head><title>Caddy works!</title>`
+   - `curl ... /asset-map.json` → **404**;而 `docker exec pier-map ls /srv` → `asset-map.json  index.html`(**载荷确实挂上了,只是 caddy 没往 /srv serve**)
+4. **修法** —— 补 `command: ["caddy","file-server","--root","/srv","--listen",":80"]` + healthcheck(打 `http://127.0.0.1/asset-map.json`)+ 端口改 `0.0.0.0:8099:80`;重建后 `:8099/asset-map.json` = **200 / 9698B / `"schema": "ccoe.asset-map/v1"`**,首页 = 我们自己的 `<title>ccoe 资产 MAP</title>`。
+5. **反例对照(必须一起记)** —— 同一条 `--resolve` 打不存在的 Host `nope.ts.d3fend.cn` → **418** ⇒ 证明那个 200 **不是 catchall 兜底给的**。
+
+**实测 / 推断分栏**
+
+| 项 | 归类 | 依据 |
+|---|---|---|
+| 310B ≠ 终版 2991B ≠ 精简版 730B | **实测** | 两条 sha256 + 三个字节数原文 |
+| `:8099/` 回 200 而页面是 `Caddy works!` | **实测** | 两条 curl 原文 |
+| `/asset-map.json` 404 而 `/srv` 里文件在 | **实测** | curl 404 + `docker exec ls` 原文 |
+| 修后 200/9698B/schema 命中 | **实测** | 端点原文 |
+| `nope.ts.dniend.cn` → 418(非 catchall) | **实测** | 反例命令原文 |
+| 「镜像默认 Caddyfile 的 root 是 `/usr/share/caddy`,所以 200 是镜像自理、不是我们的站点」 | **推断(机理)** | 由「404 + `/srv` 有文件 + 首页是我们不认识的标题」反推;未贴镜像内 Caddyfile 原文,未 `ss`/抓包 |
+| 「healthcheck 打 `/asset-map.json` 才抓到这类假绿」 | **推断(设计意图)** | 修法里已落,但本单未给 healthcheck 失败态的实测样本 |
+
+**规则(可复用结论)**
+
+1. **验收必须打内容判据**(关键字段 / schema / 页标题),**不能只看状态码**。状态码证明「有东西在听」,不证明「听的是我们要的那份」。
+2. 凡「容器 Up + 端口 200」就宣布成功的,**必须补一条内容断言 + 一条反例对照**(打一个必不存在的 Host,证明 200 不是兜底给的;与 #50 / #82 同一纪律:负控须自证敏感)。
+3. **工件 ≠ 在跑的那份**:面板落库内容要**按体积/哈希回读一次**,而不是信任「我提交过」。310B vs 2991B 这种量级差,**是部署面在读错源的信号**,不是排版问题。
+4. 静态站类 stack 的最小装配三件:`command`(指定 root/listen)、`healthcheck`(打**内容端点**不是根路径)、发布绑 `0.0.0.0`(见 #124)。缺 command 时镜像会自serve,于是**默认页把 404 掩盖成 200** —— 这是本条最毒的地方:失败长相与成功完全一致。
+
+**同族**: #92(`config/repo_copy_silently_diverges_from_deployment`:仓内副本 ≠ 部署位,出现「轮换成功但没切」的假绿)、#95(`deploy/live_process_may_run_code_older_than_your_edit`:改的那份 ≠ 跑的那份)、#23(`blind-trust/tool/exit0_and_name_collision`:exit 0 不等于成功,「假绿比失败毒」)、#108(`verify/tool_stub_exit_zero`:占位包 exit 0)、#107(`test/false_green_hides_semantic_drift`:绿灯兼容一切不可区分态)。
+
+**关联线索(只引用不展开)**: `herdr-ccoe/runbook-headscale-change.md` 的四关纪律与本条「内容判据」同族 —— 都是「校验器/冒烟绿了」不构成「目标态成立」。
+
+### 124. `network/loopback_publish_unreachable_from_bridge`
+
+**status=`active`** · observed_at=2026-12-10 · family=`docker 网络可达性` · endorsed_by=`owner(2026-12-10 批)`
+
+**适用**: 容器 → 容器(反代 → 上游)的连通设计;一切用 `127.0.0.1:<port>:<port>` 发布端口的场合;一切「上游写 `host.docker.internal`」的默认写法;一切「看起来合理」的连通性假设
+
+**场景**: 同机 `edge-traefik`(容器,反代)要访问被 `127.0.0.1:8099->80` 发布的容器。下表全部在 **edge-traefik 容器内真跑**,非推演。
+
+**实证来源(容器内实测原表)**
+
+| 上游候选 | 实测 |
+|---|---|
+| `http://host.docker.internal:8099/` | `wget: bad address`(该容器 `ExtraHosts` 为空,根本没有 host-gateway 别名) |
+| `http://172.17.0.1:8099/` | Connection refused |
+| `http://192.168.112.1:8099/`(pier-net 网关=宿主) | Connection refused |
+| `http://100.64.0.4:8099/` | Connection refused(宿主机侧 `curl` 亦 **000**) |
+| `http://pier-map:80/`(同 pier-net) | **HTTP/1.1 200 OK** ✅ |
+| `http://192.168.112.3:80/` | **200** ✅ |
+
+**网络事实(实测)**: 该容器网络是 `pier-net`(192.168.112.0/24,`edge-traefik` .2、`pier-map` .3),容器名互访本来就通。
+
+**实测 / 推断分栏**
+
+| 项 | 归类 | 依据 |
+|---|---|---|
+| 四条走宿主侧地址的候选全部失败(bad address / refused ×3) | **实测** | 容器内 `wget` / 宿主侧 `curl` 原文 |
+| 两条走容器网络地址(容器名 / 容器 IP)的候选 200 | **实测** | 原文 `HTTP/1.1 200 OK` |
+| `host.docker.internal` 在本容器不可解析 | **实测** | `wget: bad address` + `ExtraHosts` 为空 |
+| 「`127.0.0.1:8099` 只监听宿主 loopback,容器侧看到的网关 IP 是宿主在网桥上的地址,打不到宿主 127.0.0.1 的监听面」 | **推断(机理)** | 由「宿主侧 `curl` 000 + 容器侧三地址 refused」反向归纳;未贴 `ss -ltnp` 监听面快照、未抓包。结论方向与实测一致,但**机理这一步是推的** |
+
+**规则(可复用结论)**
+
+1. **容器间互访不能用宿主 loopback 绑定**:要么发布绑 `0.0.0.0` 走宿主 IP,要么走同网络容器名(后者对重建上瘾:容器被 redeploy 换网络/换 IP 就碎)。
+2. **「上游写 host.docker.internal」在 loopback 发布下是物理不通**,不是配置问题 —— 且该别名**默认不存在**(`ExtraHosts` 为空即 `bad address`),它不是 docker 自带的。
+3. **「看起来合理」的连通性假设先证伪再落配置**:本案 owner 给的第一个候选(`host.docker.internal`)被实测否掉;同类假设(网关 IP 能打 loopback、`extra_hosts` 默认存在)必须**逐个真跑一遍**,比事后 debug 便宜。
+
+**选路结论(采纳)**: 发布端改 `0.0.0.0:8099:80`,反代上游写 `http://100.64.0.4:8099` —— 与既有 **28 条路由同一种写法**(一致性优先于「更优雅」);**不用** `http://pier-map:80`,因为那会把路由绑死在 docker 网络拓扑上(#124 与 #71 同根:静态产物别绑死动态现实)。
+
+**同族**: #48(`verify/four_tuple_before_fault_claim`:任何连通/认证结论须四元限定 —— 本条是它的**实例落点**,分歧正出在第 3 元「哪个地址:loopback / 容器网关 / 容器 IP / publish 口」;同一台机上四条观测各证各的连法,不是谁错了)、#50(`network/exposure_claim_needs_structure_and_negative_control`:暴露面与可达性要结构事实 + 负对照)、#91(`verify/internal_assumption_is_itself_a_claim_to_test`:「内网/到得了」不是背景知识而是待验断言)、#113(`probe/matrix_per_path_per_layer`:逐地址逐层矩阵)、#71(`config/static_lists_rot_against_reality`:绑死拓扑的静态选择会随实体变化腐烂)。
+
+**关联线索(只引用不展开)**: `herdr-ccoe/runbook-headscale-change.md` 的四关纪律(容器预验 / 零触碰取证)与本条「先证伪再落配置」同一族 —— 都是把不可回滚的动作挡在实测之后。
+
+**勘误(#123 · 2026-12-10,当场自查)**: #123 内部「实测/推断分栏」表中反例主机名误写为 `nope.ts.dniend.cn`,**正确形是 `nope.ts.d3fend.cn`**(与 #123 证据串第 5 条一致)。按沿革纪律不改原文正文,只补此行留痕;引用时以 `nope.ts.d3fend.cn` 为准。另:该反例的**宿主解析面未取证**——事实是「带 `--resolve` 强制指向时回 418」,不是「该名字在 DNS 里存在」;复现时勿拿「能 dig 到」当前提。
