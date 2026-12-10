@@ -8,14 +8,14 @@ tags: [report, ccoe-agent, pier, api, vault, closeout]
 
 # Pier API 贯通战役收官报告(2026-12-10 · R8)
 
-> **口径**:本节只做**归档与索引**,不重复快照内容、不复述值。凭据面**只出现键名与长度**(`pier_api_token`,**48 chars**);快照只给**路径 + sha256**。
+> **口径**:本报告只做**归档与索引**,不重复快照内容、不复述值。凭据面**只出现键名与长度**(`pier_api_token`,**48 chars**);快照只给**路径 + sha256**。
 > **事实来源**:owner / commander 2026-12-10 亲核 + operator 实测快照;curator 本面无仓访问、未复跑。
 
 ## 1. 结论
 
 - Pier **联邦 API 已贯通**:认证头形 **`X-Pier-Peer-Token`**,`stacks / projects / servers / domains` **四端点全 200**;该令牌**管理员等效**。
 - **`pier-map` stack running**,元数据可读、可经 API 管理(写面能力见 §5)。
-- 今日战役链(跨机取键 → 头形纪错 → 工具化)**收官**;余项全部转入 §6 待验清单。
+- 今日战役链(跨机取键 → 头形纠错 → 工具化)**收官**;余项全部转入 §6 待验清单。
 
 ## 2. 凭据面
 
@@ -28,7 +28,7 @@ tags: [report, ccoe-agent, pier, api, vault, closeout]
 
 - 键:`pier_api_token`,**48 chars**,值零回显;**权限档 = 管理员等效**(泄漏面最高档 ⇒ 只从金库取、只经 env/内存传)。
 - 位置:值只在 **lan-win 金库**;**mac 侧缺位**。
-- mac 补录被**写冻结**阻塞:3 枚 age recipients × 写入器硬编码单 `--age`(`agent/lib/vault-core.ts:287`)× `saveVaultEntries` 多接收者拒写闸(`VaultMultiRecipientWriteBlocked`)。⇒ **补录前必须先修多 recipient 写入器**;不得删阑/绕闸(判例 #129)。
+- mac 补录被**写冻结**阻塞:3 枚 age recipients × 写入器硬编码单 `--age`(`agent/lib/vault-core.ts:287`)× `saveVaultEntries` 多接收者拒写闸(`VaultMultiRecipientWriteBlocked`)。⇒ **补录前必须先修多 recipient 写入器**;不得删闸 / 绕闸(判例 #129)。
 - 收件人面复现形:`grep -o 'age1[a-z0-9]*' ~/.ccoe/vault.yaml | sort -u | wc -l` → **3**;`grep -c 'ENC\['` → **92**。
 
 ## 3. 通道修复史(三轮,一句话一轮)
@@ -63,7 +63,7 @@ tags: [report, ccoe-agent, pier, api, vault, closeout]
 | `agent/subagents/operator/tools/pier_api.ts` | 工具面 |
 
 - **action**:`list-stacks` / `create-stack` / `redeploy` / `status` / `domains`
-- **写面门**:必须 **`confirm: true`** 才执行;留痕到 `agent/memory/cloud-audit/`
+- **写面闸**:必须 **`confirm: true`** 才执行;留痕到 `agent/memory/cloud-audit/`
 - **状态**:**已入库未生效,需 dev 重启**(依据 补记(#95))。
 - **同批待重启**:`vault_set` 的 `/usr/bin/env` 修复。
 

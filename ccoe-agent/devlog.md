@@ -210,3 +210,6 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **位置**:值在 **lan-win 金库**;**mac 侧缺位**,且 mac 金库写冻结(3 枚 recipients)⇒ **跨机搬运仍阻塞**,前置 = 多 recipient 写入器。
 - **判例**:#130(自定义头族)· #131(一次性显示窗口:落点先于生成)· #132(台账不等于另一条通道)。
 - **纪律**:今天同一个东西错了两次,同源 —— **都是「取错面」**:第一次取回显面当集合,第二次取错表当通道。行动面口径:**判「没有 / 无效」之前,先答「我查的是哪张表、哪个面,它管的是哪条通道」**。
+
+- **战役收官报告已落档**:[[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]](七节 + 待验清单);快照 `agent/memory/pier-api/pier-map-metadata-2026-12-10.json`(**3010 B** / sha256 `8a1d7538…92dad` / 权限 600),报告只引路径 + sha256 + 字段摘要,不抄内容。
+- **新资产**:`pier_api` 工具(`agent/lib/pier-core.ts` + `agent/lib/pier-core.test.ts` + `agent/subagents/operator/tools/pier_api.ts`)**已建,待 dev 重启生效**;同批待重启:`vault_set` 的 `/usr/bin/env` 修复。
