@@ -52,3 +52,12 @@
   > **对本页计数口径的直接影响**:「金库是每机一份 local scope」⇒ 下文「金库三库」段的键计数**只对某一台机的金库成立,不是舰队总数**;引用时请带机名。
 - **收件人面现役读数(实测,mac 金库)**:`vault_status` 报 `recipient = age1wsgckl…`(**单收件人**)、`dataKeys: 92`。⇒ **单收件人写是本仓现役事实**,不是 2026-12-10 跨机录入引入的偏差(本页不记公钥全文,只记前缀)。
 - **计数未回扫**:本页「金库三库」段的 `87 / 39 / 48` 等旧计数**未**因本次新增键重算(避免用陈旧数字冒充现状);下次全量盘点时一并修正(接 #111 / #109:计数与载荷不符按实际值与出处记)。
+
+**勘误(2026-12-10,commander 亲核;改本补记上段,不改上段原文)**
+
+- 上段「收件人面现役读数:`vault_status` 报 `recipient = age1wsgckl…`(单收件人)⇒ 单收件人写是本仓现役事实」**作废**。
+- **真读数**:mac `~/.ccoe/vault.yaml` 的 age recipients = **3 枚**(`age1ezhu3…` / `age1kxhhr…` / `age1wsgck…`,只记前缀);`grep -c 'ENC\['` = **92**。
+  - **错因**:采信了 `vault_status` 的**单行回显**(只报一枚),未取集合面。
+- **写面后果**:写入器 `agent/lib/vault-core.ts:287` 硬编码单 `--age` + `saveVaultEntries` 多接收者拒写闸(`countSopsAgeRecipients>1` → `VaultMultiRecipientWriteBlocked`)⇒ **mac 金库整体写冻结**(fail-closed,盘面零改动);今日 `vault-import-stdin.ts` 真写被闸拒、零字节写入。
+- **不是 2026-12-10 引入的偏差**:三件各自都是既有结构态,本次只是第一次把冻结撞出来。
+- 判例:`vault/status_single_line_is_not_recipient_set`(#128)· `vault/fail_closed_gate_is_load_bearing`(#129);结构档与修订沿革见 [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] §5 / §八。

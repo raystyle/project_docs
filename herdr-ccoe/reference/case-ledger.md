@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 127
+cases: 129
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1582,3 +1582,37 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **在役未生效修复(照此口径记账,勿当已修好)**: `vault_set` 的 `/usr/bin/env` 形态**已入库但需 dev 重启才活**;重启前任何人**不要再派 `vault_set` 弹浮层** —— owner 面前不会有窗口,派单只会空等超时。这条是「改的那份 ≠ 跑的那份」作用在**修复自身**上的落点。
 
 **同族**: #95(本条母条)、#41(`load/three_face_loading_classes`:装载面三类)、补记(#102 装载面按轮刷新:mtime 不作判据)、#11(`load/ondemand_subagent_not_startup_fixed`:子面按需 spawn,与根会话长驻不同)。
+
+### 128. `vault/status_single_line_is_not_recipient_set`
+
+**status=`active`** · observed_at=2026-12-10 · family=`vault/取数面` · 入账=2026-12-10(curator 代录,commander 亲核可复现)
+
+**适用**: 一切要判「金库/加密库有几个收件人」的场合;一切拿工具的**摘要/单行回显**当集合或计数用的场合;一切据此判「写路径安不安全」的场合
+
+**现象(今日已踩)**: `vault_status` 对收件人只做**单行回显**(只报一枚,如 `recipient = age1wsgckl…`),据此写了「单收件人=现役事实」;亲核实测为 **3 枚**(`age1ezhu3…` / `age1kxhhr…` / `age1wsgck…`),`grep -c 'ENC\['` = **92**。错读数直接导致「写路径安全」的错结论 —— 实际是 3 枚 × 单 `--age` 写入器 = 整体写冻结。
+
+**规则**: **集合类结论只能取集合面,不能取回显面**。①判收件人集合 = `grep -o 'age1[a-z0-9]*' ~/.ccoe/vault.yaml | sort -u | wc -l`(必须 `sort -u`:元数据行与 ENC 行会重复出现,全文件直接计数会多算);②数据键数 = `grep -c 'ENC\['`,与摘要的 `dataKeys` 对拍;**两个数都取到才能判写路径**(只取一个等于只看半边);③摘要面可以当**存在性/提示**(它确实提示了「有收件人」),但不能当**枚举**;
+
+**判据形(可机读)**: 回执里报收件人数必须同时给「命令形 + 数字」;只给数字、或只引工具回显的,一律退回重取(接 #109 总数只认运行值 / #81 读数面不是指纹)。
+
+**由來**: 2026-12-10 Pier token 战役:ADR-0011 初版据 `vault_status` 单行回显写「单收件人写是现役事实」,同日被 commander 亲核推翻(3 枚 + 写冻结);ADR 已按 §八 修订沿革改正,错读数保留可追溯。
+
+**同族**: #81(长度不是指纹 —— 读数面本身不稳定)、#88(落点 ≠ 消费者:摘要 ≠ 集合)、#109(计数只认运行值)、#94(结构推不出实际值)、#112(单一信号被当成更强结论)、#60(沿革与实体集合双证)。
+
+---
+
+### 129. `vault/fail_closed_gate_is_load_bearing`
+
+**status=`active`** · observed_at=2026-12-10 · family=`vault/写面闸门` · 入账=2026-12-10(curator 代录,commander 亲核)
+
+**适用**: 一切「多收件人库 + 单收件人写入器」的库;一切 fail-closed 闸(写前拒写、启动前抱死)的评估与去留;一切「功能跑不通所以把闸删了」的取舍
+
+**现象(今日实证)**: 单 `--age` 写入器遇到 3 枚收件人,若放行会**静默把 3 枚塌成 1 枚**(另两枚失去解密权,**且不报错**)。今日 `saveVaultEntries` 的前置闸 `countSopsAgeRecipients > 1` 直接抛 `VaultMultiRecipientWriteBlocked`,回执原文:「拒写:/Users/ray/.ccoe/vault.yaml 的 sops 元数据含 3 枚 age recipients,本写入形只有单个 --age;重写会把 3 枚塌回 1 枚且不报错(盘面未改)」⇒ **盘面零改动**。
+
+**规则**: **fail-closed 闸是承重件,不是冗余**。①闸必须挡在**任何落盘之前**;②「闸有效」要两侧齐:被拦(期望失败)+ **盘面未改**(mtime/size/sha256 至少两件),只有一个只是「它喊了」(#66);③修「写不进去」的正道是**补写入器能力**(多 recipient 逐个重加密),**不是删闸 / 放宽闸 / 加白名单绕道**;④去留判据:删一个 fail-closed 闸前必须先答「谁在拦、拦的是哪个后果、删了后果由谁承担」——答不出就不许动;⑤闸与「在役未生效」是两条独立限制(写冻结 vs `.ts` 冷载),**不得互相归因**。
+
+**判据形(可机读)**: ①闸的存在面(代码位/抛错类型名)可指;②真写一次能拿到拒写回包;③盘面三件(mtime/size/sha256)前后一致;④修复前后回执要分得清「闸拒」与「脚本坏」。
+
+**由來**: 2026-12-10:operator 用 `scripts/vault-import-stdin.ts` 先 `--dry-run` 得 `DRY pier_api_token <- 48 chars`;真写被闸拒、零字节写入 ⇒ 3 枚收件人保住了。若当时赶进度把闸删了,后果是**静默 3→1**(两枚身份失去解密权、当次没有任何报错)。
+
+**同族**: #66(失败路径零副作用须单独验)、#118(单 `--age` 写点 = 本条被闸保护的后果面)、#107(闸要有可区分的正控判据)、#123(假绿 vs 真拦:两者都不长在状态码上)、#120(上线前校验台与 fail-loud 同理)。

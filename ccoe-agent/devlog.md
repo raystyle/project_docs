@@ -175,3 +175,28 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 **backlog(待 owner 批)**：①agent 工具面补 `vault_import`(输入=远端机+键名,远端解密→本机进程内 sops 重加密,agent 只收 chars 回执),让 custodian 可自主调用;②`saveVaultEntries` 多收件人折叠风险待验(#118);③dev 重启后复验 `vault_set` 浮层与 `vault_import` 真链路。
 
 **档案面**:[[ccoe-agent/adr/adr-0011-cross-machine-vault-import]](结构裁定 + backlog / status=**proposed**）· [[ccoe-agent/research/pier-vault-index]](Pier API 环境事实 + vault/pier 索引交叉引用)。
+
+## 2026-12-10 R8 补记:纠错 + 三件事实(commander 亲核)
+
+### 一、纠错:mac 金库不是「单收件人」,是 **3 枚收件人 + 写冻结**
+
+- 实测形：`grep -o 'age1[a-z0-9]*' ~/.ccoe/vault.yaml | sort -u | wc -l` → **3**(`age1ezhu3…` / `age1kxhhr…` / `age1wsgck…`,只记前缀);`grep -c 'ENC\['` → **92**。
+- 上一版 R8 / ADR-0011 §5.1 的「单收件人=现役事实」**作废**:那一读数来自 `vault_status` 的**单行回显**(只报一枚),不是库的真集合。
+- 写面:`agent/lib/vault-core.ts:287` 硬编码单 `--age`;`saveVaultEntries` 见 `countSopsAgeRecipients>1` 抛 `VaultMultiRecipientWriteBlocked` ⇒ **mac 金库当前整体写冻结**(任何键都写不进去;fail-closed,盘面零改动)。**不是本次引入**,是既有结构态。
+- 活体:`vault-import-stdin.ts` `--dry-run` → `DRY pier_api_token <- 48 chars`;真写被闸拒,原文「拒写:…sops 元数据含 3 枚 age recipients…会把 3 枚塌回 1 枚且不报错(盘面未改)」。
+- 档案落点:ADR-0011 §5.1 事实 / §5.2 后果 / §八 修订沿革已改;判例 **#128**(单行回显≠收件人集合)、**#129**(fail-closed 闸是承重件)已入账。
+
+### 二、`pier_api_token` 判死
+
+五条证据(api_tokens count=0 / 面板 TOTP+session / 家族前缀 `pier_npm_` / 带与不带 token 同 401 / 备份里无此键)已归档于 [[ccoe-agent/research/pier-vault-index]] §3.3。**处置:先定用途再重发;重发同批轮换。**
+
+### 三、lan-win `ccoe` CLI 残缺
+
+`get` = `Unknown command get`;`list` / `decrypt` = `NOT_IMPLEMENTED`;npm shim `ccoe.cmd` 指向已不存在的 `D:\repos\herdr-ccoe\cli\dist\cli.js`(仓已改名 `ccoe_cli`),能跑的是 `ccoe_cli\dist\ccoe.exe` ⇒ **该机金库读取面只剩 `sops -d --extract` 直读**。待修两项已入索引页 §六。
+
+### 四、纪律事故(如实记,不美化)
+
+- **事实**:operator 试鉴权头名矩阵时,调试标签把 `pier_api_token` 的**前 11 字符**带进了工具输出记录。范围:仅本会话 transcript;**未落任何文件、未进远端日志**;值本体未出。
+- **定性**:属 #72「值不进输出面」族 —— **调试标签 / 矩阵行标签也是输出面**;按事故记,不按「无影响」消掉。
+- **处置**:该 token 已判死,暴露面有限,但**重发新 token 时一并轮换**;不拿「已死」当免轮换理由。
+- **结构性缺口(须记)**:调试标签是「随手拼出来的诊断串」,当前没有机械闸罩住它 ⇒ 属于可进注入面的候选(接 #93:账里有、注入面没有 = 对下一次行动零作用)。
