@@ -86,3 +86,66 @@ tags: [adr, vuln-db-server, airflow, docker-compose, deploy, verified]
 - ADR-025 airflow 迁 pi-server:[[harness-plugins/vuln-db-server/journal/pi-server-airflow-migration]]
 - system-lint 13 项逐项裁定基线:[[harness-plugins/audit/gov-vuln-db-server-round3-verdict-2026-12-06]]
 - 域内索引目录:[[harness-plugins/vuln-db-server/decisions/README]](vuln-db-server 域 ADR 索引;本页 ADR-027 已收录为其中一行);域外对照 [[ccoe-agent/adr/README]](ccoe-agent 域索引,两域互不混档)
+
+## 附:遗物清场执行(2026-12-11)
+
+> **本节性质**:ADR-027 正文(裁定 / 落地 / 验收 / 边界 / open 项)**一字未改**;本节只追加遗物清场的执行回执。
+> **执行面**:`lan-linux`,仓 `/home/ray/repos/vuln-db-server`,分支 `feat/loco`。
+
+### 一、owner 裁定原文三条
+
+1. **`/home` 字面 0 处不是硬要求** —— 验收门 = `env_file` / secrets / data 面的 `/home` 归零;`build.context` 一处无害;**不追 registry 化**(P3 双轨不倒逼单仓);判例 `46a9486`(撤 GHCR、镜像一律本机构建)成立。
+2. **airflow 遗物清**:归档后删。
+3. **decisions 索引页**:批。
+
+### 二、已删(不可逆动作,已推送)
+
+| 对象 | 动作 |
+|---|---|
+| 卷 `vuln-db_airflow_logs` | 删除;删前实测**零容器引用**(含 `exited`) |
+| `airflow/dags/` **12 件** | 删除(含此前偏差 1 已更正的 12 数目) |
+| `docker/Dockerfile.airflow` | 删除 |
+| `docker/requirements.txt` | 删除 |
+
+- commit **`fd6676d`** 已推 origin **`feat/loco`**。
+- 上述对象删前**均已归档**(见 §四)。
+
+### 三、未删(红门 · 待 owner 裁)
+
+- 卷 **`vuln-db_airflow_postgres_data`**:**未删**。
+- 冲突证据:实测 `vuln-db-postgres-1` 以 **rw** 挂 `/var/lib/postgresql/data`,即**现网元库**。
+- owner「清两卷」口径与此冲突 ⇒ **按红线停手,不擅动**。
+- **处置原则(判例级)**:**owner 裁定与现场证据冲突时,按红线停手报 commander,不按裁定的字面执行。** 数据面不可逆动作遇现场反证,先停不先做。
+
+### 四、归档件(`/srv/pier-residue/`)
+
+| 归档件 | sha256 | 条目数 |
+|---|---|---|
+| `vuln-db_airflow_logs-20261210T200318Z.tar.gz` | `f8e3181ccad19edcf8b45ebc0dc481d35ffbbd4afd361314da41e66653ed2631` | 84 |
+| `vuln-db_airflow_postgres_data-20261210T200318Z.tar.gz` | `78270af3eae8bc55f3c8ca1c971098575de6b58d8031b79a5a98721edf832ce3` | 1561 |
+
+- `/srv/pier-residue/MANIFEST` 本轮**新建**。
+- **口径警示**:`postgres_data` 那份是**运行中 `:ro` 热拷**,**跨文件非事务一致**,**只作留证,不可当可恢复备份**。
+
+### 五、存档件处置(`docker-compose.airflow.deprecated.yml`)
+
+- 文件**保留**;头注**追加**「回滚面失效声明」:`airflow/dags/` / `Dockerfile.airflow` / `requirements.txt` 已清,**原 `rollback: up -d` 已不可执行**。
+- **原头注一字未改**(只追加,不覆盖)。
+- 事实口径:§一「回滚形保留」的**可执行性已失效**,该文件现仅存**文档史料价值**;ADR-027 主裁定(真源 2 服务)不受影响。
+
+### 六、验证
+
+| 项 | 结果 |
+|---|---|
+| `system-lint` | 13 项检查 **0 findings**,EXIT=0 |
+| `compose config --services` | 仍 **2 项**(`postgres` / `vuln-db`) |
+| 两容器 | **未重启**:Up **40h** / **6d** healthy |
+| graph health | **40 边**,**STALE 17→9**,仍 **exit=1**(删档副作用) |
+
+- **遗留待裁**:边表有 **12 条悬空边**指向已删 DAG 源,是否修剪**待 owner 裁**;`health` 只判新旧**不判存在性**。
+
+### 七、判例沉淀(3 条)
+
+1. **owner 裁定与现场证据冲突时,按红线停手报 commander,不按裁定的字面执行** —— 本例:裁定说清两卷,证据说其中一卷是现网元库。
+2. **`git add -A` 在含 `.env.bak` 的工作区等于凭据外泄** —— 脏工作区清理必须**定向 add**,`.env*` 靠 `.gitignore` 收口。
+3. **删源件会让 graph 面 STALE 变化且产生悬空边** —— `health` 只判新旧不判存在性,**删档类变更后必须核对边表是否指向已删源**。
