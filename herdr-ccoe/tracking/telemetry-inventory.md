@@ -46,7 +46,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 | default | logs | 122.5 | 109,958 | 128 | 23:14:12 | 8s | 活写(CC 的 OTEL logs 面) |
 | eve_ops_tools | logs | 1.75 | 7,652 | 158 | 23:14:18 | 2s | 活写(eve) |
 | eve_traces | traces | 0.10 | 9 | 397 | 23:14:18 | 2s | 活写(eve) |
-| probe_ccorg_metric | metrics | 0.0003 | 1 | 0 | 12-05 17:43 | 3.2d | 静默(探针残留) |
+| probe_ccorg_metric | metrics | 0.0003 | 1 | 0 | 12-05 17:43(= `09:43:01.703Z` UTC) | 3.2d | 静默(探针残留) |
 | trace_time_index_eve_traces | metadata | 0.0006 | 4 | 124 | 23:14:10 | 10s | 活写(OO 内部) |
 
 #### 2.1.1 更新快照(2026-12-09 取数;锚逐条用 OO `_timestamp`)
@@ -57,7 +57,8 @@ tags: [tracking, telemetry, openobserve, fleet]
   - **CC 4 条 metrics 腿**(`claude_code_token_usage` / `claude_code_cost_usage` / `claude_code_session_count` / `claude_code_active_time_total`)末条 **`2026-12-09T18:44:27.865Z`**,静默约 **9h24m**;该族为 **CUMULATIVE 定时导出** ⇒ 静默 = **producer 侧停**,不能用「夜间无会话」解释。恢复后唯一生产者 = session `243a4b3f…`(`windows` / `glm-5.3[1m]`),`12-09T02:49`→`18:44` 共 **32,988 点**。
   - **P2「4/7 腿到账」**:`claude_code_code_edit_tool_decision` / `claude_code_commit_count` / `claude_code_lines_of_code_count` 三腿末条仍 **`2026-12-08T15:49:45.093Z`**(与轮换断点逐微秒相同,见 [[decision-0028]] R3),同批另 4 腿已跑到 `12-09T18:44`。恢复期该会话零 Edit/commit 动作 ⇒「无此类事件」与「仍未验证到账」**两解不可区分** ⇒ 记「**4/7 腿到账、3 腿不可判**」,**不得写已恢复**。
   - **`default`@logs** 末条 **`2026-12-09T08:15:06.332Z`**(静默 **19h53m**),且早于 metrics 停 **10h29m**;12-08 那次断流 logs 与 metrics 仅差 **105.686s**(本条首段;[[decision-0028]] §14-1),本次形状不同 ⇒ 只能判「窗口内无事件」或「logs 通道单独失效」,**不可区分**,随 P1 一并定级。
-  - **org 级 ingest 轴不可判**:`cc_telemetry/eve_probe`@logs 锚距今 **27h44m**(末条 `2026-12-09T00:23:34.569Z`)、`cc_telemetry/probe_ccorg_metric`@metrics 约 **4.8 天**前 ⇒ 本轮 **`org_ingest = unknown`**(非绿;[[decision-0028]] §9)。
+  - **org 级 ingest 轴不可判**:`cc_telemetry/eve_probe`@logs 锚距今 **27h44m**(末条 `2026-12-09T00:23:34.569Z`)、`cc_telemetry/probe_ccorg_metric`@metrics 末条 **`2026-12-05T09:43:01.703Z(UTC)/ 17:43:01.703+08:00`**(`_timestamp=1796463781703582`;`staleMin 6901`;距本窗约 **4.8 天**)⇒ 本轮 **`org_ingest = unknown`**(非绿;[[decision-0028]] §9)。
+    - **时区标注订正(2026-12-10,两独立来源实测)**:原记 `probe_ccorg_metric` 末条 `2026-12-05T17:43:01.703Z` —— 实测该流末条 `_timestamp=1796463781703582` = **`2026-12-05T09:43:01.703Z`(UTC)**,毫秒位完全一致 ⇒ **同一时刻**;即 `17:43…Z` 是 CST(+08) 值被误加 `Z` 后缀,**原记 `17:43:01.703Z` 为时区标注错误,已订正**(非数据错误)。订正形 = `2026-12-05T09:43:01.703Z(UTC)/ 17:43:01.703+08:00`;全仓同类 `17:43:01.703Z` 写法一并订正(本轮实见处:§2.1 表 `probe_ccorg_metric` 行北京时 `17:43`,已加注 UTC 等值)。
   - **观测盲区**:eve 两腿已迁 `eve_telemetry`,而本巡检连接的 org 固定 `cc_telemetry` ⇒ **结构性看不到**;`eve_ops_tools`@logs / `eve_traces`@traces 在 `cc_telemetry` 内自 `12-08T15:49` 起零新样本属 **`expected_silent`**(迁移所致,非故障)。取数活证见 §4-8。
 - **历史错误面(近 7d,**迁移前**基线;非当前诊断依据,引用必须同写此标注)**:①`eve_traces` 3332 span = `ERROR 10 / UNSET 3321 / OK 1`,10 条 ERROR 全在 `2026-12-08T15:03–15:38Z`,类型 `ACTION_RESULT_FAILED`(`read_file` 路径不存在、`hc_send` 目标终端 `not_found`)与 `GenerationSteeredError`,**无连接/鉴权/超时/丢弃类**;②`eve_ops_tools` = `completed 8984 / failed 104 / interrupted 5 / 空 outcome 100`,失败率 **1.15%**(`interrupted` 按判例 `case-ledger:codeact/interrupt_is_not_failure` #78 **单列不混算**);③`default`@logs 近 7d **110,989 行**,非空 severity 仅 **14 行且全 INFO**,`match_all('error')` **44 行全部早于 12-09**。
 
@@ -108,6 +109,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 - logs:`eve_ops_tools` 面由 eve 工具面写入。
 - MCP 查询面:`app/agent/connections/openobserve-mcp.ts` → `http://100.64.0.4:5080/api/cc_telemetry/mcp`。
 - 取数工具:`otel_query`(七 org 枚举,**必带 streamType**:不传一律当 logs,metrics/traces 流会 400 20002);`openobserve-mcp StreamList`(org 固定 cc_telemetry)。
+- 巡检工具面(watchman):`patrol_window` / `run_script`;三修验证实况与**遗留缺陷(待改)**见 §4.1(该三项不改本节结论)。
 
 ### 3.3 各服务属主
 | 服务 | org | 接入形态 |
@@ -132,6 +134,20 @@ tags: [tracking, telemetry, openobserve, fleet]
 7. **判活性禁 `WHERE _timestamp >= ...`**:该谓词被**静默忽略**(两个不同阈值同得 2345012 全量),字符串形报 20008 ⇒ **窗口只能由 `timeRangeSec` 承载**;取回 `max(_timestamp)` 后在客户端与阈值比(见 [[decision-0028]] §8)。
 8. **本轮活证(2026-12-10 watchman 轮)**:带 `type=logs` 枚举 `cc_telemetry` 只回 **3 条**(漏流),无 type 过滤才见全 13 条 ⇒ 第 1 条再证;窗口只由 `start_time`/`end_time` 承载 ⇒ 第 7 条再证;活性只认 `_search` 的 `max(_timestamp)`,不认 `StreamList` 的 `doc_time_max` ⇒ 第 3 条再证(且本巡检连接的 org 固定 `cc_telemetry`,跨 org 判活本就不能用 StreamList,见 [[decision-0028]] §11)。
 
+### 4.1 巡检工具面三修验证通过(watchman `patrol_window` / `run_script`;2026-12-10T04:43Z 一轮全绿)
+
+> **收尾记录**:三轮修复于 `2026-12-10T04:43Z` 一轮验证全绿。本节只记实测面与遗留缺陷,**不改 §4 既有八条纪律**(第 1/3/7 条在此仅作再证)。
+
+- **`patrol_window(15)`**:logs 三流(`default` / `eve_ops_tools` / `eve_probe`)**全部 `ok:true`**,`queryFailed:[]` 空;**判级字段由 schema 探测得出**(`default`→`status`,另两流→`severity`)⇒ 「判级字段 = `status` 全域适用」为**错**,须按流 schema 取;三流窗口内 `windowRows` / `errs` / `warns` 均**实测 0**(0 ≠ 干净,见 §5.1)。
+- **metrics 8 条**:**8/8** 均带非 null `lastTs` + `staleMin`(修前 4 条 null);30d 回看窗修复生效。三锚零偏差:
+  - `token_usage` / `cost_usage` / `session_count` / `active_time_total` = `2026-12-09T18:44:27.865Z`(`staleMin 599`);
+  - `code_edit_tool_decision` / `commit_count` / `lines_of_code_count` = `2026-12-08T15:49:45.093Z`(`staleMin 2214`);
+  - `probe_ccorg_metric` = `2026-12-05T09:43:01.703Z`(`staleMin 6901`)—— 与时区订正同锚(§2.1.1)。
+  - ⇒ 三锚与 §2.1.1 逐微秒一致 ⇒ §5-8 / §5-9 的「4/7 腿到账、3 腿不可判」**未被工具面推翻**(工具面只证取数面通了,不证 producer 侧恢复)。
+- **`run_script("agent-performance.ts", ["15"])`**:`ok:true / code:0`,stdout 四行为「工具错误面 0 组 / 时长面 0 服务 / 慢事件>30s 0 条」;`scripts/patrol/` 现存 1 个脚本 `agent-performance.ts`。cwd 派生路径修复生效(修前解析到 `/Users/scripts/patrol` 报 ENOENT)。
+- **`eve_traces` 追踪面(一句)**:本轮 15min 窗 `GetLatestTraces` 回 `hits:[]`(`total:0`)⇒ **窗口空**;空只证「该窗无 span」,不证追踪链路健康(同 §5.1 判例,不作绿证)。
+- **遗留工具面缺陷(待改)**:①`streamsTotal=13` 而明细只展开 11 条(logs 3 + metrics 8),`eve_traces` / `trace_time_index` 未展开且 summary 未注明 ⇒ 文案「13 流(logs 3/metrics 8)」自相矛盾;②logs 三流只给计数、**不给 `lastTs` / `staleMin`** ⇒ 「0 行」无法区分「无事件」与「通道停写」,需与 metrics 对齐;③`agent-performance.ts` stdout 未打印所查 org / 流 / 窗口起止 ⇒ 「0 组」不可区分「真无错误」与「读错面」。
+
 ---
 
 ## 5. 已知异常与待处置(截至 2026-12-08 23:14)
@@ -147,7 +163,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 | 7 | `cc_telemetry` 13 条流窗口内全 0 行 / 0 error / 0 warn(窗 `2026-12-10T03:53:24Z`→`04:08:24Z`,上窗同形) | **空,不是干净** ⇒ 记 `degraded`/`unknown`,不得记绿 | 按 §2.1.1 逐腿对锚;先补锚(§13-7 sentinel 未落地) |
 | 8 | **CC 腿二次静默**(末条 `2026-12-09T18:44:27.865Z`):4 条 metrics 腿静默 ~9h24m;`default`@logs 末条 `12-09T08:15:06.332Z`(静默 19h53m,形状与 12-08 那次不同) | CUMULATIVE 定时导出静默 = **producer 侧停**;logs 面「窗口内无事件」与「logs 通道单独失效」不可区分 | 复验只认新样本到账;producer 侧重启/会话面归 operator/sysops,本面只记账 |
 | 9 | **4/7 腿到账、3 腿不可判**(`code_edit_tool_decision` / `commit_count` / `lines_of_code_count` 仍 `2026-12-08T15:49:45.093Z`) | 恢复期会话零 Edit/commit ⇒ 两解不可区分;**不得写已恢复**;[[decision-0028]] §13-8 ③「CC 腿到账」未过 | 待出现 Edit/commit 型会话后复验 |
-| 10 | **`org_ingest = unknown`**:锚 `eve_probe` 27h44m 过期、`probe_ccorg_metric` ≈4.8d 过期 | 轴不可判,**非绿**;`probe_ccorg_metric` 未按 [[decision-0028]] §13-7 改造为 sentinel 心跳 | sentinel 改造属代码/凭据面,待批;落地前该轴只能记 `unknown` |
+| 10 | **`org_ingest = unknown`**:锚 `eve_probe` 27h44m 过期、`probe_ccorg_metric` ≈4.8d 过期(末条 `2026-12-05T09:43:01.703Z` UTC) | 轴不可判,**非绿**;`probe_ccorg_metric` 未按 [[decision-0028]] §13-7 改造为 sentinel 心跳 | sentinel 改造属代码/凭据面,待批;落地前该轴只能记 `unknown` |
 
 ### 5.1 已证伪(勿再走这条死路;2026-12-09)
 
