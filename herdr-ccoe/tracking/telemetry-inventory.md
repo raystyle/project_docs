@@ -15,7 +15,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 
 | 属主 | org | 流数 | 活写 | 说明 |
 |---|---|---|---|---|
-| **CC(Claude Code 会话)** | `cc_telemetry`(共用) | 9 | 9 | 7 条 `claude_code_*` metrics(≈2.76GB)+ `default` logs(122MB/109,958 行)| 
+| **CC(Claude Code 会话)** | `cc_telemetry`(共用) | 9 | 9 | 7 条 `claude_code_*` metrics(≈2.76GB)+ `default` logs(122MB/109,958 行)| |
 | **eve(ccoe 主 agent)** | `cc_telemetry`(共用) | 3 | 3 | `eve_ops_tools`(logs)+ `eve_traces`(traces)+ 其 metadata 索引 |
 | 探针残留 | `cc_telemetry` | 1 | 0 | `probe_ccorg_metric`(1 doc,12-05) |
 | **overcast LLM 网关** | `llm_telemetry` | 1 | 1 | `llm_gateway_request`(logs,13.6MB/30,226 行) |
@@ -53,6 +53,13 @@ tags: [tracking, telemetry, openobserve, fleet]
 
 - **CC 遥测腿 stale since `2026-12-08T15:49:45.093Z`**:7 条 `claude_code_*` metrics 的末条 `_timestamp` **全部同一微秒 `1796744985093000`**(= `2026-12-08T15:49:45.093Z`;同微秒 = 该批为一次批量 flush,见 [[decision-0028]] §14-1);同腿 `default`@logs 末条 `2026-12-08T15:47:59.407Z`(早于 metrics 末条 **105.686s**)。
 - **eve 两腿已迁 `eve_telemetry`**:新 org 首条 `2026-12-08T16:26:33.648Z` / `2026-12-08T16:26:40.502Z`(traces / logs,序同 [[decision-0028]] §2 的 R4/R6);旧腿末条 `eve_traces`@traces `2026-12-08T15:49:50.789Z`、`eve_ops_tools`@logs `2026-12-08T15:49:51.378Z`。⇒ §2.1 表里 `eve_ops_tools` / `eve_traces` 两行 = **迁移前的历史流**,不再代表 eve 当前写入面。
+- **窗口巡检(2026-12-10 watchman 轮;本层新取数 T0 = `2026-12-10T04:08:24Z`,窗 `03:53:24Z`→`04:08:24Z`,上窗 `03:38`→`03:53` 同形)**:`cc_telemetry` org 内 **13 条流窗口内全部 0 行 / 0 error / 0 warn** ⇒ 状态记 **`degraded`/`unknown`**,**不得记绿**(空 ≠ 干净;两窗同为 0 ⇒ **非新发**)。逐腿事实:
+  - **CC 4 条 metrics 腿**(`claude_code_token_usage` / `claude_code_cost_usage` / `claude_code_session_count` / `claude_code_active_time_total`)末条 **`2026-12-09T18:44:27.865Z`**,静默约 **9h24m**;该族为 **CUMULATIVE 定时导出** ⇒ 静默 = **producer 侧停**,不能用「夜间无会话」解释。恢复后唯一生产者 = session `243a4b3f…`(`windows` / `glm-5.3[1m]`),`12-09T02:49`→`18:44` 共 **32,988 点**。
+  - **P2「4/7 腿到账」**:`claude_code_code_edit_tool_decision` / `claude_code_commit_count` / `claude_code_lines_of_code_count` 三腿末条仍 **`2026-12-08T15:49:45.093Z`**(与轮换断点逐微秒相同,见 [[decision-0028]] R3),同批另 4 腿已跑到 `12-09T18:44`。恢复期该会话零 Edit/commit 动作 ⇒「无此类事件」与「仍未验证到账」**两解不可区分** ⇒ 记「**4/7 腿到账、3 腿不可判**」,**不得写已恢复**。
+  - **`default`@logs** 末条 **`2026-12-09T08:15:06.332Z`**(静默 **19h53m**),且早于 metrics 停 **10h29m**;12-08 那次断流 logs 与 metrics 仅差 **105.686s**(本条首段;[[decision-0028]] §14-1),本次形状不同 ⇒ 只能判「窗口内无事件」或「logs 通道单独失效」,**不可区分**,随 P1 一并定级。
+  - **org 级 ingest 轴不可判**:`cc_telemetry/eve_probe`@logs 锚距今 **27h44m**(末条 `2026-12-09T00:23:34.569Z`)、`cc_telemetry/probe_ccorg_metric`@metrics 约 **4.8 天**前 ⇒ 本轮 **`org_ingest = unknown`**(非绿;[[decision-0028]] §9)。
+  - **观测盲区**:eve 两腿已迁 `eve_telemetry`,而本巡检连接的 org 固定 `cc_telemetry` ⇒ **结构性看不到**;`eve_ops_tools`@logs / `eve_traces`@traces 在 `cc_telemetry` 内自 `12-08T15:49` 起零新样本属 **`expected_silent`**(迁移所致,非故障)。取数活证见 §4-8。
+- **历史错误面(近 7d,**迁移前**基线;非当前诊断依据,引用必须同写此标注)**:①`eve_traces` 3332 span = `ERROR 10 / UNSET 3321 / OK 1`,10 条 ERROR 全在 `2026-12-08T15:03–15:38Z`,类型 `ACTION_RESULT_FAILED`(`read_file` 路径不存在、`hc_send` 目标终端 `not_found`)与 `GenerationSteeredError`,**无连接/鉴权/超时/丢弃类**;②`eve_ops_tools` = `completed 8984 / failed 104 / interrupted 5 / 空 outcome 100`,失败率 **1.15%**(`interrupted` 按判例 `case-ledger:codeact/interrupt_is_not_failure` #78 **单列不混算**);③`default`@logs 近 7d **110,989 行**,非空 severity 仅 **14 行且全 INFO**,`match_all('error')` **44 行全部早于 12-09**。
 
 ### 2.2 `llm_telemetry`(1)
 
@@ -123,6 +130,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 5. **`default` 是通用流名**:7 个 org 里 6 个有 `default`,台账/查询一律用 `org+stream+type` 三元组做键,不许裸名跨 org 混。
 6. **单一数据面不作数**:只看 traces 会得出「CC 没用过 cc_telemetry」的错结论(它写在 metrics+logs 面);只看 StreamList 会把活写流判成静默。
 7. **判活性禁 `WHERE _timestamp >= ...`**:该谓词被**静默忽略**(两个不同阈值同得 2345012 全量),字符串形报 20008 ⇒ **窗口只能由 `timeRangeSec` 承载**;取回 `max(_timestamp)` 后在客户端与阈值比(见 [[decision-0028]] §8)。
+8. **本轮活证(2026-12-10 watchman 轮)**:带 `type=logs` 枚举 `cc_telemetry` 只回 **3 条**(漏流),无 type 过滤才见全 13 条 ⇒ 第 1 条再证;窗口只由 `start_time`/`end_time` 承载 ⇒ 第 7 条再证;活性只认 `_search` 的 `max(_timestamp)`,不认 `StreamList` 的 `doc_time_max` ⇒ 第 3 条再证(且本巡检连接的 org 固定 `cc_telemetry`,跨 org 判活本就不能用 StreamList,见 [[decision-0028]] §11)。
 
 ---
 
@@ -136,12 +144,18 @@ tags: [tracking, telemetry, openobserve, fleet]
 | 4 | 4 条空壳流(metrics 父名) | 服务端结构事实 | 台账标「壳」,不清 |
 | 5 | `OTEL_LOG_USER_PROMPTS=1` / `OTEL_LOG_TOOL_DETAILS=1` | 提示词原文与工具输出进 OO = 凭据形字符串落库风险 | 建议置 0(至少 logs 面),待批 |
 | 6 | `cc_telemetry` 双属主(CC + eve) | 主 agent 已改 eve-ccoe,org 名仍是 CC 时代名 | **分立方案六步已批**(建 `eve_telemetry` / ingest 切面 / MCP URL 切 / 枚举加 eve 留 cc / 双验收含 CC 无断流 / 清 `probe_ccorg_metric`),待与重划批同窗执行;**2026-12-09 更新:`eve_telemetry` 已建,eve 两腿已迁入(见 §2.1.1)** |
+| 7 | `cc_telemetry` 13 条流窗口内全 0 行 / 0 error / 0 warn(窗 `2026-12-10T03:53:24Z`→`04:08:24Z`,上窗同形) | **空,不是干净** ⇒ 记 `degraded`/`unknown`,不得记绿 | 按 §2.1.1 逐腿对锚;先补锚(§13-7 sentinel 未落地) |
+| 8 | **CC 腿二次静默**(末条 `2026-12-09T18:44:27.865Z`):4 条 metrics 腿静默 ~9h24m;`default`@logs 末条 `12-09T08:15:06.332Z`(静默 19h53m,形状与 12-08 那次不同) | CUMULATIVE 定时导出静默 = **producer 侧停**;logs 面「窗口内无事件」与「logs 通道单独失效」不可区分 | 复验只认新样本到账;producer 侧重启/会话面归 operator/sysops,本面只记账 |
+| 9 | **4/7 腿到账、3 腿不可判**(`code_edit_tool_decision` / `commit_count` / `lines_of_code_count` 仍 `2026-12-08T15:49:45.093Z`) | 恢复期会话零 Edit/commit ⇒ 两解不可区分;**不得写已恢复**;[[decision-0028]] §13-8 ③「CC 腿到账」未过 | 待出现 Edit/commit 型会话后复验 |
+| 10 | **`org_ingest = unknown`**:锚 `eve_probe` 27h44m 过期、`probe_ccorg_metric` ≈4.8d 过期 | 轴不可判,**非绿**;`probe_ccorg_metric` 未按 [[decision-0028]] §13-7 改造为 sentinel 心跳 | sentinel 改造属代码/凭据面,待批;落地前该轴只能记 `unknown` |
 
 ### 5.1 已证伪(勿再走这条死路;2026-12-09)
 
 - **假设「org 级零摄入」→ 不成立**:`cc_telemetry/eve_probe`@logs 有 1 条 `_timestamp=2026-12-09T00:23:34.569Z` ⇒ 该 org 接受过写。**强度上限(引用时必须同写)**:`_timestamp` 是客户端事件时刻 ⇒ 只证「通道接受过写」,不证「写发生在那一刻」。
 - **假设「凭据失效」→ 不成立**:org passcode 在 OTLP 面 `POST /api/cc_telemetry/v1/logs` 带**非法 body** → **400(认证已过)**(与 root Basic 同形;`Bearer`/`Basic(passcode)` 两形 401 = 认证被拒;假口令 401 作阴性对照;`observe streams` 200)。
 - ⇒ **摄入面健康**;上述两个假设均不成立。判活请走 producer 腿末条(§2.1.1),不要拿 org 级计数当结论(依据见 [[decision-0028]] §3)。
+- **假设「窗口内 0 行 = 干净」→ 不成立(2026-12-10)**:该窗 13 条流全 0 行、0 error、0 warn,而 CC 腿末条停在 `2026-12-09T18:44:27.865Z`、`default`@logs 停在 `12-09T08:15:06.332Z` ⇒ 「全 0」是**生产面/取数面静默**,不是健康;只能记 `degraded`/`unknown`(同 [[decision-0028]] §9「两轴分开,任一轴 unknown 不许判绿」)。
+- **假设「org 级 ingest 可判」→ 本轮不成立**:判它要先有**未过期**的锚;`eve_probe` 距本窗 **27h44m**、`probe_ccorg_metric` **约 4.8 天** ⇒ 锚过期即 `unknown`。且本条的强度上限在过期锚上更弱:只证「某历史时刻通道接受过写」,不证此刻在写,**不得用来越权补绿**。
 
 ---
 
@@ -172,7 +186,7 @@ tags: [tracking, telemetry, openobserve, fleet]
 | 面 | 凭据位置 | 纪律 |
 |---|---|---|
 | 遥测 ingest | OO root / ingest header(部署面 env:`OO_ROOT_EMAIL` / `OO_ROOT_PASSWORD` / `OO_INGEST_HEADERS`) | 任何面只能引用变量,**禁止 `ps -E` / `ps eww` / `/proc/<pid>/environ` 整行输出**;取 env 只报键名 + 长度 |
-| MCP 网关 | context-gateway 侧 `.env`(`GH_MCP_BEARER_TOKEN` / `GIST_API_KEY`,明文 0600,待收金库)`;agentgateway 侧同形 | 客户端侧零认证,攻击面 = 尾网内任一进程(已按「尾网可信但服务最小暴露」基线接受) |
+| MCP 网关 | context-gateway 侧 `.env`(`GH_MCP_BEARER_TOKEN` / `GIST_API_KEY`,明文 0600,待收金库);agentgateway 侧同形 | 客户端侧零认证,攻击面 = 尾网内任一进程(已按「尾网可信但服务最小暴露」基线接受) |
 
 ## 8. 关键度分级与遥测覆盖(定位升级:本笔记 = **运维命脉面台账**,不是清点文档)
 

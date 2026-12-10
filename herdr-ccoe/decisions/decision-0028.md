@@ -267,3 +267,35 @@ CC 的"插件 env 段（endpoint / 两个 exporter）"与"ambient 认证头"是*
 
 - ☑ **采纳**（t29，2026-12-09）：按 v2 + 补充 A（H6 定义升格）/B（`consumers.json` 字段定义）/C（`rotated_at` 写入口与顺序硬约束）落盘；另 §13-7（probe 改造）、§13-8（分立验收改写）同批已批。
 - ☐ 退回（理由：）　☐ 待补（缺：§14-3 job 侧日志 / §14-5 机队登记面 / sentinel 凭据属主）
+
+## 16. 追记:watchman 轮窗口观测(2026-12-10T03:53:24Z → 04:08:24Z;+08 11:53→12:08)
+
+> **append-only**:本节只记**观测实例与状态**,不改 §1~§15 任何正文;§13-7 / §13-8 的裁项与判据原样有效,本节报的是它们的**落地实况**。
+> 取数纪律照旧:窗口只由 `timeRangeSec` / `/streams` 的 `start_time`·`end_time` 承载,活性只认 `_search` 的 `max(_timestamp)`(§8 / §11)。
+> 本窗口结论:`cc_telemetry` org 内 **13 条流全部 0 行 / 0 error / 0 warn** ⇒ 记 **`degraded`/`unknown`**,**不得记绿**(空 ≠ 干净;上窗 03:38→03:53 同为 0 ⇒ 非新发)。
+
+### 16.1 §13-7(probe 改造为 ingest sentinel)实况:未落地 ⇒ `org_ingest` 首个 `unknown` 实例
+
+- 两枚可用于 `org_ingest` 的锚**均已过期**:`cc_telemetry/eve_probe`@logs 末条 `2026-12-09T00:23:34.569Z`(距本窗 **27h44m**)、`probe_ccorg_metric`@metrics 约 **4.8 天**前。
+- 按 §9 契约,`org_ingest.state` 取值域是 `ok / reject_auth / reject_body / unknown` ⇒ 本轮如实落 **`unknown`**。**`unknown` 不是绿**(§9「两轴分开,任一轴 unknown 都不许判绿」;§10-C3「看不见 ≠ 健康」)。
+- ⇒ §13-7 的「改造为 ingest sentinel 心跳 + 显式登记进 core/excluded 枚举」仍是**未实施项**;落地前 `org_ingest` 轴**必然随锚老化漂向 unknown** —— 这不是新故障,是裁项未落地。
+- 连带:§3 / §5.1 里 `eve_probe` 的「通道接受过写」强度上限,在锚过期后**更弱**(只证某历史时刻通道接受过写),不得用来越权补绿。
+
+### 16.2 §13-8(分立六步验收判据)实况:条件③「CC 腿到账」只到 **4/7** ⇒ 整条判**未过**
+
+- 事实:4 条 CC metrics 腿(`token_usage` / `cost_usage` / `session_count` / `active_time_total`)末条 **`2026-12-09T18:44:27.865Z`**(静默约 9h24m;**CUMULATIVE 定时导出** ⇒ 静默即 producer 侧停,不用「夜间无会话」解释);另 3 腿(`code_edit_tool_decision` / `commit_count` / `lines_of_code_count`)末条仍 **`2026-12-08T15:49:45.093Z`**(与 R3 轮换断点逐微秒相同)。
+- 不可判的根:恢复期唯一生产者 session `243a4b3f…`(`windows` / `glm-5.3[1m]`;`12-09T02:49`→`18:44` 共 **32,988 点**)**零 Edit/commit 动作** ⇒「无此类事件」与「仍未验证到账」两解**不可区分**。
+- 判:按 §13-8「缺一条不算过」⇒「CC 腿到账」这一条**未完成**,分立六步验收**整体未过**;台账/回执一律写「**4/7 腿到账、3 腿不可判**」,**不得写「已恢复」**(§8 反例活证:配置写对 ≠ 恢复;三腿无新样本 = 没到账)。
+- 附带形状差:`cc_telemetry/default`@logs 末条 `2026-12-09T08:15:06.332Z`(静默 19h53m),早于 metrics 停 **10h29m**;12-08 那次两者只差 **105.686s**(§14-1),本次形状不同 ⇒ 只能判「窗口内无事件」或「logs 通道单独失效」,**不可区分**,随 P1 一并定级。
+
+### 16.3 §11 坑清单「跨 org 判活不得用 StreamList」补充实例
+
+- eve 两腿已迁 `eve_telemetry`(R6),而本巡检连接的 `StreamList` **org 固定 `cc_telemetry`** ⇒ 迁移后的 eve 面在本面**结构性看不见**;同时 `cc_telemetry` 内 `eve_ops_tools`@logs / `eve_traces`@traces 自 `12-08T15:49` 起零新样本属 **`expected_silent`**(迁移所致,非故障;记时必须带成因,不得记死流)。
+- 取数活证(同批):带 `type=logs` 枚举只回 **3 条**(漏流),无 type 过滤才见全 13 条;窗口只由 `start_time`/`end_time` 承载;活性只认 `_search` 的 `max(_timestamp)`,不认 `StreamList` 的 `doc_time_max`。⇒ §11 三行措辞不变,本批只是又一实例。
+
+### 16.4 历史错误面(近 7d,**迁移前**基线;非当前诊断依据,引用必须同写此标注)
+
+- `eve_traces`:3332 span,`ERROR 10 / UNSET 3321 / OK 1`;10 条 ERROR 全在 `2026-12-08T15:03–15:38Z`,类型 `ACTION_RESULT_FAILED`(`read_file` 路径不存在、`hc_send` 目标终端 `not_found`)与 `GenerationSteeredError`;**无连接/鉴权/超时/丢弃类**。
+- `eve_ops_tools`:`completed 8984 / failed 104 / interrupted 5 / 空 outcome 100` ⇒ 失败率 **1.15%**;`interrupted` 按判例 `case-ledger:codeact/interrupt_is_not_failure`(#78)**单列不混算**。
+- `cc_telemetry/default`@logs 近 7d **110,989 行**:非空 severity 仅 **14 行且全 INFO**;`match_all('error')` **44 行全部早于 12-09**。
+- 定级口径:上述三面**全部落在迁移断点之前**,对本轮「静默 9h24m / 19h53m」**零解释力**;只作历史基线,不得当当前诊断依据。
