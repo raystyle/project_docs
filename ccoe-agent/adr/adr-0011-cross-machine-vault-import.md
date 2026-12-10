@@ -9,7 +9,7 @@ tags: [adr, ccoe-agent, vault, sops, cross-machine, backlog, proposed]
 # ADR-0011 跨机金库取键:local scope 缺口与 import 面
 
 > **状态口径**:`proposed`。结构性诊断已在 2026-12-10 战役中实测成立;「agent 工具面补 `vault_import`」是**拟议**,**未获 owner 裁定前不得当 accepted 引用**。
-> **事实来源**:commander 2026-12-10 亲核实测(含命令与原文片段)。curator 本面**无仓访问、未复跑**;凡未复跑者在「实测 / 推断分栏」中标明来源。
+> **事实来源**:commander 2026-12-10 亲核实测(含命令与原文片段)。curator 本面无仓访问、未复跑;凡未复跑者在「实测 / 推断分栏」中标明来源。
 > **本档已修订一次**:初版 §5.1 曾误记「单收件人=现役事实」,同日由 commander 亲核推翻并更正为**3 枚收件人 + 写冻结**;沿革见 §八(不抹去错读数,保留来源与教训)。
 
 ## 一、缺口(结构性)
@@ -88,7 +88,7 @@ agent 工具面缺一枚 **`vault_import`**:
 - 不碰**删除 / 轮换 / 隔离**(owner 红线先报后动,同 ADR-0005 边界)。
 - 不把「跨机取键」做成「agent 面拿值」:ADR-0004 的**值永不过 agent 上下文**是架构级约束,本 ADR 不开口子。
 - 本次只落文档,不改源码(仓内 `scripts/` 不动)。
-- **不得以「先让导入跑通」为由删阑 / 放宽闸**(闸是承重件,判例 `vault/fail_closed_gate_is_load_bearing`)。
+- **不得以「先让导入跑通」为由删闸 / 放宽闸**(闸是承重件,判例 `vault/fail_closed_gate_is_load_bearing`)。
 
 ## 七、实测 / 推断分栏
 
@@ -114,4 +114,4 @@ agent 工具面缺一枚 **`vault_import`**:
 
 ## 关联
 
-[[ccoe-agent/adr/adr-0004-vault-three-pillars]] · [[ccoe-agent/adr/adr-0005-keeper-subagent]] · [[ccoe-agent/research/pier-vault-index]] · [[ai-ccoe/inventory/secrets]](键名登记补记) · [[ccoe-agent/devlog]] · `case-ledger` #118 / #126 / #127 / #128 / #129 / 补记(#95) · [[herdr-ccoe/decisions/decision-0032]]
+[[ccoe-agent/adr/adr-0004-vault-three-pillars]] · [[ccoe-agent/adr/adr-0005-keeper-subagent]] · [[ccoe-agent/research/pier-vault-index]] · [[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]](战役收官报告) · [[ai-ccoe/inventory/secrets]](键名登记补记) · [[ccoe-agent/devlog]] · `case-ledger` #118 / #126 / #127 / #128 / #129 / #130 / #131 / #132 / 补记(#95) · [[herdr-ccoe/decisions/decision-0032]]

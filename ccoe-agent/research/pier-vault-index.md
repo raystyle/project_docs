@@ -11,7 +11,7 @@ tags: [research, index, pier, vault, ccoe-agent, cross-reference]
 > **口径**:本页两段职责 —— ①**环境事实**(以后查现成);②**索引**(vault 面 / pier 面 / 判例面的交叉引用表)。
 > **事实来源**:commander / owner 2026-12-10 亲核实测;curator 本面无仓访问、未复跑 —— 凡未复跑者在分栏中注明。
 > **零值纪律**:只记**键名 + 长度 + 公钥前缀**,不记任何值(接 #72 / #76)。
-> **纠错记录(两次,均同源)**：①初版据 `vault_status` **单行回显**写「单收件人」→实为 **3 枚 + 写冻结**(§3.2);②同日晚据 `api_tokens` **行数**判「令牌已死」→实为**联邦对等令牌、有效**(§3.3)。两次错都是「取错面」:回显不是集合,旁表不是通道。
+> **纠错记录(两次,均同源)**:①初版据 `vault_status` **单行回显**写「单收件人」→实为 **3 枚 + 写冻结**(§3.2);②同日晚据 `api_tokens` **行数**判「令牌已死」→实为**联邦对等令牌、有效**(§3.3)。两次错都是「取错面」:回显不是集合,旁表不是通道。
 
 ## 一、Pier 服务环境事实(2026-12-10)
 
@@ -83,7 +83,7 @@ sops -d --extract '["pier_api_token"]' C:\Users\ray\.ccoe\vault.yaml
 ⇒ **3 枚 × 单 `--age` × >1 拒写闸 = mac 金库整体写冻结(任何键)**;fail-closed,盘面零改动;不是 2026-12-10 引入的偏差。
 
 - 回执口径:「被闸拒 + 盘面零改动」。原文:「拒写:/Users/ray/.ccoe/vault.yaml 的 sops 元数据含 3 枚 age recipients,本写入形只有单个 --age;重写会把 3 枚塌回 1 枚且不报错(盘面未改)」
-- 唯一正解:**补多 recipient 写入器**(闸保留);不得删阑 / 放宽闸(#129)。
+- 唯一正解:**补多 recipient 写入器**(闸保留);不得删闸 / 放宽闸(#129)。
 
 ### 3.3 `pier_api_token`:联邦对等令牌,**有效**(2026-12-10 owner 亲定)
 
@@ -119,6 +119,7 @@ sops -d --extract '["pier_api_token"]' C:\Users\ray\.ccoe\vault.yaml
 | 金库三支柱(架构宪法) | [[ccoe-agent/adr/adr-0004-vault-three-pillars]] | age/SOPS/Vault 分工、录入面四级梯队、agent 零明文 |
 | keeper 八工具 + vault_sync | [[ccoe-agent/adr/adr-0005-keeper-subagent]] | `vault_sync` 的 43 键 / 4 create 已知漂移 |
 | 跨机取键缺口 + 写冻结 + backlog | [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] | 结构面母档(§5 事实/后果;§八 修订沿革) |
+| 战役收官报告 | [[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]] | 七节 + 待验清单 + 快照指针 |
 | 判例:自定义头族 | [[herdr-ccoe/reference/case-ledger]] **#130** | `X-Pier-Peer-Token`;401 不证凭据无效 |
 | 判例:一次性显示窗口 | 同上 **#131** | 落点先于生成 |
 | 判例:台账≠另一条通道 | 同上 **#132** | `api_tokens` ≠ `peer_grants` |
@@ -143,8 +144,8 @@ sops -d --extract '["pier_api_token"]' C:\Users\ray\.ccoe\vault.yaml
 - [ ] lan-win `ccoe` 面修:①npm shim 路径;②`secrets get/list/decrypt` 缺口
 - [ ] Pier 面板端口 8000 vs 8443 对拍(§一)
 - [ ] `vault_import` 立项 —— 写入器未建前不可用(ADR-0011 §三)
-- [ ] dev 重启后复验 `vault_set` 浮层(与写冻结不互相归因)
-- [ ] 今日战役报告 —— **等 operator 快照文件落盘、 commander 另派**
+- [ ] dev 重启后复验 `vault_set` 浮层 + `pier_api` 工具(与写冻结不互相归因)
+- [x] 今日战役报告 —— [[ccoe-agent/day-2026-12-10-r8-pier-api-closeout]](快照已落盘)
 
 ## 七、实测 / 推断分栏
 
