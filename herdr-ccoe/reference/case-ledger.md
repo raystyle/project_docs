@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 124
+cases: 125
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1484,3 +1484,55 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **关联线索(只引用不展开)**: `herdr-ccoe/runbook-headscale-change.md` 的四关纪律(容器预验 / 零触碰取证)与本条「先证伪再落配置」同一族 —— 都是把不可回滚的动作挡在实测之后。
 
 **勘误(#123 · 2026-12-10,当场自查)**: #123 内部「实测/推断分栏」表中反例主机名误写为 `nope.ts.dniend.cn`,**正确形是 `nope.ts.d3fend.cn`**(与 #123 证据串第 5 条一致)。按沿革纪律不改原文正文,只补此行留痕;引用时以 `nope.ts.d3fend.cn` 为准。另:该反例的**宿主解析面未取证**——事实是「带 `--resolve` 强制指向时回 418」,不是「该名字在 DNS 里存在」;复现时勿拿「能 dig 到」当前提。
+
+### 125. `network/public_dns_to_private_ip_is_fat_and_leak_surface`
+
+**status=`active`** · observed_at=2026-12-10 · family=`DNS 唯一真源/泄漏面` · endorsed_by=`owner(2026-12-10 批)`
+
+**入账**: 2026-12-10 入账(curator 代录,owner 已批;今日 domain-alignment 战役收口的一节)
+
+**适用**: 一切 zone 内同时存在「公网记录」与「内网/tailnet 解析」两套来源的场合;一切记录值指向 RFC1918 / CGNAT 段的 DNS 盘点;一切「收敛为单一权威解析」的削赘肉动作;一切删记录后的验收设计
+
+**场景(2026-12-10 实测)**: zone `d3fend.cn` 长期同时存在两套解析来源 —— ① 阿里云公网 A 记录(`<node>.ts.d3fend.cn` 等 **15 条**,值全是 `100.64.0.0/10` CGNAT/tailnet 地址);② headscale MagicDNS(`base_domain: ts.d3fend.cn`,peer 名自动注册 + `extra_records` 显式条 **25 条**)。owner 裁定收敛为**唯一真源 = MagicDNS**。
+
+**赘肉的两条机理(实测支撑,不是推断)**
+
+1. **公网不可路由**:A 值全部是 CGNAT 段(`100.64.0.4/.5/.8...`),公网任何解析器即便拿到也打不通;实测举例 `map.ts.d3fend.cn` 曾被 1.1.1.1 / 8.8.8.8 返回私段地址 —— 属于「能查到但连不上」,即泄漏面。
+2. **双源漂移**:MagicDNS 对 `.ts.d3fend.cn` 是权威(peer 名 + extra_records),公网 A 只在客户端不走 tailnet 解析时才起作用;两边一旦不一致,排障会先怀疑网络,而真因是解析口径(例如 `getent hosts map.ts.d3fend.cn` 曾 `NO_DNS_RECORD`,而公网有 A —— 两套来源打架)。
+
+**执行(可作为模板复用)**
+
+1. 先只读全量盘点,把记录分三类:**A 类=待删**(`<x>.ts.d3fend.cn` 且 type=A)、**B 类=必保**(TXT,尤其 `_acme-challenge*`;CNAME/MX/NS/AAAA)、**C 类=保持但要报**(非 `.ts.` 子域 A:本例 `hs.d3fend.cn` / `desk` / `tc-bj` / `tc-hk` / `ali-bj` / `oob-server` / `pi-server` / `llm` 共 **8 条**)。
+2. **边界守卫**:候选里若出现控制面/网关类名字(本例预设 `hs.ts.d3fend.cn` 属「先停下回报」集合),不许顺手删。实盘结果为 **0 命中** ⇒ 边界判断成立。
+3. 逐条 delete(**一条一确认**),任一条失败即停并分开报已删/未删。
+4. 删后**权威回读 + 前后 diff**:本例 **23 → 8**,净 **−15** 恰等于 A 类条数;B 类 **0→0**;C 类 **8 条** recordId/value 逐条一致**零变化**。
+5. **双面验证**:公网侧 DoH(223.5.5.5 / 1.1.1.1)对 3 条抽样共 **6 次**查询全 `Status:3`(NXDOMAIN)且**无 Answer 段 ⇒ 无缓存残留**,不需要「待 TTL 过期」这类含糊话;tailnet 侧 MagicDNS 解析全通且**实链路正常**(`map.ts` **200**、`pier.ts` **303**)。
+6. **证书通道自证**:DNS-01 走 TXT(`_acme-challenge*`,签发期临时存在),本次 TXT 存量 **0 → 0**、零触碰;`*_` 不能被误删。
+
+**实测 / 推断分栏**
+
+| 项 | 归类 | 依据 |
+|---|---|---|
+| 公网 A **15 条**、值全在 `100.64.0.0/10` | **实测** | 阿里云记录全量只读盘点的值(照抄) |
+| MagicDNS 权威面 = peer 名自动注册 + `extra_records` **25 条** | **实测** | headscale config `base_domain: ts.d3fend.cn` + extra_records 条数 |
+| `map.ts.d3fend.cn` 曾被 1.1.1.1 / 8.8.8.8 返回私段地址 | **实测** | 公网侧 DoH 查询原文 |
+| `getent hosts map.ts.d3fend.cn` 曾 `NO_DNS_RECORD`,而公网有 A | **实测** | 客户端解析输出与公网记录并存 |
+| 删除后 **23 → 8**、净 **−15**、B 类 **0→0**、C 类 8 条 recordId/value 零变化 | **实测** | 删前删后权威回读 diff |
+| 6 次 DoH 查询全 `Status:3` 且**无 Answer 段** ⇒ 无缓存残留 | **实测** | DoH 响应原文(3 条 × 2 解析器) |
+| tailnet 侧 `map.ts` **200** / `pier.ts` **303** | **实测** | 实链路请求原文 |
+| TXT 存量 **0 → 0**(零触碰) | **实测** | 删前删后 B 类名单逐条对拍 |
+| 「公网 A 只在客户端不走 tailnet 解析时才起作用」 | **推断(机理)** | 由「MagicDNS 为权威 + 公网 A 不可路由 + 客户端 `getent` 取不到」归纳;未做「关掉 MagicDNS 后公网 A 是否被消费」的对照实验 |
+| 「新增域名只需 `extra_records` 加条 + 反代落路由,不再回公共 DNS 加 A」 | **结论(流程形,本单未复跑)** | 由收敛后的记录现状 + 既有反代路由写法推出;本单只做删,未做一次新域名新增实验 |
+
+**规则(可复用结论)**
+
+1. **公网 DNS 记录指向内网/私网/CGNAT 地址 = 纯赘肉 + 泄漏面**,且制造双源漂移;收敛为单一权威(MagicDNS)后,新增域名只需「`extra_records` 加条 + 反代落路由」,**不再回公共 DNS 加 A**。
+2. **先问「这条记录谁在用、能不能路由」,再问「要不要留」** —— 与 #110 同族:不看有几条 A,看有没有任何公网解析器能路由到它。
+3. **削赘肉三步不走捷径**:只读全量盘点分类 → 边界守卫(控制面/网关名先停下回报)→ 逐条删一条一确认;任一条失败即停,并**分开报已删/未删**,不许把半途当完成。
+4. **反面提醒**:删的是**公网面**,不是内网解析;验收必须**双面各验一次**(公网 NXDOMAIN + tailnet 解析/实链路并行),否则容易把「公网已删」误报成「解析断了」。
+5. **「无缓存残留」要有结构证据**:DoH 回 `Status:3` 且**无 Answer 段**才敢说无残留;只报「查不到」不足以区分「真 NXDOMAIN」与「解析器缓存空答」。
+6. **必保类(B 类)零触碰要留证**:B 类 `0→0`、C 类 8 条 recordId/value 逐条一致 —— 删记录类动作的验收里,**未删项的不变性**与已删项的消失同等重要。
+
+**同族**: #110(`leak/severity_by_exposure_domain`:按暴露域定级、不按值数量 —— 本条是它在 DNS 记录面的落点)、#65(`network/dns_hot_reload_window`:删记录后的窗口与换机复测;本条因 DoH 无 Answer 段而绕开该窗口问题)、#123(`verify/http_200_is_not_content_green`:单点绿不算证,须补内容判据 + 反例 —— 本条补的是第二面与未删项不变性)、#91(`verify/internal_assumption_is_itself_a_claim_to_test`:其「公网解析不到 ≠ 不可达」与本条「公网解析得到也 ≠ 可达」互为镜像)、#50(`network/exposure_claim_needs_structure_and_negative_control`:暴露面/可达性要结构事实 + 负对照)。
+
+**关联线索(只引用不展开)**: 属 2026-12-10 domain-alignment 战役收口的一节;战役总账另条落账,不在本条内混记。
