@@ -85,4 +85,4 @@ tags: [adr, vuln-db-server, airflow, docker-compose, deploy, verified]
 - 邻档同为 vuln-db 决策:[[harness-plugins/vuln-db-server/decisions/decision-funnel-model]](ADR-024)
 - ADR-025 airflow 迁 pi-server:[[harness-plugins/vuln-db-server/journal/pi-server-airflow-migration]]
 - system-lint 13 项逐项裁定基线:[[harness-plugins/audit/gov-vuln-db-server-round3-verdict-2026-12-06]]
-- 域内索引目录:[[ccoe-agent/adr/README]](ccoe-agent ADR 索引;本页属 vuln-db-server 域,不入该索引)
+- 域内索引目录:[[harness-plugins/vuln-db-server/decisions/README]](vuln-db-server 域 ADR 索引;本页 ADR-027 已收录为其中一行);域外对照 [[ccoe-agent/adr/README]](ccoe-agent 域索引,两域互不混档)
