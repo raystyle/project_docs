@@ -150,3 +150,28 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **口径定调(后续每轮沿用)**:复验只认「新样本到账/锚推进」,不认「窗口 0 行」;「空 ≠ 干净」。
 - **待办(不属于本页)**:①`patrol_window.logs[]` 补 `lastTs`/`staleMin`(根本人改代码);②连接描述 `ccoe_agent`→`cc_telemetry` 收尾;③`agent/subagents/watchman/instructions.md` 与根指令里的 `ccoe_agent org` 口径待落盘(本岗沙箱无仓访问,见巡检页 §四-3)。
 - **台账记数**:轮次级逐腿锚仍以 [[herdr-ccoe/tracking/telemetry-inventory]] §2.1.1 为真源,本页不另建数。
+
+## 2026-12-10 R8:Pier token 跨机金库同步战役(结构性缺口 + 三条判例)
+
+**问题**:token 落在 **lan-win**(`ccoe secrets set`,local scope),而 eve 运行面在 **mac**;mac 侧金库缺该键 ⇒ **跨机取一个键,存量工具里无解**。
+
+**缺口(结构,非本次 bug)**:金库是**每机一份 local scope**,彼此不同步。`vault_sync` 只有**单向「本机 SOPS 金库 → Vault KV 副本」**(`apply=false` 实测 `source=43 / drift: 4 create, 39 unchanged`,报的是本机键往 KV 补),**没有「远端机 → 本机 SOPS」的拉取面**。
+> 该 43 / 4 create 与 [[ccoe-agent/adr/adr-0005-keeper-subagent]] 「vault_sync 活体:43 键 diff 对拍(4 create:ssh_fleet/ssh_lan 四件)」**吻合** ⇒ 既有已知漂移,不是本次新增;同一现象不记两件事。
+
+**落库件(可复用)**:`scripts/vault-import-stdin.ts` —— stdin 单行 → `saveVaultEntries` 写**本机 SOPS**;零临时文件、零 argv 传值、只回 `OK <key> <- NN chars`;`--dry-run` 只报长度不写盘;短于 4 字符或含空白拒收。
+
+```bash
+<远端读取命令> | npx tsx scripts/vault-import-stdin.ts --key <keyname>
+```
+
+**三条判例已入账**([[herdr-ccoe/reference/case-ledger]]):
+
+- **#126** `tool/hc_run_has_no_env_flag_argv_eats_it` —— `hc run 0.1.23` 无 `--env`,写了就 `spawn_failed: cannot start "--env"`;正解 `/usr/bin/env` 在**程序位之后**传(`hc exec` 有 `--env`,是另一条命令)。
+- **#127** `cred/vault_entry_station_needs_env_tty_and_tsx` —— 录入台三件套:env + TTY + `npx tsx`(不能用 `node --experimental-strip-types`)。
+- **补记(#95)** `.ts` 冷载 / `.md` 热载 —— 同仓两种生效面;改 `.ts` 必须重启 dev。
+
+**在役未生效修复(派单时必看)**：`vault_set` 的 `/usr/bin/env` 形态**已入库但需 dev 重启才活**;重启前**勿派 `vault_set` 浮层**(owner 面前不会有窗口)。证据链:dev 进程 12:44:52 启动、commit b9f049a 12:46:37 落地、此后三轮仍发旧 argv、仓内无含旧形态的构建产物。
+
+**backlog(待 owner 批)**：①agent 工具面补 `vault_import`(输入=远端机+键名,远端解密→本机进程内 sops 重加密,agent 只收 chars 回执),让 custodian 可自主调用;②`saveVaultEntries` 多收件人折叠风险待验(#118);③dev 重启后复验 `vault_set` 浮层与 `vault_import` 真链路。
+
+**档案面**:[[ccoe-agent/adr/adr-0011-cross-machine-vault-import]](结构裁定 + backlog / status=**proposed**）· [[ccoe-agent/research/pier-vault-index]](Pier API 环境事实 + vault/pier 索引交叉引用)。

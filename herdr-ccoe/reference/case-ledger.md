@@ -7,7 +7,7 @@ source_hc_doc: case-ledger
 source_version: 50
 migrated_at: 2026-12-09
 migration_method: program-export(program 内读 hc doc 值 → 渲染 → 写 brainmd,零手工转抄)
-cases: 125
+cases: 127
 single_source_of_truth: 本笔记(brainmd);hc doc case-ledger 自 2026-12-09 起为冻结快照,仅留指针
 ---
 
@@ -1536,3 +1536,49 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **同族**: #110(`leak/severity_by_exposure_domain`:按暴露域定级、不按值数量 —— 本条是它在 DNS 记录面的落点)、#65(`network/dns_hot_reload_window`:删记录后的窗口与换机复测;本条因 DoH 无 Answer 段而绕开该窗口问题)、#123(`verify/http_200_is_not_content_green`:单点绿不算证,须补内容判据 + 反例 —— 本条补的是第二面与未删项不变性)、#91(`verify/internal_assumption_is_itself_a_claim_to_test`:其「公网解析不到 ≠ 不可达」与本条「公网解析得到也 ≠ 可达」互为镜像)、#50(`network/exposure_claim_needs_structure_and_negative_control`:暴露面/可达性要结构事实 + 负对照)。
 
 **关联线索(只引用不展开)**: 属 2026-12-10 domain-alignment 战役收口的一节;战役总账另条落账,不在本条内混记。
+
+### 126. `tool/hc_run_has_no_env_flag_argv_eats_it`
+
+**status=`active`** · observed_at=2026-12-10 · family=`hc 通道形` · 入账=2026-12-10(curator 代录,来源 commander 派单口述实测)
+
+**适用**: 一切用 `hc run` 起进程并要注入 env 的场合;一切「命令行里出现 `--xxx` 却报 `cannot start "--xxx"`」的排障;一切把 `hc run` 与 `hc exec` 的参数面当成同一套的假设
+
+**现象(实测，三轮逐字节相同)**: `hc run` **0.1.23** 的参数表只有 `--json` / `--name` / `--cwd` / `--on` / `--label` / `--parent` / `--no-parent` / `--no-notify` / `--outlive-parent` / `--rm` / `--keep` / `--bg` / `--timeout` —— **没有 `--env`**。写成 `hc run --bg --name X --cwd D --env K=V prog` 时,hc 把 `--env` 当成**可执行程序名** ⇒ `spawn_failed: cannot start "--env": No such file or directory (os error 2)`;三轮重试该错误串**逐字节相同**(说明是参数解析定型,不是偶发)。
+
+**正解**: env 交给 `/usr/bin/env` 在**程序位之后**传 —— `hc run --bg --name X --cwd D /usr/bin/env K=V prog args`(实测 exit 0、env 打通)。
+
+**判据形(可机读)**: ①先看 `hc run --help` 的参数表**有没有该选项**,不要在报错文本上猜;②报错是 `cannot start "<flag>"` 形 ⇒ 直接判「该 flag 被当成 argv[0]」,**不要**判成文件不存在 / 权限 / PATH 问题;③**`hc exec` 确实有 `--env`** —— 两命令参数面不同,凡说「hc 能不能注 env」必须点名是哪一条命令。
+
+**由来**: 2026-12-10 Pier token 跨机金库战役:用 `hc run --bg --name … --cwd … --env …` 起录入台,三轮都是同一条 spawn_failed;改 `/usr/bin/env` 在程序位后传即通。
+
+**同族**: #100(`tool/hc_run_is_a_template_launcher_not_a_shell`:同一条命令的「不是通用壳」性质)、#85(`hc_exec` 不默认转发 stdin:通道形差异先于命令内容)、#102(通道选对面)、#48(四元限定 —— 本条补「哪条命令」这一元)、#104(报错自带的形往往就是答案)。
+
+---
+
+### 127. `cred/vault_entry_station_needs_env_tty_and_tsx`
+
+**status=`active`** · observed_at=2026-12-10 · family=`cred/录入面` · 入账=2026-12-10(curator 代录)
+
+**适用**: 一切经 hc 通道起「人面录入台」的场合;一切复用 `scripts/vault-input-entry.ts` 类 TTY 隐藏录入脚本的场合;一切在 `.ts` 相对 import 上换用 `node --experimental-strip-types` 的尝试
+
+**现象**: 录入台(`scripts/vault-input-entry.ts`,经 hc run 起 TTY 隐藏输入,值走 **0600 临时文件回传**、custodian 读后即焚)的依赖链是**三件套,缺一即失败**:①**env 正确传入**(经 `/usr/bin/env` 在程序位后传,见 #126);②**TTY**(`promptHidden` 要有 TTY);③**`npx tsx`**(**不能**用 `node --experimental-strip-types` —— 它不认 `.ts` 相对 import)。
+
+**规则**: 这不是「脚本能不能跑」而是**执行面三条件**;派单必须三件写全,回执必须回报「走的是哪一形」。面型同 [[ccoe-agent/adr/adr-0004-vault-three-pillars]] 录入面四级梯队(级 1 TTY 隐藏录入 / 级 4 stdin 管道)。
+
+**替代形(更省条件,推荐)**: 若只是要把**远端已有的值**搬进本机金库,不必起录入台 —— 走 `scripts/vault-import-stdin.ts`(stdin 单行 → `saveVaultEntries` 写本机 SOPS;零临时文件、零 argv、只回 `OK <key> <- NN chars`;带 `--dry-run`;短于 4 字符或含空白拒收)。该形**不需要 TTY**,也不需要人手在终端前。见 [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]]。
+
+**同族**: #126(同战役的通道形)、#85(stdin 转发须显式 `-i`,否则静默写 0 字节)、#76(`cred/temp_file_is_also_a_value_sink`:0600 + 即焚 + 核无残留)、#72(值不进输出面)、#114(`vault/sops_direct_read_not_viable`:走 CLI/库面,不自拼 sops 参数)。
+
+---
+
+### 补记(#95 · 2026-12-10): `.ts` 冷载 / `.md` 热载 —— 同仓两种生效面
+
+**挂载说明**: 本条并入 #95 `deploy/live_process_may_run_code_older_than_your_edit`,**不新开平行条目** —— #95 已立「改完不重启就等于没改」,本补记只补**同仓内的文件类型分野**与**行为面证据链**,并给 #41 的装载面三类补一条 2026-12-10 实例。
+
+**事实(2026-12-10,本 dev 实例)**: dev 进程 **12:44:52** 启动;commit **b9f049a 12:46:37** 落地;此后执行面连续**三轮**仍发**旧 argv**(含 `node --experimental-strip-types`),且仓内**无**含旧形态的构建产物 ⇒ 进程内模块**只在启动时加载一次**。结论:**改 `.ts` 必须重启 dev 才生效;`.md`(指令 / SKILL)仍即时生效**。
+
+**判据形**: ①改 `.ts` 后判生效,取**行为面**(同一条派单是否仍复现旧 argv / 旧字符串),并**重复 ≥2 次**排除偶发;②**不要**把「进程启动时刻 vs 文件 mtime」当唯一判据 —— 该比法对 `.md` 会给出**假未生效**(#41 修正 / 补记#102 装载面按轮刷新),对 `.ts` 恰好给对也只是**巧合命中**,不是通用判据;③同一个仓里 `.md` 与 `.ts` 是**两种生效面**,判「生效没有」先分类文件类型(接 #41 三类装载面)。
+
+**在役未生效修复(照此口径记账,勿当已修好)**: `vault_set` 的 `/usr/bin/env` 形态**已入库但需 dev 重启才活**;重启前任何人**不要再派 `vault_set` 弹浮层** —— owner 面前不会有窗口,派单只会空等超时。这条是「改的那份 ≠ 跑的那份」作用在**修复自身**上的落点。
+
+**同族**: #95(本条母条)、#41(`load/three_face_loading_classes`:装载面三类)、补记(#102 装载面按轮刷新:mtime 不作判据)、#11(`load/ondemand_subagent_not_startup_fixed`:子面按需 spawn,与根会话长驻不同)。
