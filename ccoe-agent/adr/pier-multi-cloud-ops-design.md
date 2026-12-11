@@ -1,71 +1,77 @@
 ---
 name: pier-multi-cloud-ops-design
-title: Pier 完整公私网 PaaS 设计(ccoe_cli 能力清单 + 六云族 + Vault/SOPS 双面八 patch)——patch#8-#15 设计注 [draft 2026-12-12 凌晨]
+title: Pier 完整公私网 PaaS 设计(ccoe_cli 能力清单 + 六云族 + Vault/SOPS + 持久会话九 patch)——patch#8-#16 设计注 [draft 2026-12-12 凌晨]
 status: draft
 date: 2026-12-12
-tags: [adr, pier, tailscale, aliyun, tencent, cloudflare, aws, vault, sops, dns, mcp, paas, design]
+tags: [adr, pier, tailscale, aliyun, tencent, cloudflare, aws, vault, sops, rmux, dns, mcp, paas, design]
 ---
 
-# Pier 完整公私网 PaaS 设计(patch#8-#15)
+# Pier 完整公私网 PaaS 设计(patch#8-#16)
 
-> **触发**:owner 裁示「私网即 tailnet,内网核心+外网云主机」「我要 Pier 成为完整的公私网 PaaS」+ Vault 结合 SOPS 指令(rops 参考)。
+> **触发**:owner 裁示「私网即 tailnet,内网核心+外网云主机」「我要 Pier 成为完整的公私网 PaaS」+ Vault 结合 SOPS + russh+RMUX 持久会话层。
 > **能力真源**:herdr-ccoe ccoe_cli(24 命令 × ~90 子命令)+ ccoe-agent 十岗。
-> **状态**:设计成案(八 patch),实施排窗后 W20 线。
+> **状态**:设计成案(九 patch),实施排窗后 W20 线。
 
 ## ccoe_cli 能力清单 → Pier PaaS 化映射(核心真源)
 
-实测 `ccoe.exe` 全命令面(24 命令):host(21 子命令,主机全生命周期)/ services / fleet / secrets / ch / observe / rs / mesh / grant / panel / inventory / dist / costs。spaces/dispatch/agent/tool/runtimes/key 等 herdr 专属面不入 Pier。
+实测 `ccoe.exe` 全命令面:host(21 子命令,主机全生命周期)/ services / fleet / secrets / ch / observe / rs / mesh / grant / panel / inventory / dist / costs。herdr 专属面(spaces/dispatch/agent/tool/runtimes/key)不入 Pier。
 
-## 八 patch 蓝图
+## 九 patch 蓝图
 
 ### patch#8 tailnet 工具族(内网核心)
 
 - vendor tailscale-mcp 工具形;tailscale-rest 2.1.1(crates.io)
-- 本机 CLI + 控制面 devices/DNS/policy/keys/users;OAuth client;tier 移植
+- 本机 CLI + 控制面;OAuth client;tier 移植
 
 ### patch#9 阿里 / #10 腾讯 / #11 CF / #12 AWS(主机矩阵)
 
-- AWS:aws-sdk-rust(官方全量,EC2/Route53/SSM);CF:cloudflare-rs(已验)+Bearer;阿里:TAT spike;腾讯:TC3 自封装
+- AWS:aws-sdk-rust(官方);CF:cloudflare-rs(已验)+Bearer;阿里:TAT spike;腾讯:TC3 自封装
 - **主机 Shell 统一抽象**:SSM(AWS)/TAT(腾讯)/云助手(阿里)/tailscale SSH(内网)→ 一套工具四后端
 
 ### patch#13 DNS 五源合一
 
-- 内网 dnsmasq + tailnet MagicDNS + 阿里(hichina 现役)+ DNSPod + CF/Route53 → 一条工具族管所有域名记录
+- 内网 dnsmasq + tailnet MagicDNS + 阿里(hichina 现役)+ DNSPod + CF/Route53 → 一条工具族
 
 ### patch#14 Vault 面(vaultrs)
 
-- vaultrs 0.8(KV v1/v2、AppRole、health/policy/seal 全覆盖 fleet 用面)
-- 工具族:vault_status/kv_list/kv_get(值零回显)/kv_set(tier)/approle_list/policy_list
-- 凭据:AppRole(vault_approle_mcp_*)
-- **MCP 面红线:KV get 值不进工具输出**(只键名/版本/元数据)
+- vaultrs 0.8:KV2/AppRole/health;vault_status/kv_list/kv_get(值零回显)/kv_set/approle_list
+- 凭据:AppRole;MCP 红线:值不进工具输出
 
-### patch#15 SOPS 金库面(rops 参考,新增——Vault 结合 SOPS 指令落地)
+### patch#15 SOPS 金库面(rops)
 
-**Fleet 现状**:金库 = SOPS+age(单源 `~/.ccoe` vault,116 键,ccoe vault-core loadVaultTree/saveVaultEntries 在役);W3 SOPS 零明文已 done;W2 Vault KV/AppRole done。即:**SOPS 是静态真源金库,Vault 是动态 API 库,双库并存**。
+- rops 0.1.7 library crate(age 后端,SOPS 兼容):sops_status/list/set(stdin 值)/to_vault/from_vault
+- **SOPS=冷源(age 文件真源 116 键),Vault=热端(KV2 运行时),Pier=管道+面板**——vault_sync 推拉通道
+- = ccoe secrets 七子命令的 PaaS 化(#14+#15 合体)
 
-**rops 评估**(gibbz00/rops 0.1.7,★105,MPL-2.0):
-- 纯 Rust SOPS 替代:CLI + **library 双 crate**(crates/lib + crates/cli)
-- YAML/JSON/TOML;**age 0.11 + AWS KMS** 加密后端;aes-gcm
-- 下载量 319k(crates.io 稳定在用)
-- **限制**:无 PGP/Azure/GCP(我们不用);无 Vault 后端(SOPS 上游亦无——Vault 是运行时库,SOPS 是静态文件,正交)
+### patch#16 持久会话层(russh + rmux-sdk,新增——paste 选型入档)
 
-**选型裁定(结合指令)**:
-- **Pier 侧用 rops library**(crates/rops):金库文件加解密 = SOPS 兼容(age 后端,fleet 现役 sops 文件直接读写)
-- **Vault 结合 SOPS 的架构**:SOPS 文件(静态真源,age 加密)→ loadVaultTree 读入 → **vault_sync 推 KV2 到 Vault**(运行时分发)→ 各消费端 AppRole 拉取。即「SOPS 是冷源,Vault 是热端,Pier 是管道+面板」
-- 工具族:sops_status(金库键计数/完整性)/sops_list(键名 only)/sops_set(写面 tier,值经 stdin 零 argv)/sops_to_vault(推 KV2,值不回显)/vault_to_sops(冷备份回写)
-- 与 ccoe secrets 七子命令(status/decrypt/set/list/push/export/import)全对齐——**ccoe secrets 命令族的 PaaS 化就是 patch#14+#15 合体**
-- 安全红线同 #14:值零回显全族统一
+**rmux 评估**(Helvesec/rmux 0.11.0,★2720):
+- Rust 异步终端复用引擎,90+ tmux 命令语义,**原生 Windows**(无 WSL——fleet 有 lan-win/wrt!)
+- **rmux-sdk 0.11 crates.io**:typed SDK(create sessions/控制 panes/read output/wait_for_terminal_state)
+- 本地 daemon 架构(会话驻留宿主机);**remote access 未验证**(README 自述 "remote access has not been validated")——paste 的「SSH 隧道 + 本地 SDK 连远端 daemon」正是绕过此限制的正解,但依赖该未验证面
+- Web sharing + Claude teammate mode(遥相呼应我们的多 agent 架构)
 
-### 凭据体系终图
+**选型裁定**(paste 架构采纳+fleet 现状修正):
+- **Paste 架构采纳**:RemoteSession 抽象层(russh + rmux-sdk 双接口);模式 1(SSH 隧道→Unix socket 转发→本地 SDK 连远端 daemon)起步
+- **核心原语**:ensure_session(detached 重入)/run_and_wait(send+expect+timeout)/snapshot/断线重连(russh 重连+会话仍在——RMUX 的本质优势)
+- **fleet 现状修正**:今晚 tmux_run 工具(libtmux SSH engine 桥)已落并 dogfood 验证——patch#16 是它的** Rust 原生升级**(去 Node 依赖,入 Pier 进程),tmux_run 保留为过渡
+- **与 ccoe host 命令族对齐**:host exec/send/capture/sessions/kill 的持久会话化(21 子命令的核心块)
+- **多机批量**:连接池+标签+tokio 并发(=ccoe fleet deploy 群发的底座)
+- 审计:命令/输出/时戳落 SQLite(复用 pier.db)
+- tier:session 生命周期操作全 write 档;kill destructive+confirm
+
+**注意点**(paste 提示+补充):daemon 预部署(fleet 已有 pier-agent 分发通道);socket 权限;RMUX remote 面未验证→ spike 先行(w20 图内独立验证节点);版本锁定(0.11 wire 兼容)
+
+### PaaS 终图(公私网完整,九层)
 
 ```
-age identity(~/.ccoe,SOPS 加密真源,116 键)
-  ↕ rops(Pier 内嵌 library)
-Pier /mcp(面板+工具:status/list/set/to_vault/from_vault)
-  ↕ vaultrs
-Vault KV2(运行时热端:AppRole 消费端——mcp/s3/sops/snapshot/chdb/rustfs/oo)
-  ↕ grant 工具族
-各服务(ccoe grant 命令族 PaaS 化)
+Pier(单一控制面,内网核心 = 唯一 /mcp 端点)
+├─ 已有 17 工具(容器/栈/域/registry/系统)
+├─ #8 tailnet │ #9-12 主机矩阵四云 │ #13 DNS 五源
+├─ #14 Vault(vaultrs)│ #15 SOPS(rops)——冷热双库管道
+├─ #16 持久会话层(russh+rmux-sdk,RemoteSession 抽象)
+├─ ccoe 命令族 PaaS 化(services/fleet/inventory/grant/costs)
+└─ tier:read 默认/write 开关/destructive+confirm
 ```
 
 ## SDK 选型总表
@@ -75,26 +81,25 @@ Vault KV2(运行时热端:AppRole 消费端——mcp/s3/sops/snapshot/chdb/rustf
 | AWS | aws-sdk-rust(官方) | 直接用 |
 | Cloudflare | cloudflare-rs + Bearer | 沿用已验 |
 | Tailscale | tailscale-rest + CLI | crates.io |
-| Vault | vaultrs 0.8 | KV2/AppRole/health |
-| **SOPS** | **rops 0.1.7(library crate)** | **age 后端,SOPS 兼容,Pier 内嵌金库读写** |
-| 阿里 | spike/自封装 | 待验 |
-| 腾讯 | spike/TC3 自封装 | 待验 |
+| Vault | vaultrs 0.8 | KV2/AppRole |
+| SOPS | rops 0.1.7 library | age 后端兼容 |
+| **持久会话** | **russh + rmux-sdk 0.11** | **RemoteSession 抽象;rmux remote 面 spike 先行** |
+| 阿里/腾讯 | spike/自封装 | 待验 |
 
 ## 关键决策
 
-- 凭据全 vault(AppRole 优先),最小权,scoped 渐进
-- **值零回显全族**(SOPS 面+Vault 面 MCP 工具输出只键名/元数据)
-- tier 三级+confirm 全族统一;主机 Shell 四后端;每族 read 先行
-- **SOPS=冷源(age 文件真源),Vault=热端(KV2 运行时),Pier=管道+面板**——双库分工,不合并
+- 凭据全 vault(AppRole),值零回显全族;tier 统一;read 先行
+- SOPS=冷源/Vault=热端/Pier=管道
+- 主机 Shell 四后端统一抽象(SSM/TAT/云助手/SSH);持久会话 = rmux 升级 tmux 桥
+- tmux_run(Node/libtmux)保留过渡,Patch#16 落地后 Rust 原生替代
 
 ## 排程(W20 线,窗后)
 
-- #8 一天 / #9+10 spike / #11 半天 / #12 半天 / #13 一天 / #14 半天 / **#15 半天(rops library + vault_sync 通道已有 W2.1 实战)**
-- ccoe 命令族 PaaS 化与 patch 穿插;前置:夜窗完成
+- #8 一天 / #9+10 spike / #11 半天 / #12 半天 / #13 一天 / #14 半天 / #15 半天 / **#16 一天(含 rmux remote spike)**
+- ccoe 命令族 PaaS 化穿插;前置:夜窗完成
 
 ## 关联
 
 - [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]]
-- ccoe_cli 真源:lan-win D:\repos\herdr-ccoe\ccoe_cli;ccoe secrets 命令族先例
-- vault-core.ts(loadVaultTree/saveVaultEntries)= vault_sync 管道先例(W2.1 实战)
-- Pier fork main 5c5520c
+- ccoe_cli 真源:lan-win D:\repos\herdr-ccoe;tmux_run 工具(9a03724)过渡先例
+- vault_sync 通道(W2.1);Pier fork main 5c5520c
