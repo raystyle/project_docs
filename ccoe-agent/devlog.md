@@ -248,3 +248,13 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - 三条均**未在本面复跑** ⇒ 引用前回仓内 `docs/judgements.md` / 验收单取原文。
 - 仓内回填两件(派单外、需 commander/owner 落):①主档 §六 补「`/opt` 入保留清单」;②`docs/research/openwrt-host-onboarding.md` 顶部补一行「结论见 ADR-0012」。
 - 本单**不动** roadmap、**不动** DAG 状态、**不改** judgements 原文。
+
+## 2026-12-11 巡检归档指针(threatman 15min 轮,窗 `08:51Z`→`09:07Z` / 16:51–17:07 CST)
+
+本轮 threatman 3 条 **P2 新面孔**已归档:[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces](ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces.md)(轮次证据 + 流转)、[ccoe-agent/threat-fingerprints](ccoe-agent/threat-fingerprints.md)(**指纹判据卡**,知识层真源;后续轮次只加行/改状态)。
+
+- **三条指纹**:`coverage:telemetry-host-gap:glkvm`(指标 10/11,旁证存活 ⇒ 采集面缺口,不升 P1)· `coverage:cloud-audit-tail-stale`(`tail` 落后 2h56m / 74m ⇒ 窗口零记录=采集沉寂)· `ssh:cred-materialized-in-cmdline:registry-basic-auth`(`$(cat …)` 拼串 ⇒ 凭据落审计日志,无外联 ⇒ P2)。
+- **判例检索结论**:vault 可见 **J 码无同指纹**(J-06/J-07/J-16 均不符;J-01..J-05、J-08..J-15 真源在仓内本面未核)⇒ **不臆造 J 号**,只关联同族口径/裁定(本页前段「空≠干净」口径 + ADR-0004 第 5 条 env 注入终裁 + R8 argv 红线 + case-ledger #72/#126)。
+- **新沉淀规则**:**命令行禁拼凭据** —— 禁 `$(cat <secret-file>)` 内联,凭据只走 env / 文件通道(`ps` / shell 历史 / 审计日志三面同时留痕,三面都不受产物清理逻辑管辖)。
+- **待 owner 批(本轮未执行)**:custodian 轮换 `registry_auth_password` + 端侧同步 + 审计记录脱敏(**先脱敏后轮换**);sysops glkvm 只读核查;审计落地链健康核查。
+

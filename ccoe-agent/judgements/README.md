@@ -1,6 +1,6 @@
 ---
 name: judgements-index
-title: ccoe-agent 判例索引(vault 落档面;J-06 / J-07 已归档)
+title: ccoe-agent 判例索引(vault 落档面;J-06 / J-07 已归档;非 J 号指纹判据另立卡)
 status: active
 date: 2026-12-10
 tags: [judgement, index, ccoe-agent]
@@ -39,11 +39,13 @@ tags: [judgement, index, ccoe-agent]
 3. **判例 vs ADR 分工**:ADR = 裁定/架构(为什么这么建);判例 = 一次事故的**形状 + 判据**(下次怎么一秒认出)。两者**互链不互抄**。
 4. **不重复建档的判据**:若某判例的结论**已被现有档/ADR 完整承载**,只补指针不新建文件;#J-06 与 J-03 即此关系(同源,新层是「两次调用整组覆盖」+ ubus 判据面,故单独立档并联到 J-03)。
 5. **时点纪律**:新档写 `date`;内容变更走该档内「补记」段,不回改历史行。
+6. **非 J 号判据面不进本表**:巡检类「指纹判据」(无 J 号、不属仓内正文编号链)另立卡维护 —— 见 [[ccoe-agent/threat-fingerprints]];本表**不加非 J 行**,防与编号真源分叉。
 
 ## 关联
 
 - ADR 索引(同目录体例母本):[[ccoe-agent/adr/README]]
 - J-03 落地面:[[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]](§四 四段坑表 / §八 实测·推断分栏)
 - J-16 引用面:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](§〇.1 定性引用 / §〇.5 J-17 号预留)
+- 非 J 号指纹判据(巡检面,同族):[[ccoe-agent/threat-fingerprints]]
 - 他域判例账(不属本索引,只作同族指针):[[herdr-ccoe/reference/case-ledger]]
 - 开发过程:[[ccoe-agent/devlog]](O5 节三条判例溯源)
