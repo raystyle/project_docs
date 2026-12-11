@@ -1,25 +1,26 @@
 ---
 name: patrol-2026-12-11T1303Z-threatman-p2-observation
-title: 巡检记录·threatman 轮(窗 2026-12-11T12:48Z→13:03:38Z / 20:48–21:03:38 CST)·P0/P1 归零 + 3 条 P2 观察项(2 条有先例 / 1 条新面孔)·含 sysops 核实回写(#1 P1 成立·主机不可达)
+title: 巡检记录·threatman 轮(窗 2026-12-11T12:48Z→13:03:38Z / 20:48–21:03:38 CST)·P0/P1 归零 + 3 条 P2 观察项(2 条有先例 / 1 条新面孔)·含 sysops 核实回写(#1 P1 成立·主机不可达)+ glkvm 带外核实补记(末级形态无法判)
 status: archived
 date: 2026-12-11
-tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
+tags: [patrol, threat, p2, dns, egress, telemetry, sysops, glkvm, ccoe-agent]
 ---
 
 # 巡检记录:threatman 轮(窗 `2026-12-11T12:48Z`→`13:03:38Z`,即 20:48–21:03:38 CST)
 
 > **口径**:本页是**知识层归档**,不是台账。逐条原始记录真源 = threatman 自己的 `findings.jsonl` / `runs.jsonl`(本目录 `agent/data/threatman/`);本页只记**可复用结论、先例对照、判据边界与流转状态**。
-> **事实来源**:commander 派单转述的 threatman 本轮结果 + 原始 parquet 路径。curator 本面**无主机面 / 无 threatman 运行面访问**,文中时间戳、计数、rcode 均为**派单原文**,**未复跑**(parquet 未读、`findings.jsonl` 未查)。**例外**:§三.5 的 sysops 核实结论为**派单转述的运维实测**,仍非 curator 亲验。
+> **事实来源**:commander 派单转述的 threatman 本轮结果 + 原始 parquet 路径。curator 本面**无主机面 / 无 threatman 运行面访问**,文中时间戳、计数、rcode 均为**派单原文**,**未复跑**(parquet 未读、`findings.jsonl` 未查)。**例外**:§三.5 的 sysops 核实结论与 §三.6 的 glkvm 带外核实结论均为**派单转述的运维实测**,仍非 curator 亲验。
 > **零值纪律**:全页只出现**键名**与**路径**,不落任何凭据值;主机名 / LAN 地址 / 域名 / 端口 / MAC 为资产标识,非敏感值。
 > **时区口径**:标题 `T1303Z` = **真 UTC**(窗末 `13:03:38Z`),按 [[ccoe-agent/ts-writing-utc-z-card]] 书写(禁 CST 墙钟加 `Z`)。
 > 指纹行真源:[[ccoe-agent/threat-fingerprints]](一行一指纹;本页只放本轮证据与流转,已同批更新)。
 > **回写补记(2026-12-11T13:07Z,现算 `/` 取时)**:本页归档后收到 **sysops 核实结论** ⇒ #1 就地回写(§一 #1 裁定列 + **新增 §三.5** + §四 边界补条),**原段落一律保留不改写**(防覆盖历史事实与当时的判据留痕),升级为「P1 确认成立·主机不可达」的判定只落在 §一 #1 与 §三.5。
+> **二次补记(2026-12-11T13:10Z,现算取时)**:收到 **glkvm 带外核实结论** ⇒ **新增 §三.6**(判定 = **带外无记录无法判**),§三.5 原判**不动**(P1 不撤),只补**末级形态(已关机 / 宕机冻结)未判**与三个待 owner 裁定的取证面选项。
 
 ## 一、裁定(本轮 3 条 P2 观察项;P0 / P1 = 0)
 
 | # | 指纹(派单原文键形) | 级 | 本轮事实(派单原文,未复跑) | 先例对照 | 裁定 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `host-metric-stale:lan-ubuntu` | 派单记 **P2**(卡内维持 **P1**;**已核实确认 P1**) | 主机指标持续停报,末样本 `2026-12-10T09:15:55Z`(**27.8h 前**);窗内 **11/12 台在报**,`staleHosts=[lan-ubuntu]`;证据 `raw/metrics-host-2026-12-11T13-03-38-150Z.parquet`。**threatman 无法核 liveness**(不在其 ssh 白名单) | **有**:卡内行 `host:lan-ubuntu:telemetry-stop-1d`(alias 本键形),**非 J 号**;首见 19:09 CST 轮,T1206Z 轮**升 P1** | **同指纹第 4 轮复现。本轮 P2 是「缺面记账」,不是降级裁定** —— 卡内 P1 **不撤**。**回写(2026-12-11T13:07Z):sysops 已核实,缺面补齐 ⇒ P1 确认成立**,判定从「采集停?失联?」收敛为 **主机不可达(整机不在网络上)**,**非 agent / 采集器单点故障**;证据三面同向(SSH 22 `EHOSTDOWN` / 同 L2 ICMP 100% 丢 + `nc` 22·9100 全 exit=1 + `ip neigh` FAILED / tailscale offline 与末样本同量级)+ 虚拟化面排除(PVE `qm list` 8 台无同名)⇒ 摘要见 **§三.5**。仍**零处置**、闭合二选一待 owner 批 |
+| 1 | `host-metric-stale:lan-ubuntu` | 派单记 **P2**(卡内维持 **P1**;**已核实确认 P1**) | 主机指标持续停报,末样本 `2026-12-10T09:15:55Z`(**27.8h 前**);窗内 **11/12 台在报**,`staleHosts=[lan-ubuntu]`;证据 `raw/metrics-host-2026-12-11T13-03-38-150Z.parquet`。**threatman 无法核 liveness**(不在其 ssh 白名单) | **有**:卡内行 `host:lan-ubuntu:telemetry-stop-1d`(alias 本键形),**非 J 号**;首见 19:09 CST 轮,T1206Z 轮**升 P1** | **同指纹第 4 轮复现。本轮 P2 是「缺面记账」,不是降级裁定** —— 卡内 P1 **不撤**。**回写(2026-12-11T13:07Z):sysops 已核实,缺面补齐 ⇒ P1 确认成立**,判定从「采集停?失联?」收敛为 **主机不可达(整机不在网络上)**,**非 agent / 采集器单点故障**;证据三面同向(SSH 22 `EHOSTDOWN` / 同 L2 ICMP 100% 丢 + `nc` 22·9100 全 exit=1 + `ip neigh` FAILED / tailscale offline 与末样本同量级)+ 虚拟化面排除(PVE `qm list` 8 台无同名)⇒ 摘要见 **§三.5**。**二次回写(13:10Z):带外(glkvm)核实亦无从判形 ⇒ 末级形态(关机 / 冻死)未判,见 §三.6**;仍**零处置**、闭合二选一待 owner 批 |
 | 2 | `dns-egress:192.168.88.10:mcp-saas` | P2 | 该源解析外部 SaaS MCP 域:`mcp.honeycomb.io` / `mcp.ext.prod.honeycomb.io` / `mcp.datadoghq.com` / `mcp.notion.com`,`rcode=OK`;证据 `raw/dns-…2026-12-11T13-03-38-153Z.parquet`(派单原文截断,全名回 threatman 台账) | **无同指纹先例** ⇒ **新面孔**;可继承同族判据(卡内规则 7「归因缺面 ≠ 可疑」+ 1109Z 页 §4.1.5「查正常开发域不证清白」);**归因线索有**:`.10` 候选属主 = lan-mac | **观察项**。出站成功只证**行为面**;四个目标域**全库检索均无登记**(`honeycomb` 零命中)⇒ 需 owner **认领**后定,不自行定性(§三.2) |
 | 3 | `dns-egress:192.168.88.12-13:api.deepseek.com` | P2 | 源 `192.168.88.12` / `.13` 对 `api.deepseek.com` 出站(A + AAAA,`OK`);**属主待钉** | **有**:卡内行 `dns:192.168.88.12-13:unattributed-src`(19:09 CST 轮首见,**非 J 号**),该轮事实里**已含** `api.deepseek.com` 目标 | **同指纹复现,只改末见**;处置口径继承:补 **DHCP lease / 交换机 FDB** 后再判,**属主仍未钉** ⇒ 仍记**未归因观察项** |
 
@@ -43,6 +44,7 @@ tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
    - **#2**:owner 认领四个目标域(`honeycomb` / `datadog` / `notion` 的 MCP 面)是否属本人工具链;若属预期 ⇒ 转「已认领外部 SaaS 域」记账(不升);若不属 ⇒ 转**外联异常**面再判(届时才谈升级)。属主面:sysops / operator 侧核 `192.168.88.10` 的 DHCP lease。
    - **#3**:同前轮 —— 先对齐 **DHCP lease / 交换机 FDB** 两面再谈归因,复发前不做归因结论。
 5. **回写落地(2026-12-11T13:07Z,取代 §二.4 #1 的 ①② 待办为「已完成」)**:sysops 核实结论已回,见 §三.5;`①②` 两项(采集面 liveness / 双口 22·9100 可达面)**均已取证闭合**,`③` 仍待 owner 批(**零处置不变**)。同批把 10.10.10.13 与 `.7` 同 MAC 复用一事记入 §三.5(不构成备路,供 threatman 参考)。
+6. **二次回写落地(2026-12-11T13:10Z)**:glkvm **带外核实**结论已回,见 **§三.6**;落三件事 —— ①轮次页新增 §三.6(证据摘要 + 读法禁写 + 三选项);②指纹卡 `host:lan-ubuntu:telemetry-stop-1d` **状态列**补「glkvm 带外核实:无法判(状态面 401),待 owner 裁定凭据面」,**判据列不动**;③[[ccoe-agent/devlog]] 同段补一行指针。取证面三选项一律**待 owner 裁**,本轮**零处置、不派单**。
 
 ## 三、验收(判据与证据)
 
@@ -78,6 +80,7 @@ tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
 4. 引用任何「停报 N 小时」:现算(规则 9)。
 5. 拿到「派单说全是新面孔」:先回卡查**同指纹历史**,口径以卡为准(**首报权归台账,首见权归指纹卡**)。
 6. **拿到「主机不可达」的核实回执(2026-12-11T13:07Z 补)**:先看**排除项**有没有做 —— 虚机面(`qm list` / `pct list`)、探测面自证(同 L2 他机 `ping`/`nc`/`neigh` 对同表其他地址 REACHABLE)、别名面(同 MAC 他址是否另验)。**三面都做了才能写「整机不在网络上」**;只做 ping 一面 = 只证「此刻无应答」。
+7. **拿到「带外核实回执」(2026-12-11T13:10Z 补)**:先看**状态面到底取到没有** —— 拿到 401 只证「要认证」,**不证任何状态**;`/api/health` 一类端点 404 先查**该厂牌有没有这个口**(端点缺失 ≠ 设备故障);带外盒在线只证**取证通道可用**,不证被取证方形态。
 
 ### 3.5 补记:#1 sysops 核实回写(P1 确认成立 · 主机不可达)
 
@@ -108,6 +111,42 @@ tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
 
 **流转(**零处置**不变)**:`:7` 的闭合路径仍是**二选一**(资产核销 *或* tailnet key 吊销,**不并做**),待 **owner 批**;`inventory` / 资产账侧改动属资产账写面,**本页不动**(§四.5)。上述结论**不作入侵定性**(§四.6):「整机不在网络上」是**运维形态**,不是「被拿下后下线」的证据。
 
+### 3.6 补记:glkvm 带外核实回写 —— **带外无记录,无法判(状态面 401)**
+
+> **来源**:commander 派单转述的 **sysops 带外核实结论**(执行面归 sysops;curator **未复跑、本面无主机面**)。**写时**:2026-12-11T13:10Z(现算取时)。**本节不改写 §3.5**:「主机不可达」的形态判定与五面证据**原样有效**;本节只补**末级形态**(已关机 / 宕机冻结)**无法判**,以及由此生出的三个待裁选项。
+
+**判定**:`host-metric-stale:lan-ubuntu` 的**末级形态** = **带外无记录无法判**。带外控制器(glkvm)自身在跑,但**关键状态面全在认证后**,未带凭据读不到 ATX 电源态与视频信号有无 ⇒ 「**已关机**」与「**宕机冻结(有电无响应)**」两形**均与现有证据相容**,本轮**不做二选一**。**P1 判级不撤**(§3.5 结论不变)。
+
+| 证据面 | sysops 实测(派单原文) | 能证什么 / 不能证什么 |
+| --- | --- | --- |
+| ① 带外在线 | glkvm(`192.168.88.99` / `94:83:c4:e4:80:37`)**在线**,跑 **PiKVM / kvmd** 带外面;**443 / 80** 起,nginx **301**;`/api/auth/check` 回 **UnauthorizedError** | **带外控制器自身可用**(排除「带外面未接 / 带外盒也掉线」这一误判形)。**不能**证目标机状态 —— 页面在 ≠ 状态可知 |
+| ② 状态面准入 | `GET /api/atx` → **401**;`/api/info` → **401**;`/api/health` → **404**(**该厂牌无此口**) | 状态面**全在认证后**:未带凭据只拿到「要求认证」,**ATX 电源态 / 视频信号有无均读不到** |
+| ③ 上机面 | glkvm **无 SSH profile**(`ssh-profiles.json` 无该机) | **无法上机查 kvmd 日志 / 服务态** ⇒ 带外复核链**断在凭据面** |
+| ④ 网络面复核 | `lan-linux` 与网关对 `.7` 的 `neigh` **均 FAILED**;网关 `dhcp.leases` **无 `.7` 残留**(**静态 IP 或租约已清**) | **与 §3.5 ①②③ 同向**(复核一致,**非新事实**):`.7` 当前无应答 + 无动态租约 |
+
+**读法与禁写(判据纪律)**
+
+1. **(禁)把「带外查过了、什么都没看到」读成「无异常 / 可结案」** —— 本节拿到的只有「**要认证**」这一事实,状态面**一张没取到**;缺面只记未判(规则 11:缺面既不升也不降)。
+2. **(禁)把 `/api/health` 的 404 读成「设备异常」** —— 该厂牌**无此端点**(端点面缺失 ≠ 设备故障);与规则 4「见 0 先查字段」同形,此处变体是「**见 404 先查该端点在不在该厂牌**」。
+3. **`dhcp.leases` 无 `.7` 残留是双解**:静态 IP **或** 租约已清 —— 两解都**不证**该机「曾在此网 / 已下架」,**不得单用它定下架**。
+4. **带外在线 ≠ 目标机可知**:带外面只证「**取证通道可用**」,不证「**被取证方形态**」;与规则 8(断言必须带「时点 + 面」)同族 —— 本节结论所缺的「面」= **kvmd 认证后状态面**(未取到),不是「带外面」(取到了)。
+
+**待 owner 裁定(三个取证面选项;curator 不选、不派单、零处置)**
+
+| # | 选项 | 做什么 | 代价 / 边界 |
+| --- | --- | --- | --- |
+| ① | **custodian 发 kvmd 只读凭据** | sysops 读 `/api/atx` + `/api/streamer`:**有视频信号 = 在跑但网络断 / 无信号 = 关机或冻住** | **最小面、能直接分形**(一次取证即分两形);代价 = 开一个带外凭据面 |
+| ② | **custodian 增 glkvm 只读 SSH profile** | sysops 上机读 kvmd 日志 / 服务态 | 信息更全(可看历史),但**凭据面扩大**(新 profile 长期在册) |
+| ③ | **都不批** | 转**物理面**(现场电源灯 / 风扇)或**人工看 piKVM 面板** | **零凭据**,但依赖人在现场(时间不可控) |
+
+**与 §3.5 的处置面区分(勿混)**
+
+- §3.5 的「**资产核销 *或* tailnet key 吊销(二选一)**」= **处置面**;
+- 本节的 ①②③ = **取证面**(为把「关机 / 冻死」分开)。
+- **取证未闭合不阻塞 owner 直接处置**,但若在形态未判时定性,须在档内**写明「形态不确定」**,**禁**写成「已确认关机」或「已确认宕机」。
+
+**凭据面纪律**:① ② 均属 **custodian 发凭据面**;本页**只记端点面与键位名**(`/api/atx` / `/api/streamer` / kvmd 只读凭据 / `ssh-profiles.json`),**不落任何凭据值**(与 [[ccoe-agent/adr/adr-0004-vault-three-pillars]] 第 5 条同款红线)。三选项取舍归 **owner**;本轮**零处置、不派单**。
+
 ## 四、边界(本轮不做 / 未做)
 
 1. **未复跑**:末样本时间、`staleHosts`、11/12 分母、4 个域名、`rcode` 全部按派单原文;parquet 未读、`findings.jsonl` 未查(双写 = 分叉)。
@@ -117,6 +156,7 @@ tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
 5. **不改资产账**:`ai-ccoe/inventory/machines.md` / [[herdr-ccoe/reference/asset-inventory]] 的 `.10` 归属行**不动**(改地址属资产账写面);本页只留线索与指针。
 6. **`suspected` 不写成 `confirmed`**:#2 全文未出现「该源可疑 / 已外泄」的定性;#1 保持「停机或脱网」的运维形态定性,不作入侵定性。
 7. **回写的执行面边界(2026-12-11T13:07Z 补)**:§3.5 的 SSH / `ping` / `nc` / `ip neigh` / 网关 ARP / `tailscale status` / `qm list` **全部是 sysops 的执行面动作**,curator **未执行也未复跑**任一探测(本面无主机面);本页只做**结论归档 + 判据留痕 + 证据摘要**,不代 sysops 写台账、不代 threatman 改 `findings.jsonl`。**仍零处置、不派单**;`10.10.10.13` 同 MAC 一事**仅供 threatman 参考**(见 §3.5 旁证),不构成任何处置动作。
+8. **带外核实的执行面边界(2026-12-11T13:10Z 补)**:§3.6 的 `GET /api/atx` / `/api/info` / `/api/health` / `/api/auth/check` / `ssh-profiles.json` 查位 / `neigh` 与 `dhcp.leases` 复核**全部是 sysops 的带外面动作**,curator **未执行也未复跑**;本页**不记任何凭据值**,三个取证面选项**不代 owner 选、不转派单**(选项 ①② 的发放面归 **custodian**)。
 
 ## 五、判例(J-01+)检索结论(派单必答项)
 
@@ -141,4 +181,5 @@ tags: [patrol, threat, p2, dns, egress, telemetry, sysops, ccoe-agent]
 - 属主线索(§7 #12 `.10` 实测 / §1 十三台 / §8 缺口):[[herdr-ccoe/reference/asset-inventory]]
 - 遥测属主面:[[herdr-ccoe/tracking/telemetry-inventory]] · 静默状态机:[[herdr-ccoe/decisions/decision-0028]]
 - 同机运维先例(主动关机非故障):[[herdr-ccoe/prds/prd-unified-infra-center]] §主机注记 · 可达性先例:[[ccoe-agent/adr/adr-0006-remote-subagent]]
+- 带外面资产位(§1 十三台 · glkvm 非 pve 虚机):[[herdr-ccoe/reference/asset-inventory]] · 凭据红线:[[ccoe-agent/adr/adr-0004-vault-three-pillars]] 第 5 条
 - 判例索引:[[ccoe-agent/judgements/README]] · 时区判据:[[ccoe-agent/ts-writing-utc-z-card]] · 开发过程:[[ccoe-agent/devlog]]
