@@ -81,3 +81,40 @@ tags: [judgement, threat-case, fingerprint, attribution, audit, ssh, credread, c
 - 「先问这一行是谁写的」族:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](规则 16 探针接线 / 规则 18 基线污染)· [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](尾条对时)
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]]
 - 关联观察项(非判例):`policy:destructive-auto-approval` 升级评估 · 遥测归因腿静默(`coverage:telemetry-attr-leg-silent:eve-traces`)
+
+## 八、本轮对照记录(2026-12-11 威胁巡检制第 3 轮 `21:40Z` 档 / 派单 P2-4)
+
+> **本节只追加对照,不改上文判据 / 边界一字。**
+
+| 项 | 值 |
+| --- | --- |
+| 派单指纹 | `ssh-audit:destructive-auto:env-secret-read:2026-12-11T14:12Z` |
+| 派单形 | `destructive` 级读凭据命令(**两个键名**:`POSTGRES_PASSWORD` / `AIRFLOW_ADMIN_PASSWORD`)被 `auto` 审批**放行并执行**;**值零回显**;事件时点 `14:12Z`;上下文 = **部署校验** |
+| 对照结论 | **同事件簇命中(本条本体),第 6 现** —— 事件窗 `14:12Z` ≡ 本判例已归档窗 `14:12:13Z`–`14:14:35Z`;同键名、同档位形(`destructive` × `approval=auto` × `executed=true`)、同零回显、同作业语境(作业锚 = W13.1 生产图首跑巡检作业) |
+| 归档处置 | **不新开档、不新增事件计数**;仅本段追加对照(别名纪律 + 规则 14 补② / 规则 20) |
+| 判级 | **维持**:归因方法论面 **P2**;事件面 `credread:vuln-db-env-compose` **P3 观察项(处置零动作、轮换不需要)** |
+
+### 1. 显式标注的待决策项(本面零执行)
+
+| 项 | 状态 | 内容 / 依据 |
+| --- | --- | --- |
+| **「auto 审批是否收紧」** | **open · 待 owner 决策** | 卡行 `policy:destructive-auto-approval` **P2 open**(T1718Z 首立 → T2028Z 第 2 实例 → 本轮第 3 实例);§九 建议**升级评估**,`ssh-policy` 闸门里 `reason` 已判「含 shell 控制字符」且 `level=destructive` 仍走 `approval=auto` **放行** ⇒ **分类器与审批矩阵是两套字段**,「全拒」语义在闸门处丢失 |
+| 修复方向(未实施) | **待批** | deny 谓词**前置** + **默认最严** + `unavailable` **fail-closed**;实现属**工具面策略改动** ⇒ commander 自修改流程 + **owner 批** |
+| 同级附带缺口 | **open** | `exitCode` **未落盘** ⇒ `executed=true` 只证「被批准并执行」,**不证成功** |
+| 双轴边界 | **必守** | 本条(方法论面)/ `credread:` 行(值有没有落盘)/ `policy:destructive-auto-approval` 行(谁能不确认就执行)**三面分管,禁双记成两条事件** |
+
+### 2. 本轮新增不一致项(记待钉,**不改定性**)
+
+- **路径表述不一致**:本轮派单写作 `/home/ray/srv/vuln-db/.env`,而本判例 §一 已归档路径为 `/home/ray/repos/vuln-db-server/**/.env` 与 `docker-compose.yml`,且 §二 第 1 步已记 `/srv/vuln-db` **为空**。⇒ 两者至少一处表述失真。
+- **为何不改定性**:本判例结论(**自家作业、暴露面复核为零、无需轮换**)依据是**作业锚三面 + argv 无凭据值**,**不依赖具体路径字串**。
+- **待钉动作**(建议,本面不派单):由 sysops **只读取一次**路径存在性 / inode 对拍,或由 threatman 修正台账原串;在钉完前,**引用路径必须带「派单口径 / 归档口径」两面标注**,禁单面断言。
+- **同族提醒**:这是本域第二类「字符串漂移」实例(前一类是键形嵌时间窗,规则 20)⇒ 共同根因 = **台账字符串未受「单一规范键 / 单一路径口径」约束**;日后若再遇同类,建议升为一条**台账字符串规范**候选规则(待 commander 钉,本批不另立号)。
+
+### 3. 时间标签口径(防扣分)
+
+- 本轮派单明写「`14:12Z` **非深夜窗**」,与前期同事件的「深夜带」表述不同。⇒ **时间只定处置优先级,不入判据**(TC-05 边界 5);两轮表述不同**不构成翻案**。
+- 时区链:**规则 5 已闭合**(T1456Z 已核 `14:12Z` 为**真 UTC**,非误标)⇒ 本轮沿用,不重新质疑时区。
+
+### 4. 待补面
+
+- **无新增**:①作业锚 → ②运行形态 → ③传输形态三面已钉(§二);暴露面复核 = **零**。本轮**不重跑归因链**(同一事件已第六现,重跑只耗核实带宽)。
