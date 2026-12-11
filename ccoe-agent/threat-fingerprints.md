@@ -434,3 +434,59 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 - 判例面(只引用):[[ccoe-agent/judgements/threat-cases/README]](TC-04 规则 21 / TC-05 审批另轴)· [[ccoe-agent/judgements/README]](J-15 无档 / J-16 索引行)
 - 同事件前序:[[ccoe-agent/patrol-2026-12-11T1718Z-threatman-routine-clean]] §3.2(审批新轴)· [[ccoe-agent/patrol-2026-12-11T1303Z-threatman-p2-observation]] §三.2(DNS 首立)
 - 口径母本:[[ccoe-agent/ts-writing-utc-z-card]](规则 5)· [[ccoe-agent/patrol-2026-12-10T0652Z-telemetry-introspect]](空 ≠ 干净)
+
+## 九、W13.1 归因翻案批(2026-12-11 归档批 `21:26Z`;事件窗 `2026-12-11T14:12:13Z`–`14:14:35Z` / CST `22:12:13`–`22:14:35`)
+
+> **本节为增量挂载点**(同 §四~§八 约定):行与规则先挂本节,**判据即时生效**;待下批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本批性质**:不是新巡次,而是**同一事件簇的归因翻案批**(commander 亲验五岗交叉 + 宿主日志对拍)。前四轮(T1456Z / T1622Z / T1718Z / T2028Z)只落了「凭据读取面」,本批首次补齐**归因链终局** + **暴露面复核** + **两条判例正文**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数**。
+
+### 9.1 回写既有三行(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `credread:vuln-db-env-compose` | **2026-12-11 归因翻案批**(上一末见 T2028Z) | **P3 观察项维持;处置零动作;「无需轮换」由暴露面证据支持(非「看着像自检」)**。本批新增事实面:①事件窗收窄到 **`14:12:13Z`–`14:14:35Z`共 26 条**(`profile=lan-linux`,其中 **6 条 `destructive` × `approval=auto`**);②命令面 = `awk` / `sed` 读 `/home/ray/repos/vuln-db-server` 的 `.env` 与 `docker-compose.yml`,命中键名 `POSTGRES_PASSWORD` / `AIRFLOW_ADMIN_PASSWORD`;③**暴露面复核 = 零**:命令只做**键名 / 形态检查**,输出 `ABSENT` / 形态分类,**argv 无凭据值** ⇒ 读取面不命中、外传面无证据、值未落盘 ⇒ **轮换不需要**。**属主面已收敛(重要)**:旧「未归因 / 挂起」口径由本批作业锚**结掉** —— 终局定性 = **W13.1 生产图首跑的巡检作业**(dev 日志第 992 行 `git commit` 与 26 条行同窗咬合;in-process `4c8d70a69b9f` 创建时间 `14:12:41Z` 对拍吻合;命令内容 ↔ commit 描述一一对应)⇒ **自家作业,非入侵**;不新增事件计数(别名纪律)。**方法论归 **TC-06**;审批档位归下行,两侧分管、禁互消解** |
+| `policy:destructive-auto-approval` | **2026-12-11 归因翻案批**(上一末见 T2028Z) | **P2 维持(open);**本批建议 **升级评估**(commander 待裁)。**新增缺口细节(观察项,非判例)**:`ssh-policy` 闸门里 `reason` 已判「**含 shell 控制字符**」且 `level=destructive`,仍走 `approval=auto` **放行** ⇒ **分类器与审批矩阵是两套字段**,「**全拒**」语义在闸门处**丢失**(分类器说危险、审批矩阵没接住)。修复方向(debugman 已给出):**deny 谓词前置** + **默认最严** + **unavailable fail-closed**;实现属**工具面策略改动** ⇒ 走 **commander 自修改流程 + owner 批**,本面**零执行**。**与上行双轴分管**:上行管「值有没有落盘」,本条管「谁能不确认就执行」;**禁双记成两条事件**。 |
+| `defect:ssh-audit-test-writes-real-ledger` | **2026-12-11 归因翻案批**(上一末见 T1622Z 轮) | **closed / fixed;提交态回写** —— 修复**已提交 `c3cd7ba`**(T1622Z 轮口径「基线 `HEAD 5f1adca` → 工作区未提交」**自此作废**);隔离形 = **`mkdtemp` + `chdir` + `realpathSync`**。**存量 492 条假档案删除仍待 owner 批(数据红线)**,本面未动一行。**判例正文首立 = TC-07**(指纹行早已在 §5.2,**本批不另开行**)。 |
+
+### 9.2 新增一行(观察项,**非判例**)
+
+| 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `coverage:telemetry-attr-leg-silent:eve-traces`(alias:`attr-leg-silent:eve_traces-eve_ops_tools`) | **P2 观察项(归因能力轴,非攻击)** | **归因腿静默会自造错误假设** —— `eve_traces` / `eve_ops_tools` 迁移后 **70h+ 无数据** 时,**agent 运行面归因只能靠 dev 日志兜底**;此时得出的任何「伪造 / 篡改」类假设都缺一层证据(本批「测试伪造行」假设即诞生于此) | ①**归因腿静默 ≠ 无事件**(同「空 ≠ 干净」族);②也不得因能拿到 `dev-*.log` 就写「归因面完好」—— 两个面不同构;③修不是判据能解决的:属 `commander → operator` 面接线/迁移缺陷 | 2026-12-11(本批) | 同 | **open(待 commander → operator 面排期 / 待批)** —— 本面**零处置**;影响已量化:**吞掉一轮取证** | §9.1 / [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] §二 第 4 步 |
+
+### 9.3 规则 24(本节即生效;下批并入 §二 规则表)
+
+**规则 24 —— 归因先查作业锚,再判传输形态,最后才问属主。** 遇到「高危档位 + 凭据面 + 自家工具链」的形状,固定四序:①**作业锚**(dev 日志同窗 `git commit` / mission —— 命令内容与 commit 描述对不对得上)②**运行形态**(in-process 目录**创建时间**与审计行对拍)③**传输形态**(`ssh-pool` 等**连接复用**通道上 **认证数 ≠ 命令数**;拿认证数当命令数会直接误判「伪造行」)④**属主问询**。理由:前三序都在「自家账」里且**可枚举**,属主问询是**唯一不可枚举**的面 —— 把它放前面,否认会被误当结论(本批即因此**浪费一轮取证**,并产出一条**错误定性**)。**附带义务**:任何「认证数 ≠ 命令数」类结论必须先补传输形态证据;`sysops` 面应补「**ccoe 工具链传输形态**」知识(哪条池化复用 / 哪条一调一连接)。与规则 16(先验探针接线)/ 18(先验基线纯度)同族:都是「**先问这一行是谁写的、怎么传的,再谈它说了什么**」。首个实例 = 判例 **TC-06**。
+
+### 9.4 判例面(本批首立两条判例正文;皆不占 J 号)
+
+| 档号 | 指纹键 | 一句话 | 档 |
+| --- | --- | --- | --- |
+| **TC-06**(派单=判例 A) | `attrib:ssh-audit-destructive-credkeys` | 归因四序:作业锚 → 运行形态 → 传输形态 → 属主 | [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] |
+| **TC-07**(派单=判例 B) | `defect:ssh-audit-test-writes-real-ledger`(既有行) | 测试不许写真实账;先问这一行是谁写的,再谈它说了什么 | [[ccoe-agent/judgements/threat-cases/tc-07-audit-test-writes-real-ledger]] |
+
+- **编号口径**:派单建议「接现有序列(如 J-02/J-03)」→ 实测不可行:**`J-06` / `J-07` 已由 dev 面判例占用**([[ccoe-agent/judgements/README]] 表头两行),`J-01`~`J-05` 已映射 TC-01~TC-05 ⇒ 按 TC 库口径 3(不串号),本轮**接 `TC-06` / `TC-07`**,**不占 J 号**。
+- **索引已同批加行**:[[ccoe-agent/judgements/threat-cases/README]] 对照表 + [[ccoe-agent/judgements/README]] 映射段(加档不加行 = 索引失真)。
+
+### 9.5 下批合并 TODO(记账,防丢)
+
+1. 把 §四 1 行、§5.2 3 行、§6.2 1 行、§7.2 3 行、§8.2 1 行、**本节 9.2 1 行**并入 §一 表。
+2. 把 §一 表 `credread:vuln-db-env-compose` / `policy:destructive-auto-approval` / `defect:ssh-audit-test-writes-real-ledger` 三行的**末见 / 状态**按 §9.1 回写(判据列 / 误判边界列**一字不动**)。
+3. 把规则 16 / 17 / 18 / 19 / 21 / 22 / 23 / **24** 并入 §二 规则表,并重写页首「末次更新」行。
+4. **待批三项**:①`policy:destructive-auto-approval` 升级评估(commander 裁)②遥测归因腿修复(commander → operator 面)③存量 **492 条**假档案删除(**owner 批**,数据红线)。
+
+### 9.6 本批关联
+
+- 判例正文:[[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-07-audit-test-writes-real-ledger]]
+- 判例库索引:[[ccoe-agent/judgements/threat-cases/README]](TC-01~TC-07)
+- 同一事件簇前四轮证据页:[[ccoe-agent/patrol-2026-12-11T1708Z-threatman-routine-clean]] · [[ccoe-agent/patrol-2026-12-11T1622Z-threatman-hold-and-newfaces]] · [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] · [[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]]
+- 同族卡页(误判链两边):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](§三 R1~R4 / §六 基线污染)
+- 双轴判例(行为面 / 审批档位面):[[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]]
+- **事实来源**:本轮派单(commander 亲验五岗交叉 + 宿主日志对拍);**本批无独立 patrol 页** —— 本节只做**转记与判据沉淀**,不代取证、不重算台账计数。
+
+### 9.7 链接与号位校正(2026-12-11 同日;不改 §9.1~§9.6 正文事实)
+
+1. **链接校正**:§9.6 内 `patrol-2026-12-11T1708Z-threatman-routine-clean` 为**误写**,正确页 = [[ccoe-agent/patrol-2026-12-11T1718Z-threatman-routine-clean]](T1718Z,窗 `17:03Z`–`17:18Z`)。
+2. **号位裁定(防撞号)**:§8.4 #1 曾有「数据质量轴**是否**立 `TC-06`(`defect:chdb-host-stale:lan-win`)」的**建议**,且附条件(下轮同形再现 ⇒ 报批后立)——即**该号当时并未占用**;本批由派单直接指定归档,已占 **TC-06(归因方法论)/ TC-07(审计污染)**。⇒ 数据质量轴日后若立号,取**下一个空号(`TC-08+`)**,**不适用「先到先得」,也不回抢已落档号**(同本库口径 3)。
+3. §8.4 #1 原文**不改**(历史事实保留),**号位一律以本条为准**。

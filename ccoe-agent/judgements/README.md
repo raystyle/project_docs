@@ -58,6 +58,8 @@ tags: [judgement, index, ccoe-agent]
 
 **派单号 ↔ 档案号**:`J-01`→**TC-01** · `J-02`→**TC-02** · `J-03`→**TC-03** · `J-04`→**TC-04** · `J-05`→**TC-05**。
 
+**追加(2026-12-11 W13.1 归因翻案批)**:派单「**判例 A**」→ **TC-06** · 「**判例 B**」→ **TC-07**;两者**不占 J 号**(`J-06` / `J-07` 已由本目录 dev 面判例占用,同口径 7)。
+
 **边界(本节不破本页口径)**:
 
 1. **不进上方 J 号表** —— 威胁判例无 J 号,属「非 J 号判据面」,按本页维护口径 6 另立卡/库维护。
@@ -70,7 +72,7 @@ tags: [judgement, index, ccoe-agent]
 | 面 | 位置 |
 | --- | --- |
 | 威胁判例库索引(对照表 + 24h 去重对照流程) | [[ccoe-agent/judgements/threat-cases/README]] |
-| 判例正文 TC-01~TC-05 | `ccoe-agent/judgements/threat-cases/tc-01..tc-05` |
+| 判例正文 TC-01~TC-07 | `ccoe-agent/judgements/threat-cases/tc-01..tc-07`(TC-06 / TC-07 于 2026-12-11 W13.1 归因翻案批新增) |
 | 首轮证据页 | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] |
 
-**一句话检索法**:后续巡检要「对照先例」时,搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt`)→ 命中 TC 表或指纹卡 → 再 `find_related` 扩层;**不要在 J 号链里找威胁判例**。
+**一句话检索法**:后续巡检要「对照先例」时,搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt` / `destructive-credkeys` / `test-writes-real-ledger`)→ 命中 TC 表或指纹卡 → 再 `find_related` 扩层;**不要在 J 号链里找威胁判例**。

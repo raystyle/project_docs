@@ -11,6 +11,7 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 > **本库是什么**:威胁巡检的**判例面** —— 一条判例 = 一个「可零秒认出的指纹形状」+ 判级理由 + 升级条件。后续每轮收到 P2 发现,**先来本表对照指纹**,同指纹则只回写末见 / 状态(不新开),否则再新立。
 > **为什么不用 J-01~J-05(重要)**:仓内 `ccoe-agent/docs/judgements.md` 的 **J-01 / J-02 / J-03 已占号**(procd env / 自签 TLS / openwrt 三坑族),J-06 / J-07 已在 vault 落档,J-16 已占、J-17 号码记载不一致待 owner 钉。**若把威胁判例也叫 J-01~J-05,索引会与编号真源直接冲突**(两份不同的 J-01) ⇒ 本库用 **`TC-`(Threat Case)** 命名空间,**不与仓内 J 号串号**;派单号映射见下表。
 > **派单号 ↔ 档案号映射**:派单 `J-01` → **TC-01** · `J-02` → **TC-02** · `J-03` → **TC-03** · `J-04` → **TC-04** · `J-05` → **TC-05**。回单 / 台账引用派单号时可以写「J-0x(=TC-0x)」,**但卡面与本库正文一律用 TC**。
+> **追加映射(2026-12-11 W13.1 归因翻案批)**:派单「**判例 A**」→ **TC-06** · 「**判例 B**」→ **TC-07**。**两者均不占 J 号** —— `J-06` / `J-07` 已由 dev 面判例占用([[ccoe-agent/judgements/README]]),本库按口径 3 只做 vault 面落档。
 > **与判据卡分工**:[[ccoe-agent/threat-fingerprints]] = **指纹行**(一行一指纹,含状态与末见);本库 = **判例正文**(一次事故的形状 + 判据 + 升级条件)。**互链不互抄**:本库不记计数与时间序列,卡面不重复正文。
 > **零值纪律**:全库只出**键名 / 路径 / 资产标识 / 计数**,不落任何凭据值。
 
@@ -23,15 +24,17 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 | **TC-03**(派单 J-03) | `cloud:native-audit-not-wired`(既有卡行,别名 `cov-cloud-local-only`) | 云面**无落地记录 ≠ 云上无动作**;原生审计 API 未接入时只能写「无落地记录」 | P2(待升级观察项) | owner 批接线;accesskey / 安全组 / 根账号登录在未接线面 ⇒ 不可判 | 2026-12-11 第 1 轮(同卡行首见更早) | [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] |
 | **TC-04**(派单 J-04) | `policy:autograde-needs-review`(**本库首立**) | **引擎自动判级先过两校**:①聚合范围是否定窗 ②失败是否护栏拒绝类;任一命中 ⇒ 不采纳、人工压 P2 | P2 | 护栏拒绝转绕过/提权成功、非内部 agent 源、叠凭据面 ⇒ P1 | 2026-12-11 第 1 轮 | [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] |
 | **TC-05**(派单 J-05) | `maint:netdiag-wrt`(**本库首立**) | 诊断类 `destructive` 命令先看**三无**(无外联 / 无写入 / 无凭据读取)+ 同线索 ⇒ P2 留观;审批档位另轴分管 | P2 | 目标外扩 / 伴随写动作 / 叠凭据面 ⇒ **硬升 P1** | 2026-12-11 第 1 轮(事件窗 `17:22Z`–`18:13Z`) | [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] |
+| **TC-06**(派单=判例 A) | `attrib:ssh-audit-destructive-credkeys`(**本库首立**) | 「`destructive` + `approval=auto` + 凭据键名」形态**先查作业锚**:①dev 日志**同窗 `git commit` / mission** ②in-process 目录**创建时间**对拍 ③sshd 认证数(须先判**传输形态**:`ssh-pool` 复用下**认证数 ≠ 命令数**)④**才**问属主 | P2(归因方法论面,非事件) | 作业锚找不到 / 时间或内容对不上 · argv 或输出面出凭据值 · 目标超出自家仓 ⇒ 升 P1 转取证;凡以「认证数≠命令数」下的结论必须补传输形态证据 | 2026-12-11(事件窗 `14:12:13Z`–`14:14:35Z`;归档批 `21:26Z`) | [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] |
+| **TC-07**(派单=判例 B) | `defect:ssh-audit-test-writes-real-ledger`(既有卡行,本条**判例正文首立**) | **测试不许写真实账**:账里混入非产线 `profile`(`test-host` / `t2`)行 ⇒ 行数与增量失效,只认**尾条对时**;修法在**写入侧**(`mkdtemp` + `chdir` + `realpathSync`),不在判据侧 | P2(工程缺陷轴,非攻击) | 为适配脏账而改判据 / 放阈 · 存量假行删除未批即执行(**数据红线**)⇒ 不得动 | 2026-12-11(T1622Z 轮卡行首立) | [[ccoe-agent/judgements/threat-cases/tc-07-audit-test-writes-real-ledger]] |
 
 ## 二、对照流程(第 2 轮起必走)
 
 1. **取指纹** —— 新 P2 发现先写成**规范键 `类:主体`**(无时间戳 / 无窗次 / 无日期,判据卡规则 20)。
 2. **对照本表** —— 命中已有行的 **指纹键或别名** ⇒ **同指纹**:只回写卡面 `末见` / 状态列,给派单一条「同先例」引用;**24h 去重内不新开档、不新增事件计数**。
-3. **未命中** ⇒ 先查卡面是否已有同实质但不同键形(别名纪律,规则 14 补②);仍无 ⇒ 报 commander 批后新立 **TC-06+**(取下一个空号)。
+3. **未命中** ⇒ 先查卡面是否已有同实质但不同键形(别名纪律,规则 14 补②);仍无 ⇒ 报 commander 批后新立 **TC-08+**(取下一个空号)。
 4. **升级 / 降级** —— 只能由**新增证据**驱动(规则 11 反向不适用);缺面只记未判,不改级别。升级回写该 TC 档的「补记」段 + 卡面状态列。
 
-**一句话检索法**:`brainmd_search_notes` 搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt`)→ 命中本表或卡面 → 再 `find_related` 扩层。
+**一句话检索法**:`brainmd_search_notes` 搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt` / `destructive-credkeys` / `test-writes-real-ledger`)→ 命中本表或卡面 → 再 `find_related` 扩层。
 
 ## 三、维护口径
 
@@ -45,10 +48,14 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 
 - TC-01 / TC-03 的指纹行在卡面**已有更早首见**(非本轮新立)⇒ 引用「首见」时按卡面,不按本库立档日。
 - 本库目前**只覆盖威胁巡检三路**;凭据面 / 入侵取证面后续另派。
+- **TC-06 / TC-07(本轮新增)的两个口径缺口**:①TC-06 是**方法论判例**,不挂事件计数,与卡行 `credread:*` / `policy:destructive-auto-approval` 是「方法 / 事件」关系(禁互相当事件重数);②TC-07 的卡行**早已存在**,本条只补判例正文 + 提交态(`c3cd7ba`),不另开指纹行。
+- **待 commander / owner 批面**(非判例,卡面 §九 记账):`policy:destructive-auto-approval` **升级评估** · 遥测归因腿静默 · 存量 **492 条**假档案删除。
 
 ## 关联
 
-- 指纹判据卡(真源):[[ccoe-agent/threat-fingerprints]](§七 = 威胁巡检制第 1 轮归档批)
+- 指纹判据卡(真源):[[ccoe-agent/threat-fingerprints]](§七 = 威胁巡检制第 1 轮归档批;**§八 = 第 2 轮**;**§九 = W13.1 归因翻案批**:规则 24 + TC-06 / TC-07 指针)
 - 轮次证据页(首轮):[[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]]
+- 轮次证据页(第 2 轮):[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]]
 - 判例索引(dev 面 J 号):[[ccoe-agent/judgements/README]](**J 号真源在仓内,本库不串号**)
-- 同族卡页(TC-02 继承其先验):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]]
+- 同族卡页(TC-02 / TC-07 继承其先验):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]]
+- **TC-06 / TC-07 的事实来源**:本轮威胁巡检派单(commander 亲验五岗交叉 + 宿主日志对拍回执;**本轮该事件**无独立 patrol 页 —— 证据面以上游回执为准,本库不代取证)
