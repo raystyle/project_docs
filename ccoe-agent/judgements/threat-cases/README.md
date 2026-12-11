@@ -20,14 +20,14 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 | --- | --- | --- | --- | --- | --- | --- |
 | **TC-01**(派单 J-01) | `host:lan-ubuntu:telemetry-stop-1d`(既有卡行) | 主机级遥测缺失**先找属主排障痕迹**;有痕迹只抑制攻击定性、**不撤销既有级别**;未恢复前**按盲窗计** | **派单面 P2 观察** / **卡面 P1 维持**(两面并记) | 痕迹之外出现出站/横向/凭据面证据 ⇒ 升事件面;恢复只认 `ops.metrics_host` 补齐 | 2026-12-11 第 1 轮 | [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] |
 | **TC-02**(派单 J-02) | `coverage:ssh-audit-tail-stale`(**本库首立**) | 审计 JSONL **尾条对时**:尾条落后于窗末墙钟 ⇒ 盲窗,**只能写「无记录」不得写「无异常」** | P2(数据面能力) | 尾条跟上但窗内有调用仍零落账(真盲窗)→ 派 debugman;盲窗期叠外部迹证 → P1 | 2026-12-11 第 1 轮 | [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] |
-| **TC-03**(派单 J-03) | `cloud:native-audit-not-wired`(既有卡行,别名 `cov-cloud-local-only`) | 云面**无落地记录 ≠ 云上无动作**;原生审计 API 未接入时只能写「无落地记录」 | P2(待升级观察项) | owner 批接线;accesskey/安全组/根账号登录在未接线面 ⇒ 不可判 | 2026-12-11 第 1 轮(同卡行首见更早) | [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] |
+| **TC-03**(派单 J-03) | `cloud:native-audit-not-wired`(既有卡行,别名 `cov-cloud-local-only`) | 云面**无落地记录 ≠ 云上无动作**;原生审计 API 未接入时只能写「无落地记录」 | P2(待升级观察项) | owner 批接线;accesskey / 安全组 / 根账号登录在未接线面 ⇒ 不可判 | 2026-12-11 第 1 轮(同卡行首见更早) | [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] |
 | **TC-04**(派单 J-04) | `policy:autograde-needs-review`(**本库首立**) | **引擎自动判级先过两校**:①聚合范围是否定窗 ②失败是否护栏拒绝类;任一命中 ⇒ 不采纳、人工压 P2 | P2 | 护栏拒绝转绕过/提权成功、非内部 agent 源、叠凭据面 ⇒ P1 | 2026-12-11 第 1 轮 | [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] |
-| **TC-05**(派单 J-05) | `maint:netdiag-wrt`(**本库首立**) | 诊断类 `destructive` 命令先看**三无**(无外联/无写入/无凭据读取)+ 同线索 ⇒ P2 留观;审批档位另轴分管 | P2 | 目标外扇 / 伴随写动作 / 叠凭据面 ⇒ **硬升 P1** | 2026-12-11 第 1 轮(事件窗 `17:22Z`–`18:13Z`) | [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] |
+| **TC-05**(派单 J-05) | `maint:netdiag-wrt`(**本库首立**) | 诊断类 `destructive` 命令先看**三无**(无外联 / 无写入 / 无凭据读取)+ 同线索 ⇒ P2 留观;审批档位另轴分管 | P2 | 目标外扩 / 伴随写动作 / 叠凭据面 ⇒ **硬升 P1** | 2026-12-11 第 1 轮(事件窗 `17:22Z`–`18:13Z`) | [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] |
 
 ## 二、对照流程(第 2 轮起必走)
 
 1. **取指纹** —— 新 P2 发现先写成**规范键 `类:主体`**(无时间戳 / 无窗次 / 无日期,判据卡规则 20)。
-2. **对照本表** —— 命中已有行的 **指纹键或别名** ⇒ **同指纹**:只回写卡面 `末见` / 状态列 + 给派单一条「同先例「引用,24h 去重内**不新开档、不新增事件计数**。
+2. **对照本表** —— 命中已有行的 **指纹键或别名** ⇒ **同指纹**:只回写卡面 `末见` / 状态列,给派单一条「同先例」引用;**24h 去重内不新开档、不新增事件计数**。
 3. **未命中** ⇒ 先查卡面是否已有同实质但不同键形(别名纪律,规则 14 补②);仍无 ⇒ 报 commander 批后新立 **TC-06+**(取下一个空号)。
 4. **升级 / 降级** —— 只能由**新增证据**驱动(规则 11 反向不适用);缺面只记未判,不改级别。升级回写该 TC 档的「补记」段 + 卡面状态列。
 
@@ -51,4 +51,4 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 指纹判据卡(真源):[[ccoe-agent/threat-fingerprints]](§七 = 威胁巡检制第 1 轮归档批)
 - 轮次证据页(首轮):[[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]]
 - 判例索引(dev 面 J 号):[[ccoe-agent/judgements/README]](**J 号真源在仓内,本库不串号**)
-- 同族卡:@[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](TC-02 继承其先验)
+- 同族卡页(TC-02 继承其先验):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]]
