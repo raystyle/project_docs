@@ -1,8 +1,8 @@
 ---
 name: adr-index
-title: ccoe-agent ADR 索引(ADR-0001..0012)
+title: ccoe-agent ADR 索引(ADR-0001..0013)
 status: active
-date: 2026-12-10
+date: 2026-12-11
 tags: [adr, index, ccoe-agent, accepted]
 ---
 
@@ -27,13 +27,15 @@ tags: [adr, index, ccoe-agent, accepted]
 | 0010 | [[ccoe-agent/adr/adr-0010-selfmodify-constrained]] | 约束自修改工具(只许工具改 `agent/` 文件) | accepted | 2026-12-10 | —(见原文) |
 | 0011 | [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] | 跨机金库取键:每机 local scope 缺口与 import 面 | **proposed** | 2026-12-10 | —(见原文) |
 | 0012 | [[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]] | OpenWrt / ImmortalWrt 主机纳管 = 3+1 混合形 | accepted | 2026-12-10 | **容器面 compose 自治**(Pier 不 deploy)、**注册面只读**、**九写面 403**、**日志通道暂不开** |
+| 0013 | [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]] | 编排引擎 `mission_run` workflow(拓扑波次机械编排 + `ctx.agent()` 派单)——设计注 | **proposed** | 2026-12-11 | **设计承诺先行、实现等闸**:J-16(生产形 workflow 持久层:持存/读写/回放)未定性前只做设计、不写实现、不切默认;试运行过才谈切默认 |
 
 ## 索引外口径
 
 - **0011 是 proposed**:跨机 import 面仍是 backlog,未获 owner 裁定前不得当 accepted 引用。
+- **0013 是 proposed 且是「设计注」**:W19 前置件。其 §五 三段闸 = J-16 定性 → 试运行 → 切默认;**J-16 在 vault 面无档**(J 系正文真源在仓内 `docs/judgements.md`),引用时不得当已立判例。
 - **0012 的主档在仓内**:`ccoe-agent/docs/adr/openwrt-host-onboarding.md`(untracked);方案全文见仓内 `docs/research/openwrt-host-onboarding.md`,结论见 ADR-0012。
 - 索引行只写「编号/标题/状态/一句结论」;**裁定细节、验收用例、边界一律回原文**,不在索引页复述。
 
 ## 关联
 
-[[ccoe-agent/devlog]] · [[ccoe-agent/backlog-vault-gaps-2026-12-10]] · [[herdr-ccoe/decisions/README]](他域的同类索引,分工不同)
+[[ccoe-agent/devlog]] · [[ccoe-agent/backlog-vault-gaps-2026-12-10]] · [[ccoe-agent/judgements/README]] · [[herdr-ccoe/decisions/README]](他域的同类索引,分工不同)
