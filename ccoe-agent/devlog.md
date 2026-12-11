@@ -449,3 +449,22 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **② 别名对齐**:`credread:vuln-db-env-compose` ↔ 台账 `ssh:secret-parse:vuln-db-env`(`lastSeen 14:29:20Z`,**早于本轮首报**)**同实质、互为别名** ⇒ 卡行只入一行、不双记;上批「新指纹无先例」收窄为「**卡面首立 / 台账面非首次观察**」。
 - **③ 六面同向**:sysops 五面 + 台账先验 `net:10.10.10.13:same-mac-20-1e-88-3c-d9-c6`(`observe` 级,`lastSeen 10:18:26Z`)= **六面同向**,指向**网段漂移 / 离线两形**;先验 `observe` 级不证可达 ⇒ **形态仍未判、P1 不降**,处置三选一 + 连通性确认待 **owner 人面**。
 - **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] **§七(闭卡批)** · 指纹卡 [[ccoe-agent/threat-fingerprints]](覆盖缺口行 **closed** + credread 行加别名与误判边界 ⑥ + host 行六面同向与边界 ⑦ + 规则 13/14/15 各补一句)· 本段。
+
+## 2026-12-11 巡检归档指针(threatman 轮,窗 `16:06Z`→`16:22Z` / CST **2026-12-12** 00:06–00:22;run `hunt-2026-12-11T16-21-48-466Z`)
+
+本轮结论已单独成页:[[ccoe-agent/patrol-2026-12-11T1622Z-threatman-hold-and-newfaces]];指纹判据同批更新:[[ccoe-agent/threat-fingerprints]] §五(增量挂载点)。
+
+- **轮次结论**:台账新增 **5 条**(派单口径);三路覆盖 = 遥测 **11/12** 主机在报(缺 `lan-ubuntu`)/ `nsm.flows` **单面未覆盖**(窗内无行)/ 云审计 **0 条** / 本地审计 **0 条**(两处「0」只在已接线面 × 本窗成立,空 ≠ 干净)。
+- **P1 两条 → 均维持,零处置**:
+  - `credread:vuln-db-env-compose` **维持 P3** —— commander 自查补证:审计行只输出 `len` / `sha8` / 形态分类(`LITERAL` / `ENVREF`),**无明文值** ⇒ 读取面不命中、值从未落盘 ⇒ **泄露面不存在、轮换不需要**;同窗前后有 `ls` / `grep` 键名级 / `docker ps` 组成的**系统性点位盘点形态**,`cloud-audit` 同窗有 `sysops:inventory:scanNodeListen` 但无工单锚定 ⇒ 属主仍「未归因,形似部署位点检」;读取方归属 sysops 待办**继续挂起**。
+  - `host:lan-ubuntu:telemetry-stop-1d` **维持 P1** —— `L2` + `tailnet` **双面静默** / `qm list` 无对应 ⇒ **物理机** / MAC `20:1e:88:3c:d9:c6` / 末样本 `2026-12-10T09:16Z` 突发消失**无优雅停机** ⇒ **掉电·硬挂概率最高**;恢复 = 带外 glkvm KVM 或现场查 PSU,**待 owner 人工决策,agent 不自治重启**。
+- **新增 2 条 P2 卡行**①`ssh:setfacl:home-traversal`(`05:22:44Z`,**dry-run 未执行** ⇒ 零变更;授权面改写先分执行面 / 语义面 / 后续面三题,缺面只记未判)②`dns:high-entropy-label:baseline-pending`(`a5a0de4e3add4334.vercel-dns-013.com` 由 `lan-mac` 发起、同源并发 `ai-gateway.vercel.sh`;当前判 **vercel 托管委派、非 C2**,**7 天基线待建不结案**)。
+- **本轮新知识:审计账测试污染 → 已升为缺陷行**`defect:ssh-audit-test-writes-real-ledger`(**P2 / closed-fixed**)
+  - 事实:`ssh-audit` JSONL 混入 `profile=test-host` / `t2` 测试行(当日 **492 条**,往日累计未清);根因 = `agent/lib/ssh-audit.test.ts` 直写真实审计账(`process.cwd()` 路径)。
+  - 修复:测试改 `mkdtemp` 临时目录隔离(`chdir` + `realpathSync`);**3/3 · 全量 90/90 · typecheck 绿**;基线 `HEAD 5f1adca` → 工作区**未提交**。**存量 492 条假档案删除待 owner 批**(数据红线,未动一行)。
+  - **误导链**:该污染曾误导 threatman 的「audit writer 滞后」判断 —— 基线被灌水 + 事件驱动静默被误读为卡死。**判别法**:writer 实际健康 = **尾条持续推进**;事件驱动文件在低流量窗口不涨属正常。
+  - 已同批写入判例卡:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]] **§六**(列为本族误报的**第二个独立源**,与「探针错位」并列、不合并)。
+- **新增可复用规则**:**规则 17**(同窗同形命令簇先认作业形态:多点位盘点 ≠ 孤立读取事件)·**规则 18**(基线被污染时先验基线再判链路:行数与增量在账脏时既不能证活也不能证死,只认尾条对时)。
+- **观察项(未实施,改动需批)**:writer 加 **60s 心跳行**(让「静默 vs 卡死」可判别)· ssh-audit **14 日轮转容量告警** · sysops profile **缺 `lan-mac`(`192.168.88.10`)条目** ⇒ 本机文件面只能走 operator / herdr 本机窗口。
+- **归档面记账(防丢)**:指纹卡本批走**增量挂载**(§五),`§一` 两行的**末见单元格回写** + `§四` 行并入 `§一` 表 + `§二` 规则表并入 16/17/18 + 页首「末次更新」行 —— 合计四项已写进卡 **§5.4 下批 TODO**(本批不做整页重写,避开长表搬运出错)。
+- **凭据红线**:全段只出键名 / 路径 / 资产标识,零值。
