@@ -118,3 +118,14 @@ tags: [patrol, threat, p2, host-telemetry, credential, approval-policy, coverage
 - 裁定面:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](§〇.5 J-17 预留 / §〇.6 rev-3)
 - 资产 / 归因面:[[herdr-ccoe/reference/asset-inventory]] §1 十三台 · 同族判例账:[[herdr-ccoe/reference/case-ledger]]
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 补记(2026-12-11:台账键形核对回执)·跨键合并 + 双计实锤
+
+> 事实 = commander 转述的 threatman 台账回执(`state.json` 不直读);本面**未读台账、未复跑**。
+
+- **§五 #1 跟踪点回写**:**双计已实锤**(不再是风险假设)。同一 `14:12`–`14:13Z` 事件簇 = 知识层 **1** 份(本页 §一 #2 / 卡行 `credread:vuln-db-env-compose`)+ 台账面 **2** 键(`ssh:secret-parse:vuln-db-env` 旧形 · `cred-read-cluster:vuln-db.env:2212CST` 本轮新键)= **3 份记录、2 套键形**。根因 = **键形分裂**(卡形无时间戳 vs 台账形嵌 `2212CST`),**非丢条**。
+- **关键读法校正**:台账 `suppressed=0` **不得**读作「本轮无复现 / 去重干净」—— 键内嵌时间窗 ⇒ 每轮天然成新键 ⇒ **去重面结构上永不命中**;`suppressed=0` 是**键形缺陷的特征读法**。
+- **合并已落**(档案侧):两键已作**别名**挂入卡行(不新开行、不计新事件);首见保留(`credread` = T1456Z;`host` = 19:09 CST 轮),`lastSeen` 刷新到 **T1718Z**。映射表见 [[ccoe-agent/threat-fingerprints]] **§6.6.2**。
+- **新规则**:**规则 20 —— 跨台账指纹必须单一规范键形 `类:主体`,禁嵌时间窗/日期/轮次;台账侧键形作别名,由档案侧维护映射;键形分裂 ⇒ 同事件合并、保留首见、只刷 `lastSeen`**。**先以规则落、不立 J 号**(J-17 号位待 owner 钉)。
+- **实体基线补入卡行**(供 sysops 对拍):末样本 `2026-12-10T09:15:55Z`(= CST 2026-12-10 17:15:55);停报本窗末现算 **32h02m**(回执「停约 32.1h」同量级);**停报前样本量 `757,960`** ⇒ **有量、非从未上报** ⇒ 停报是**状态跳变**,采集面 / 主机面两形仍均相容 ⇒ **P1 维持、形态未判**。
+- **零处置不变**:本补记只动归档面(卡 + 本页),未改台账、未改键、未派单。
