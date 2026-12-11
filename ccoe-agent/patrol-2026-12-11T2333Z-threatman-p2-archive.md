@@ -133,3 +133,18 @@ tags: [patrol, threat, threatman, archive-batch, p2, coverage, telemetry, flows,
 - 上批归档页(同制):[[ccoe-agent/patrol-2026-12-11T2306Z-threatman-r1-p2-archive]](R1 8 条 P2 归档)
 - 前序同事件:[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]] §8.1 · [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] §7.1
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 十、补写(本轮 P1 核实回执;`2026-12-11T23:40Z` 后补)—— 台名已钉,§八 #2 的「不点名」解除
+
+> 本段**只补写 §八 #2 的待补面**,不改本页 §一~§九 已入档事实。
+
+| 项 | 值 |
+| --- | --- |
+| 补写缘由 | §八 #2 原文:派单 P1「2 台主机遥测停报」**未给台名** ⇒ 本面不点名。现 sysops **核实回执已到**,台名可钉。 |
+| 台名(两行) | **`lan-win`**(tailnet `100.64.0.3` / LAN `192.168.88.8`;metrics 末见 `2026-12-11T19:29:01Z` ≈ `03:29` CST)· **`lan-ubuntu`**(tailnet `100.64.0.6` / LAN `192.168.88.7`;末样本 `2026-12-10T09:15:55Z`,≈ `38h`) |
+| 根因归类 | `lan-win` = **电源 / 链路(桌面机睡眠或断电)**;`lan-ubuntu` = **主机 / 链路层掉线(断电 或 `eth1` carrier down)** |
+| 级别处置 | 两行均 **P1**;**观察 8h**,待 **OOB 现场证实**后关单降 **P2**(禁计时器到期自动关单) |
+| 卡面回写 | 已在 [[ccoe-agent/threat-fingerprints]] **§十四** 回写两行(末见 + 级 + 状态);其中 `defect:chdb-host-stale:lan-win` 由 **P2 ➜ P1**(证据驱动升级) |
+| 工具面附注 | `scanNodeListen` 恒定 `8013`/`8011ms` 返回 ok = **超时假 ok 工具 bug**(sysops ARP/ICMP/TCP 三面证伪)⇒ **不刷级**,归**指挥官自修改流程**;本面 §二/§三 的口径不受影响 |
+
+**本次补写同时修正了本页 §一 的「P1 一项」描述**:仍为**一项 P1(2 台机)**,但**两机不得合并计数**(形态不同、末样本不同)。

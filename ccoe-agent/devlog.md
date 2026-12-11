@@ -520,3 +520,10 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **判例面**：TC-06 追加 §九 对照（同事件**第 8 现**、窗外背景；只归位不重开）。
 - **新挂账**：①`nsm.flows` 行数分母（operator / debugman）②计数口径日对拍（**debugman 每日 09:07 日巡检**）③「会话面零回显持久化核验」（debugman）。
 - **纪律沉淀**：台账 `state.json` 沙箱不可达（**J-16 同族、不等价**）⇒ 去重判定只认回执 `Recorded` / `Suppressed`，且**先验键形再读计数**（嵌时间窗的键会让 `Suppressed` 结构性恒 0）。零值：凭据只出键名。
+
+### 2026-12-11 双 P1 补刷批(lan-win / lan-ubuntu 核实回执;压针)
+
+- **卡面(追加 §十四)**:[[ccoe-agent/threat-fingerprints]] —— `defect:chdb-host-stale:lan-win` **P2 ➜ P1**(台名已钉 `100.64.0.3` / `192.168.88.8`;三面同向:LAN `No route to host` + 网关 ARP `.8` FAILED + 仅 IPv6 link-local STALE;根因 = 电源/链路睡眠或断电;数据质量轴降)· `host:lan-ubuntu:telemetry-stop-1d` **P1 维持**(四面同向;漂移面**二次排除** = 残留 MAC→`10.10.10.13` 跳探 22 也超时 ⇒ 历史残留非存活;根因 = 断电 或 `eth1` carrier down)。两行**均维持 P1 · 观察 8h · OOB 证实后降 P2**,禁计时器到期关单。
+- **关键撤回**:§12.1 ③「`scanNodeListen` ok ⇒ 半活形第①面转正」**作废** —— 该 ok = **超时假 ok**(恒定 `8013`/`8011ms` + ok,sysops ARP/ICMP/TCP 三面证伪)。**不刷级、不立指纹行**,归**指挥官自修改流程**;判别法入 §14.3(恒定耗时 + 多面交叉)。
+- **判例面**:TC-08 追加「补记」(慢响应旁证须先证非工具面假 ok;**边界补条待 commander 钉**,本面未改判据列)。
+- **轮次页补写**:[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]] §十(台名已钉,§八 #2 不点名解除;两机禁合并计数)。零值:只出键名 / 资产标识 / 时点。
