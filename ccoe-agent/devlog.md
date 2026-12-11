@@ -343,3 +343,38 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - `mission_dag(action=list)` **全空参数** → `status` 枚举校验错;`status=pending` → `TypeError: Cannot read properties of undefined (reading 'length')`。
 - `action=topo` / `action=view`(带 `nodeId`)**正常** ⇒ 疑似 `list` 面**缺省参数处理**缺陷。
 - **处置**:待 **debugman** 诊断(**窗后队列**);本面无修复动作、未改任何运行件。
+
+### 3 补记【修复收口】(2026-12-11T09:51Z / 17:51 CST;事实 = commander 派单原文,本面**无仓权限、未复跑**)
+
+> 上节 §3 原观察(三条现象)保持原样不动,此处只补根因 + 修复 + 遗留。**状态:closed**(数据纠偏一处即痊愈;代码加固两行进 debugman 队列,非紧急)。
+
+**①【根因实锤】病灶不在工具层**
+
+- `mission_dag.ts` **本身无恙**;病灶在 **`dag-store` 的 `listGraphs()`**。
+- `DAG_DIR`(`agent/memory/dag/`)**混入非 DAG 形 json**:`w1-b0-baseline.json`(B0 基线快照,keys = `node` / `ts` / `what` / `source` / `stacks`,**无 `nodes` 数组**)。
+- 传导链:`loadGraph()` **零校验**直接 `as DagGraph` → `listGraphs` **L100** `g.nodes.length` 炸 `TypeError` → `topo` **L54** 也调 `listGraphs()` ⇒ **连坐**。
+- 对照:`create` / `add` / `view` / `status` **四面不碰坏档** ⇒ 全健。⇒ 表面像「`list` 缺省参数缺陷」,实为**数据混入面**问题(判据面取错,同族口径:先问「我查的是哪个面」)。
+
+**②【修复】数据纠偏一处即痊愈**
+
+- 动作:把 `w1-b0-baseline.json` **移出 `DAG_DIR`** —— `agent/memory/dag/` → `agent/memory/`。
+- 口径:**内容零改动 / 零代码改动 / 零 git 历史**(纯位置纠偏,非修码)。
+- 验收:`list` / `topo` **双面复活**;**15 图**全景可列;`w17-window` **四节点链完整**。
+
+**③【窗后遗留】代码加固两行 → debugman 队列(非紧急,防再发)**
+
+1. `loadGraph()` 加**形校验**:`Array.isArray(j.nodes)` 否则 `return null`(坏档自动跳过)。
+2. `listGraphs()` 加 `try/catch` 兜底。
+
+- 定性:**这是防线,不是根因修复** —— 根因已在 ② 于数据面闭合;③ 只降再发面。
+
+**④【运维法】同类预防(写入方前置自检)**
+
+- 任何要写 **`agent/memory/dag/`** 目录的作业,先自检 json 形:**DagGraph 形 = `{ id, title, createdAt, nodes: [] }`**。
+- **非此形档**(基线快照 / 台账 / 观测记录)**一律放 `agent/memory/` 其他子目录,勿进 `dag/`**。
+- 依据类比:判例 **#71**(静态名单对现实失效)—— 目录约定也是一种静态假设:没有机械闸罩住时,只能靠**写入方自检 + 读取方形校验**双层兜。
+
+**⑤【残留风险】记账(不判事故)**
+
+- ② 只清了**当下这一枚**坏档;`dag/` 目录**仍无写入前闸** ⇒ 同形坏档可再入。
+- ③ 两行**未落码**前,再混入一枚非 DAG 形档,**仍会同时打掉 `list` 与 `topo`**。
