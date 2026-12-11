@@ -495,3 +495,11 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **⑥ 收尾**:`agent/schedules/opengist-window.md` 已删(一次性窗,owner 令);custodian 金库基线采集任务超时未归已停,轮换续窗时重采;审计落 `agent/memory/ssh-audit/2026-12-12.jsonl`。
 
 - **凭据红线**:本段只出键名 / 路径 / 行号 / sha256 前缀,零值。
+
+### 2026-12-11 威胁巡检制第 2 轮归档批(压针)
+
+- 轮次页:[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]](窗 `20:28:56Z`→`20:43:56Z`;三路无 P0/P1;P2×4)
+- 指纹卡:[[ccoe-agent/threat-fingerprints]] **§八** —— 7 行末见回写(判据列未动)+ 1 新行 `defect:chdb-host-stale:lan-win`(数据质量轴)+ **规则 23** + 判级口径裁定入档
+- 判例面:**零新增 J 号 / 零新增 TC 号**(4 条 P2 全命中既有卡行/TC;TC-06 待批);J-15 无 vault 档(仅引用「判级只取 chdb」)、J-16 有索引行
+- 待批 4 项:TC-06 立号 / `env` 全量导出是否拆指纹 / 审批档位整改(owner 批)/ J-18 号位前置(J-17 记载不一致)
+- 盲区跟踪:`nsm.flows` 无行数回传 · 本地审计无尾条时点(TC-02 未闭合)· DNS 7 天基线未建
