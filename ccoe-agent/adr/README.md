@@ -3,7 +3,7 @@ name: adr-index
 title: ccoe-agent ADR 索引(ADR-0001..0013)
 status: active
 date: 2026-12-11
-tags: [adr, index, ccoe-agent, accepted, draft]
+tags: [adr, index, ccoe-agent, accepted, proposed]
 ---
 
 # ccoe-agent ADR 索引
@@ -27,12 +27,12 @@ tags: [adr, index, ccoe-agent, accepted, draft]
 | 0010 | [[ccoe-agent/adr/adr-0010-selfmodify-constrained]] | 约束自修改工具(只许工具改 `agent/` 文件) | accepted | 2026-12-10 | —(见原文) |
 | 0011 | [[ccoe-agent/adr/adr-0011-cross-machine-vault-import]] | 跨机金库取键:每机 local scope 缺口与 import 面 | **proposed** | 2026-12-10 | —(见原文) |
 | 0012 | [[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]] | OpenWrt / ImmortalWrt 主机纳管 = 3+1 混合形 | accepted | 2026-12-10 | **容器面 compose 自治**(Pier 不 deploy)、**注册面只读**、**九写面 403**、**日志通道暂不开** |
-| 0013 | [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]] | 编排引擎 `mission_run` workflow(拓扑波次机械编排 + `ctx.agent()` 派单)——设计注 | **draft(待 owner 审)** | 2026-12-11 | **J-16 前提置顶**:dev 模式 workflow 零持久层 → 须先定性 deploy 生产形持久层有无(+持存/读写/回放三面),定论直接决定容错,不先定容错;闸 1 定性→闸 2 试运行→闸 3 切默认 |
+| 0013 | [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]] | 编排引擎 `mission_run` workflow(拓扑波次机械编排 + `ctx.agent()` 派单)——设计注 | accepted | 2026-12-11 | **J-16 前提置顶**:dev 模式 workflow 零持久层 → 须先定性 deploy 生产形持久层有无(+持存/读写/回放三面),定论直接决定容错;owner 三问裁 ①同意 / ②略放宽(允许 if-then 分支式设计预案)/③立 J-17(号预留);闸 1 定性须**受控探针实测**→闸 2 试运行→闸 3 切默认 |
 
 ## 索引外口径
 
 - **0011 是 proposed**:跨机 import 面仍是 backlog,未获 owner 裁定前不得当 accepted 引用。
-- **0013 是 draft(设计注,待审)**:W19 前置件。其 §〇 = J-16 定性闸(置顶),§〇.4 = 三段闸(定性 → 试运行 → 切默认);**J-16 在 vault 面无档**(J 系正文真源在仓内 `docs/judgements.md`),引用时不得当已立判例。
+- **0013 已 accepted(2026-12-11 过审)**:W19 前置件;§〇 = J-16 定性闸(置顶),§〇.3.1 = 分支式设计预案(owner 裁 ② 放宽),§〇.4.1 = 闸 1 探针验收锚(排 W19.1),§〇.5 = J-17 号预留。**accepted ≠ 可开实现单**:闸 1 未过不落实现、不切默认。J-16 索引行已在 [[ccoe-agent/judgements/README]] 补(正文真源仓内 `docs/judgements.md` L252)。
 - **0012 的主档在仓内**:`ccoe-agent/docs/adr/openwrt-host-onboarding.md`(untracked);方案全文见仓内 `docs/research/openwrt-host-onboarding.md`,结论见 ADR-0012。
 - 索引行只写「编号/标题/状态/一句结论」;**裁定细节、验收用例、边界一律回原文**,不在索引页复述。
 

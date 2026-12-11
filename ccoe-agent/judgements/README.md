@@ -17,12 +17,20 @@ tags: [judgement, index, ccoe-agent]
 | --- | --- | --- | --- | --- |
 | J-06 | [[ccoe-agent/judgements/j-06-procd-env-second-call-overwrites]] | procd 的 env 组是「整组覆盖」—— 两次 `procd_set_param env` 只保留最后一次 | 看 `ubus call service list` 的 env 组,不看 init 脚本 | 2026-12-10 |
 | J-07 | [[ccoe-agent/judgements/j-07-rustls-trust-anchor-needs-ca]] | rustls 不接受「裸自签 leaf」当 trust anchor —— 证书必须两级 PKI | 用客户端同款 TLS 栈(rustls/webpki)验证书,openssl OK 不作数 | 2026-12-10 |
+| J-16 | —(vault 无独立档;真源仓内 `ccoe-agent/docs/judgements.md` L252) | dev 模式 workflow 是进程内纯内存 shim:run 状态不跨进程死存活,重启≠恢复 | dev 模式 workflow 引擎为进程内 shim(`eve/dist/src/execution/in-process/workflow-shim.js`),run 状态 / step 事件纯内存,进程死 = run 消失、无恢复路径;跨重启恢复语义必须上生产形(持久 world)或外置落盘;**验证「恢复语义」先问形态(dev / production)** | 2026-12-11 |
+
+### 补记 J-16(2026-12-11;只索引,不复述正文)
+
+- **场景锚**:`wf_replay_probe` 探针(sleep 步 + mark 步)sleep 中 kill dev 进程,重启后 `mark-done` **永不落盘**(W11.3 第五门)。
+- **真源**:仓内 `ccoe-agent/docs/judgements.md` L252(正文以仓为准,本页只做索引行)。
+- **反向指针**:裁定面见 [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]] §〇.1 / §〇.2(仅引用编号 + 标题);**J-17(生产形持久层定性)只在 ADR-0013 §〇.5 占号预留,本页不立行**。
 
 ## 未在 vault 单独落档的编号(不造假行)
 
 - **J-01 / J-02**:仅仓内 `docs/judgements.md`;vault 面**无档、也无引用面**(curator 本面无仓访问,内容未取)。
 - **J-03**:仓内原文是真源;vault 面已有**落地引用**而非独立档 —— [[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]] §四 三坑(procd env 单参数形 / 自签必 v3+SAN / BusyBox 无 `install`)+ [[ccoe-agent/devlog]] O5 三条判例溯源。故**不另建独立档**:单一真源不分叉,ADR 已承载的就只留指针。
-- **J-04 及以后的编号**:本面在 vault 全局检索**未见引用**(三组关键词已换);是否存在由仓内 `docs/judgements.md` 定,**本面不补号、不臆造**。需要时由 commander 派单补档。
+- **J-16**:vault 面**无独立档**(只有上表索引行 + 补记,2026-12-11 补);正文真源仓内 L252。不另建 vault 档 —— 判例正文单真源在仓内。
+- **J-04 及以后的编号(J-16 除外)**:本面在 vault 全局检索**未见引用**(三组关键词已换);是否存在由仓内 `docs/judgements.md` 定,**本面不补号、不臆造**。需要时由 commander 派单补档。
 
 ## 维护口径
 
@@ -36,5 +44,6 @@ tags: [judgement, index, ccoe-agent]
 
 - ADR 索引(同目录体例母本):[[ccoe-agent/adr/README]]
 - J-03 落地面:[[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]](§四 四段坑表 / §八 实测·推断分栏)
+- J-16 引用面:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](§〇.1 定性引用 / §〇.5 J-17 号预留)
 - 他域判例账(不属本索引,只作同族指针):[[herdr-ccoe/reference/case-ledger]]
 - 开发过程:[[ccoe-agent/devlog]](O5 节三条判例溯源)
