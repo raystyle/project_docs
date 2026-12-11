@@ -64,3 +64,17 @@ tags: [judgement, threat-case, fingerprint, p2, dataplane, nsm-flows, coverage, 
 - 数据质量轴邻居:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]]
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]]
 - 证据页:[[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §4.1.3(首立)· [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] §1.1 · [[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]] §8.1
+
+## 附、本轮对照记录(2026-12-11 `23:06:07Z` 收口 / 威胁巡检 R1 批 / 派单指纹 `toolgap:nsm-flows-not-surface`)
+
+> 本节只追加对照,不改上文判据 / 边界一字(维护口径 5)。
+> **节号待定**:待下批并表时并入统一节序。
+
+| 项 | 值 |
+| --- | --- |
+| 派单读数 | 「flows **聚合未在工具输出面呈现**」⇒ 横向扫描 / 流量体积判据缺 |
+| 对照结论 | **同指纹命中(本条本体)第 5 现 → 不新开档、不新增事件计数**;派单措词「未在**工具输出面**呈现」与本档三层判别中的**第 2 层(返回 schema 有无该键)**完全同层 ⇒ 归类无歧义 |
+| 判级 | **P2 待升级观察项维持(能力轴)**;「横向扫描 / 流量体积」两项检查一律记「**不可判**」 |
+| **与 TC-12 的分工(新增,禁互代)** | 本条 = **无输出**(出口未交付);[[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] = **有输出但被截断**(交付后截断)。两者都造成「没有命中」的外观,但**修法不同**(前者接出口,后者给聚合计数 / 分页)⇒ **禁拿一条当另一条的清白或缺口证据** |
+| 对其它判例的约束 | 本条未通时,TC-05 的「无外联」与 [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] 的「flows 非标端口 / 异常体积」升级闸**均不可满足** ⇒ 只能记「未判」,**不能记「阴性」** |
+| 待补面 | ①`nsm.flows` 出口接线(待 owner 批)②接线后首轮取**行数回传**作活体验证③库表行数 / 返回 schema / 源声明名三层逐层留痕 |

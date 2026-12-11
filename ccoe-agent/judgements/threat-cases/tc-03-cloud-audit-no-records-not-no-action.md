@@ -64,3 +64,18 @@ tags: [judgement, threat-case, fingerprint, p2, coverage, cloud-audit, ccoe-agen
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]]
 - 同轮同族判例:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](同一纪律在本地审计面)
 - 先例面:[[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #4 · [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] §1.1
+
+## 附、本轮对照记录(2026-12-11 `23:06:07Z` 收口 / 威胁巡检 R1 批 / 派单指纹 `toolgap:cloud-native-audit-api`)
+
+> 本节只追加对照,不改上文判据 / 边界一字(维护口径 5)。
+> **节号待定**:待下批并表时并入统一节序(本批不重排正文,避免长文搬运出错)。
+
+| 项 | 值 |
+| --- | --- |
+| 派单读数 | 「**四云原生审计 API 未接**」,云侧写动作 = **盲区** |
+| 对照结论 | **同指纹命中(本条本体)→ 不新开档、不新增事件计数**。本轮为该形的**又一轮复现**,判据未变 |
+| 判级 | **P2 待升级观察项维持**;结论用语仍只能写「**无落地记录**」,**禁写「云上无动作」**(本档判据原句) |
+| **口径差(待钉)** | 派单称「**四云**」,而卡面 / 前轮归档只列**三云**(`ActionTrail` / `CloudAudit` / `CloudTrail`)⇒ **API 清单未给出** ⇒ 记「**数量口径待钉**」;**不得据数量判覆盖面**(三个还是四个不改变「未接 = 不可判」的结论,但会让后续补面清单漏一家) |
+| 盲区边界 | 「云侧写动作盲区」= 云控制面的**建/改/删 / 密钥 / 安全组 / 根账号登录**类动作**不可判**;本地落地链(agent 面 JSONL)的新鲜与否**不能消解**这个缺面(本档边界原句) |
+| 待补面 | ①**四云 API 名单**(哪四家、对应服务名)②接线进度与 owner 批号③未接期间的替代取证面(若有) |
+| 归属 | **接线 = 工具面 / 云侧配置改动**,需 owner 排期;本面**零执行** |

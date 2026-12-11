@@ -69,3 +69,20 @@ tags: [judgement, threat-case, fingerprint, p2, telemetry, host, chdb, ccoe-agen
 - 缺面纪律同族:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](尾条对时)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](零行 = 盲面)
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]]
 - 证据页:[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]](同机首见)· 第 3 轮(`21:40Z` 档)**无独立 patrol 页** ⇒ 证据面以上游回执为准,**本档不代取证、不代报计数**
+
+## 九、本轮对照记录(2026-12-11 `23:06:07Z` 收口 / 威胁巡检 R1 批)
+
+> 本节只追加对照,不改上文判据 / 边界一字(维护口径 5)。
+
+| 项 | 值 |
+| --- | --- |
+| 派单键形 | `host-stop-report:lan-win` |
+| 键形处置 | 类段 + 连字符与卡行别名不同、无时间戳 ⇒ 按规则 20 只作**别名**(本行已有 `host-silent:lan-win` / `host-metrics-missing-lan-win-glkvm`);**不新开行、不新增事件计数** |
+| 同一性 | 派单称「指标 `19:29:01Z` 起断流」—— **与 T2028Z 首见尾样本同毫秒** ⇒ **同一实例锚**,非新事件 |
+| 时长现算(规则 9) | 尾样本 `2026-12-11T19:29:01Z` → 参考 `23:06:07Z` = **`3h37m06s`** |
+| **新增面(本档首次)** | 派单称**节点可达(`scanNodeListen` ok)** ⇒ 半活形三面中的第①面(**主机在跑**)取得**正向证据**;第②面(采集链在写)/ 第③面(agent 进程活)**仍无读数** |
+| 判级 | **P2 观察项维持(非安全事件)**;「主机可达」只证①面,**不推「采集链已恢复」也不推「已结案」**(边界同文书第④条) |
+| 派单动作 | **已派 sysops 只读巡检**(派单原文) ⇒ 采集链对时 / 缓冲回放 / 时钟对时三面归 sysops;本面零执行 |
+| 与 TC-01 关系 | 仍为**同族不同形**(半活形 vs 整机不可达形);停报未跨 `24h` ⇒ **不并入 TC-01** |
+
+> **[节号更正 · 2026-12-11T23:08Z 归档批]** 本档正文止于 §五,上节标题「§九 本轮对照记录」的节号应为 **§六**;按本库「不改历史行、变更走补记」口径,本批**不重写正文**,节号以本更正为准(下批并表时一并校正)。
