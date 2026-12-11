@@ -388,3 +388,17 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **先例检索(派单附带)**:有**同机运维先例** —— [[herdr-ccoe/prds/prd-unified-infra-center]] §主机注记「lan-ubuntu 2026-12-01 用户主动关机升级(非故障)」+ [[ccoe-agent/adr/adr-0006-remote-subagent]]「SSH 当时不可达」⇒ 停机假设先验高于入侵假设,但**均不能继承结论**;**无同指纹判例**(J-06 / J-07 / J-16 不符;J-01..05、J-08..15 真源仓内本面未核)⇒ **不立 J 号**。
 - **台账面记账**:threatman **本轮起建** `agent/data/threatman/findings.jsonl`,下轮起按 **24h 同指纹去重**;知识层不搬其数、不另写去重规则。
 - **待 owner 批(本轮零执行)**:lan-ubuntu **核销或 key 吊销二选一**(先定性后选动作)· `nsm.flows` 取数面补全 · 三云原生审计接线。
+
+## 2026-12-11 巡检归档指针(threatman 轮,窗 `12:48Z`→`13:03:38Z` / 20:48–21:03:38 CST)
+
+本轮结论已单独成页:[[ccoe-agent/patrol-2026-12-11T1303Z-threatman-p2-observation]];指纹判据同批更新:[[ccoe-agent/threat-fingerprints]]。
+
+- **轮次结论**:P0 / P1 = 0,云审计 / 本地审计两路零事件;3 条 P2 观察项中 **2 条有先例、1 条真新面孔**。
+- **先例对照(本次核心产出)**:① `host-metric-stale:lan-ubuntu` → **有先例**(卡行 `host:lan-ubuntu:telemetry-stop-1d`,非 J 号);② `dns-egress:192.168.88.10:mcp-saas` → **无先例,新面孔**(本轮立行);③ `dns-egress:192.168.88.12-13:api.deepseek.com` → **有先例**(卡行 `dns:192.168.88.12-13:unattributed-src`,只改末见)。
+- **判例面**:三条均**无 J 号判例** ⇒ 不立号、不补号;J-01..05 / J-08..15 真源在仓内本面未核。
+- **两条勘误(已写入轮次页)**:① 派单称「三条均新面孔首报」与 vault 不符 —— #1 是第 4 轮复现且上轮已升 P1,#3 是同指纹复现;**仅 #2 首次**;② #1 本轮按 P2 记是**缺 liveness 面(threatman 不在该机 ssh 白名单)的缺面记账,不是降级裁定**,卡内 P1 **不撤**。
+- **新增可复用规则(卡 §二 规则 11 / 12)**:分级看「面凑齐了没」(缺面既不升也不降,禁用缺证据当反证)· 外部域出站两题分答(属主钉没钉 / 域在不在册;“不在册”只证未登记)。
+- **归因线索(新,低风险档)**:`192.168.88.10` 候选属主 = lan-mac([[herdr-ccoe/reference/asset-inventory]] §7 #12:册记 `.169` / 实测 `.10`);四目标域全库检索**均无登记**(`honeycomb` 零命中),在册可观测栈为自建 openobserve。
+- **待 owner 批(本轮零执行)**:① lan-ubuntu 采集面 liveness 核实(派 sysops)+ 报废二选一;② 四域( honecomb / datadog / notion 的 MCP 面)归属认领;③ `192.168.88.12-13` 补 DHCP lease / 交换机 FDB。
+
+- **勘误(本段)**:上行「honecomb」应为 `honeycomb`;「报废二选一」应为「资产核销 / tailnet key 吊销二选一」(上一轮既定口径,先定性后选动作)。
