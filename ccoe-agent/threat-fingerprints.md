@@ -549,3 +549,52 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 - 第 3 轮(`21:40Z` 档):**无独立 patrol 页** ⇒ 本节只做**转记与判据沉淀**,不代取证、不重算台账计数
 - 同族卡页(误判链):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](规则 16 ~ 19 母本)
 
+## 十一、威胁巡检轮归档批(2026-12-12 06:22–06:37 CST / `2026-12-11T22:22Z`–`22:37Z`)—— 五指纹全命中先例,**无新增判例档**
+
+> **本节为增量挂载点**(同 §四~§十 约定):**本节不新增指纹行、不新增判例条、不刷末见**(本轮读数在 `findings.jsonl`,本面不可达 ⇒ 同 §10.2 口径:缺读数不刷,防「缺读数当维持 / 当降级」)。
+> **本节只做三件事**:①「五指纹 × 先例」对照表 ②别名归位(规则 20)③本轮裁定候选挂账(待 commander / owner 钉)。
+> **判例面结论**:**5/5 全部命中先例 ⇒ 判例库 `TC-01`~`TC-09` 不变,无新面孔、不占新号**。
+> **事实来源**:commander 派单的 threatman 本轮 5 项 P2 指纹(派单收口:无 P0/P1;`24h` 同指纹去重生效)。本面**未取证、未重算台账计数、未上机**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 时点 / 判例号**。
+
+### 11.1 五指纹 × 先例对照表(派单键形 → 规范键 → 判例)
+
+| # | 派单键形(本轮) | 规范键(唯一真键)/ 卡行 | 判例正文 | 命中 | 沿用方向(与派单裁定候选一致) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `dns-unattributed-192.168.88.10-mcp-saas` | `dns-egress:192.168.88.10:mcp-saas`(首见 T1303Z · 末见 T2028Z) | **无 TC 正文**;判据 = 规则 7 / 12 + 卡行五条边界 | **命中(卡行面)** | 双题分答(①源属主 ②目标域在不在册);`A+AAAA` `rcode=OK` 只证**解析**、不证建连 / 不证外送;缺面只记未归因、**不升级**;归属核查归 **sysops 只读** |
+| 2 | `ssh-destructive-env-secret-read-2026-12-11T14:12Z` | `credread:vuln-db-env-compose`(P3 · 6 现)+ `policy:destructive-auto-approval`(P2 open) | **TC-06**(归因四序)· TC-05(双轴口径)· 规则 14 / 24 | **命中(同事件第 7 现)** | 只入原两行、**不双记(禁双计)**:归因沿用「作业锚 → 运行形态 → 传输形态 → 属主」;审批档位另轴(待 owner 决策);**裁定候选新增的「持久化核验」见 11.3 #2** |
+| 3 | `host-metrics-missing-lan-win-glkvm` | `defect:chdb-host-stale:lan-win`(alias `host-silent:lan-win`)+ 覆盖行 `coverage:telemetry-host-gap:glkvm` | **TC-08**(半活形)· TC-01(整机不可达形;停报跨 `24h` 才并入) | **命中** | 三面分开(主机在跑 / 采集链在写 / agent 进程活),慢响应只证①;按**基础设施面观察,威胁巡检不处置**(零重启、不摘 `KNOWN_HOSTS`) |
+| 4 | `local-audit-window-zero-records` | `cov:ssh-audit-quiet:window` + `coverage:ssh-audit-tail-stale` | **TC-02**(尾条对时)· 规则 10 / 16 / 19 | **命中** | 「合法安静」形维持;**但须先补面才允许落这句话**(见 11.4 #1) |
+| 5 | `cloud-native-audit-api-not-wired` | `cloud:native-audit-not-wired` | **TC-03** | **命中(同名)** | 只能写「**无落地记录**」,禁写「云上无动作」;结构性缺口观察项,接线待 owner 排期 |
+
+### 11.2 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本轮派单键形 | 归位依据 |
+| --- | --- | --- |
+| `dns-egress:192.168.88.10:mcp-saas` | `dns-unattributed-192.168.88.10-mcp-saas` | 同主体 `.10`、同面(DNS 出站 MCP SaaS);派单形类段写的是**外观 + 归因状态**(`dns-unattributed`),规范类段 = **判定性质** `dns-egress`(规则 20 补条:类段写性质、不写外观) |
+| `credread:vuln-db-env-compose` | `ssh-destructive-env-secret-read-2026-12-11T14:12Z` | **键内嵌时间戳 = 规则 20 明确违规形**;同事件窗 `14:12`–`14:13Z`、同键名形、同档位形(`destructive` × `approval=auto`)⇒ **只作别名,不另计事件** |
+| `defect:chdb-host-stale:lan-win` | `host-metrics-missing-lan-win-glkvm` | 同主体 `lan-win`;派单形把「**面名**(`host-metrics`)+ **邻机名**(`glkvm`)」混进键 ⇒ 规范形类段 = 性质 `defect`、主体 = `lan-win`;`glkvm` 属**覆盖行**主体(`coverage:telemetry-host-gap:glkvm`),**不并入本键** |
+
+### 11.3 本轮裁定候选挂账(待 commander / owner 钉;**判据列一字未动**,库口径 5)
+
+| # | 裁定候选(派单方向) | 与现行先例的关系 | 建议处置 |
+| --- | --- | --- | --- |
+| 1 | 指纹1:「LAN 未归属主机**先只读归属(sysops)再定性,归属即闭**,不直接升级」 | **前半 = 现行**(规则 7 / 12:未归因 ≠ 可疑;归属与授权两题分答)。**后半「归属即闭」与卡行现行状态有张力**:T2028Z 已把源属主钉为 `lan-mac`,而卡行仍为**观察项维持** —— 未闭是因「三域均不在册 + 外联未证」两题未答 ⇒ 采「归属即闭」= **结案门槛变更**(触及规则 11 反向:缺面不得当反证;卡纪律:判据变了才动判据列并标补记) | **本面不改判据**;挂**待 commander 钉**:结案门槛 =「归因完成」还是「归因 + 在册 / 授权双题」(现行)。**须注**:地址→主机的映射**不足以**结清「授权面」 |
+| 2 | 指纹2:destructive 自动批准密钥读取「**必须完成会话面零回显持久化核验(debugman),干净才闭**」 | **新增闭合门槛**;与先例**不冲突、只收紧** —— TC-06 §二 暴露面复核 = 零,依据是**输出面 / argv 面**(审计行仅出 `len` / `sha8` / 形态分类 + argv 无值);**「值有没有持久化到磁盘」未核**(in-process 运行目录 / 会话日志 / 临时文件 = #76 的值可达面之二)。TC-06 §六 边界 5 已写「暴露面未复核禁跳过轮换评估」⇒ 本候选是同一刀的**下一毫米** | 建议以**补记**挂 [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](**不立新条、不动判据主干**);核验执行归 **debugman**,本面零执行 |
+| 3 | 指纹3 / 4 / 5:分别按「基础设施面观察(威胁巡检不处置)/ 安静窗口正常信号 / 已知结构性缺口」记**观察条目** | **三条均为现行先例的既有档位**:TC-08(观察项,待 sysops 三面)+ TC-01;TC-02 + `cov:ssh-audit-quiet:window`;TC-03(结构性缺口)⇒ 派单方向与先例**同向**,无判据变更 | **沿用,不立新条**;其中指纹4 **须先补面**(11.4 #1)才允许落「合法安静」结论 |
+
+### 11.4 待补面 / 记账(本面零执行)
+
+1. **指纹4 的「与无人调用一致」存在循环论证风险**(本轮唯一技术性提醒):若该判断的依据是「本地审计账本窗零条」,**就是用零行证清白** —— 规则 19(先问该通道接不接 `appendAudit`)+ 规则 10(0 条先分三形:合法安静 / 采集停写 / 面未接)。**补面清单**:①审计 JSONL **尾条对时**(TC-02)②**接了 `appendAudit` 的通道**(`ssh_read_command` / `ssh_change_with_confirm`)的**调用面或会话日志面**。两面补完才可写「合法安静、正常信号」。
+2. **本轮不刷末见(记账)**:读数在 `findings.jsonl`,本面不可达 ⇒ 本节**不回写任何卡行末见 / 状态列**;下轮取到尾条 / 末样本时一并回写(同 §10.2)。
+3. **判例库口径 6 的张力(待 commander 裁,本面不占号)**:按 [[ccoe-agent/judgements/threat-cases/README]] 口径 6,「**卡行已有、判例正文未有**」**也算未命中**、可补正文(TC-07 / 08 / 09 三先例)。本轮**指纹1**(`dns-egress:…`)与**指纹4**(`cov:ssh-audit-quiet:window`)正属此形:判据已成熟 ≥3 轮 + 边界齐全,但**无 TC 正文**。而本轮派单口径是「有先例一律沿用、不重复立条」⇒ **两条口径在号位面冲突**。建议:若要立,取**下一个空号 `TC-10+`**,须 commander 派单(库口径 3:本库不自行占号);本轮**不占号**。
+4. **本轮无 patrol 页**:归档面只有本页;**证据面 = 派单回执**,本节不代取证、不重算台账计数(同 §九 / §十 口径)。
+5. **编号口径提醒(防串号)**:派单称「判例 J-01 及之后」;本库实况 = **`J-01`~`J-05` → `TC-01`~`TC-05` 映射**,`J-06` / `J-07` 已由 **dev 面**判例占用(procd env / rustls trust anchor),威胁面自 **`TC-06`** 起接续 ⇒ 后续检索与回单**一律按 TC 号**。
+
+### 11.5 本节关联
+
+- 判例库索引(TC-01~TC-09,本轮不变):[[ccoe-agent/judgements/threat-cases/README]]
+- 命中判例正文:[[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]]
+- 卡行(本轮对照,**不刷末见**):`dns-egress:192.168.88.10:mcp-saas` · `credread:vuln-db-env-compose` · `policy:destructive-auto-approval` · `defect:chdb-host-stale:lan-win` · `cov:ssh-audit-quiet:window` · `cloud:native-audit-not-wired`
+- 上轮证据页:[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]];第 3 轮(`21:40Z` 档)与**本轮均无独立 patrol 页**
+- 归因腿缺口(影响面):`coverage:telemetry-attr-leg-silent:eve-traces`(§9.2)
