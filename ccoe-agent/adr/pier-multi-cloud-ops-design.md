@@ -1,91 +1,95 @@
 ---
 name: pier-multi-cloud-ops-design
-title: Pier 多云主机+域名操作面集成设计(tailnet/阿里/腾讯/CF/DNS 五合一)——patch#8-#12 设计注 [draft 2026-12-12 凌晨]
+title: Pier 多云主机+域名操作面集成设计(六云商全栈:tailnet/阿里/腾讯/CF/AWS/DNS 合一)——patch#8-#13 设计注 [draft 2026-12-12 凌晨]
 status: draft
 date: 2026-12-12
-tags: [adr, pier, tailscale, aliyun, tencent, cloudflare, dns, mcp, design]
+tags: [adr, pier, tailscale, aliyun, tencent, cloudflare, aws, dns, mcp, design]
 ---
 
-# Pier 多云操作面集成设计(patch#8-#12)
+# Pier 多云操作面集成设计(patch#8-#13)
 
-> **触发**:owner 裁示「私网即 tailnet,内网核心+外网云主机」「集成完整的主机和域名操作能力」+ 腾讯/Cloudflare 补全指令。
-> **源码研读**:tailscale-mcp(v2.1.1)+ ali-acs 0.8 示例 + 腾讯选型分析 + CF SDK 现状分析。
-> **状态**:设计成案,实施排窗后 roadmap W20 线。
+> **触发**:owner 裁示「私网即 tailnet,内网核心+外网云主机」「集成完整的主机和域名操作能力」+ 阿里/腾讯/CF/AWS 四轮 SDK paste。
+> **源码研读**:tailscale-mcp(v2.1.1)+ 四云 SDK 现状分析。
+> **状态**:设计成案(六族全栈),实施排窗后 roadmap W20 线。
 
-## 五 patch 蓝图
+## 六 patch 蓝图
 
-### patch#8 tailnet 工具族(源码级移植 tailscale-mcp)
+### patch#8 tailnet 工具族(内网核心)
 
-- **不依赖 tailscale-mcp crate**(lib 无稳定性声明);**依赖 tailscale-rest 2.1.1**(crates.io 稳定)
-- 本机面:tailscale CLI;控制面:devices/DNS/policy/keys/users
-- 凭据:OAuth client(vault ts_oauth_*);tier 三级+confirm 移植
+- vendor tailscale-mcp 工具形(lib 无稳定性声明不依赖);**tailscale-rest 2.1.1**(crates.io)
+- 本机 CLI + 控制面 devices/DNS/policy/keys/users;OAuth client(vault ts_oauth_*)
+- tier 三级+confirm 移植
 
 ### patch#9 阿里云 ECS 工具族
 
-- `ali-acs 0.8` spike;TAT=云助手 RunCommand(DERP 救援先例)
-- 凭据:RAM 子账号最小权(vault ali_*);unwrap 不照抄
+- `ali-acs 0.8` spike;TAT=云助手(DERP 救援先例);RAM 子账号(vault ali_*)
 
 ### patch#10 腾讯云 CVM 工具族
 
-- DNS(DNSPod):`jh-tencent-api 0.1` spike;CVM:`tencent-sdk 0.1` spike
-- SG+TAT:**自封装 TC3-HMAC-SHA256**(签名层分离,与 tailscale-rest 同构)
-- 凭据:子账号(vault tc_*);TAT 先例:DERP 救援
+- DNS:`jh-tencent-api` spike;CVM:`tencent-sdk` spike;SG+TAT:自封装 TC3-HMAC-SHA256
+- 子账号(vault tc_*)
 
-### patch#11 Cloudflare 工具族(paste 分析入档 + fleet 现状修正)
+### patch#11 Cloudflare 工具族
 
-**Fleet 现状**(关键修正——paste 分析缺我们上下文):
-- **ccoe-agent 已用官方 `cloudflare-rs 7.5.0`**(cfops 岗:zones/DNS/Workers/安全,token 金库,写面过人面)
-- **vault 已有**:cloudflare_master_token + R2 registry CI 凭据(cf_r2_registryci_*)
-- **域名现状**:d3fend.cn 在 **hichina(万网)** 非 CF;oohmygh.com 无 NS(直指 IP)
-- 即:CF 面现在是 **R2(registry CI)+潜在 Workers 面**,不是 DNS 主面
+- **fleet 现状修正**:ccoe-agent 已用官方 cloudflare-rs 7.5.0(cfops 岗)+ vault 有 master_token/R2 CI 凭据;d3fend.cn 在 hichina 非 CF
+- 裁定:沿用官方 cloudflare-rs(已验证)+ Bearer 直调补缺;master token 过渡→scoped token
 
-**选型裁定**(结合 paste 分析与 fleet 现状):
-- 沿用**官方 cloudflare-rs 7.5.0**(ccoe-agent 已验证在用,paste 说"WIP 完整度低"但我们的用面 zones/DNS/R2 恰在其覆盖内)
-- R2/Workers 扩展面:官方 crate + 缺口 Bearer reqwest 直调(CF 鉴权最简,一行 token)
-- 不引入 cloudflare-api 0.1(社区生成版)——两套来源不如一套官方+直调补缺
-- 工具:zones/DNS 记录 CRUD/R2 bucket/Workers 部署
-- 凭据:现 cloudflare_master_token 过渡→轮换为 scoped API token(vault)
+### patch#12 AWS 工具族(fleet 现状已半就位)
 
-### patch#12 DNS 操作面(五源合一——终极件)
+**Fleet 现状**(关键——paste 分析缺我们上下文):
+- **ccoe-agent awsops 岗已在用官方 AWS SDK v3**(JS 版:@aws-sdk/client-ec2 / lightsail / route-53 / sts)
+- **vault 已有**:aws_access_key_id / aws_secret_access_key / aws_region
+- **Pier 侧(Rust)**:换 `aws-sdk-rust`(官方 Smithy 生成,唯一全量生产级 SDK)——EC2/Route53/SSM 三 crate 按需依赖,编译体积可控
+- SSM RunCommand = 腾讯 TAT/阿里云助手的 AWS 对应物,主机 Shell 执行统一抽象的关键
+- 凭据:现 IAM 键(vault aws_*)过渡;region 已在
+
+**工具**:describe_instances / security_group / **SSM RunCommand**(远端 Shell)/ Route53 DNS 记录 CRUD / Lightsail(如有实例)
+
+### patch#13 DNS 操作面(五源合一——终极件)
 
 - 内网:dnsmasq/hosts(W1.3 面)
 - tailnet:MagicDNS/Nameserver(tailscale-rest)
-- 阿里 DNS:自封装签名(d3fend.cn 现役面!)
+- 阿里 DNS:自封装(d3fend.cn 现役在 hichina=万网,阿里体系)
 - 腾讯 DNSPod:jh-tencent-api 或自封装
-- Cloudflare DNS:cloudflare-rs(潜在迁移面)
-- 一条 Pier 工具族管所有域名记录,不分内外云
+- Cloudflare DNS + AWS Route53:官方 crate
+- 一条 Pier 工具族管所有域名记录,不分内外云——「主机和域名完整操作能力」终局
 
-## 关键决策(已定)
+## SDK 选型总表(paste 系列 + fleet 现状综合裁定)
 
-| 决策 | 裁定 | 依据 |
-| --- | --- | --- |
-| tailscale-mcp | vendor 移植 | lib 无稳定性声明 |
-| tailscale-rest | crates.io | 纯 REST 稳定 |
-| 阿里 SDK | spike 后定 | ali-acs 0.8 未验 |
-| 腾讯 SDK | DNS/CVM 库 spike;SG+TAT 自封装 | 签名层分离 |
-| **CF SDK** | **官方 cloudflare-rs 7.5.0(已验证在用)+ Bearer 直调补缺** | fleet 现状优先于通用分析 |
-| 凭据 | 全 vault,最小权,scoped token | 凭据纪律族 |
-| tier | 三级+confirm | tailscale-mcp 模型 |
-| 挂载 | Pier /mcp 同骨架 | mcp.rs 就位 |
+| 云 | Rust SDK | 成熟度 | 裁定 |
+| --- | --- | --- | --- |
+| AWS | aws-sdk-rust(官方) | **唯一全量生产级** | 直接用(EC2/Route53/SSM) |
+| Cloudflare | cloudflare-rs(官方 WIP)+ Bearer 直调 | 中(覆盖我们用面) | 沿用 ccoe-agent 已验形 |
+| Tailscale | tailscale-rest + CLI | 高(纯 REST) | crates.io + vendor 工具形 |
+| 阿里 | 无 | — | ali-acs spike / 自封装 |
+| 腾讯 | 无 | — | 库 spike / TC3 自封装 |
+| 内网 | tailscale CLI + dnsmasq | — | 已有 |
+
+## 关键决策
+
+- 凭据全 vault,最小权,scoped 渐进收紧
+- tier 三级+confirm(tailscale-mcp 模型)全族统一
+- 主机 Shell 执行统一抽象:SSM(aws)/TAT(腾讯)/云助手(阿里)/tailscale SSH(内网)→ 一套工具四后端
+- 挂载 Pier /mcp 同骨架(mcp.rs 就位,加工具即扩)
+- 每云族先 read 后 write,read 工具先行落地
 
 ## 架构总图
 
 ```
-Pier(单一控制面,内网核心)
-├─ /mcp(17 工具 + 五族扩展)
-│   ├ tailnet(#8)├ 阿里(#9)├ 腾讯(#10)├ Cloudflare(#11)
-│   └ DNS 五源合一(#12)
-├─ 主机矩阵:内网核心(lan-*/wrt)+ 阿里(ali-bj)+ 腾讯(tc-bj/tc-hk)+ CF(R2/Workers)+ 海外(oob)
+Pier(单一控制面,内网核心 = 唯一 /mcp 端点)
+├─ tailnet(#8)├ 阿里(#9)├ 腾讯(#10)├ CF(#11)├ AWS(#12)
+├─ DNS 五源合一(#13)
+├─ 主机矩阵:内网(lan-*/wrt)+ 阿里(ali-bj)+ 腾讯(tc-bj/tc-hk)+ AWS/Lightsail + CF(R2)+ 海外(oob)
 └─ tier:read 默认 / write 开关 / destructive+confirm
 ```
 
 ## 排程
 
-- W20 线(窗后):#8 一天 / #9+10 spike 各半 / #11 半天(官方 crate 已熟)/ #12 一天
-- 前置:夜窗完成
+- W20 线(窗后):#8 一天 / #9+10 spike 各半 / #11 半天(已熟)/ **#12 半天(SDK 官方全量,最快)** / #13 一天
+- 前置:夜窗(01:55 opengist 窗)完成
 
 ## 关联
 
 - [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]]
-- cfops 岗先例(agent/subagents/cfops)
+- cfops/awsops 岗先例(agent/subagents/)
 - Pier fork main 5c5520c
