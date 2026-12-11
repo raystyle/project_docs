@@ -275,3 +275,17 @@ opengist/gist、quake-mcp、gist-mcp、servo-mcp、ch-mcp、vuln-db、garage 系
 
 - **`decision-0030`**（`herdr-ccoe/decisions/decision-0030.md`）— evals 接入 RSI verdict。卡内**机器锚**（指路用，定性与层序见卡 §7/§8）：初始提交 `d6eb5ac`（2026-12-07 20:23:02 Initial commit from eve）树里**无 `evals/`**；**三处接线同源**（`package.json:7` 的 `#evals/*`、`package.json:13` 的 `eval` 脚本、`tsconfig.json:12` 的 include，三者 git blame 全命中 `^d6eb5ac`，与 `node_modules/eve/dist/src/setup/scaffold/create/project.js` 的生成器字符串同源）；**无删除史**（`git log --all` 带 pathspec `*evals*` 为空、`git ls-files` 过后 grep eval 为空、两份 `.gitignore` 均未忽略 evals）。
 - **`decision-0029`**（`herdr-ccoe/decisions/decision-0029.md`）— 预算双轴：判读粒度（段 / 任务）与阈值承载面。结论与规格见卡正文，本行不复述。
+
+## 12. 属主辨析:`cc_telemetry` 内 `org=default` 的 `claude_code_*` 腿 = CC Windows 机队,不是 darwin 上的 commander(2026-12-11 记账)
+
+> **本节是防误判条,不改 §1~§11 任何结论**;口径来源 = commander 侧读数 + owner 本轮口径(debugman 巡检单),**本面未复跑**。
+
+- **事实(记账形)**:`cc_telemetry` 内带 **`org=default`** 标签的 `claude_code_*` 遥测,属主是 **CC(Claude Code)Windows 机队**:resource 侧特征 `os_type=windows` / `arch=amd64` / `terminal=ghostty` / `service=claude-code`,体量量级 **2.4M token 点**。
+- **另一套(不得混判)**:commander 跑在 **darwin arm64 · eve 1.10.0**(eve dev 主 agent);它与上面那条腿**是两套东西**,不是同一实例的两种视图。
+- **巡检纪律(三条)**:
+  1. 见到 `claude_code_*` 腿**不得**判成「commander 的会话遥测」,也**不得**拿它的 token / cost / session 数给 darwin 侧任何结论当证据(崩溃/OOM、会话长度、成本一律算)。
+  2. 判属主**只看 resource 属性组 `os_type × arch × terminal`(加 `service`)**,**不看 org 名** —— org 名 `cc_telemetry` 是 CC 时代的历史命名(§5-6 已记双属主成因)。
+  3. 要判 darwin 侧,只能取 eve 自己的腿(`eve_telemetry` 面 / `.eve/logs` dump);**取不到就记 `unknown`,不跳属主借数**(同 §5.1「空 ≠ 干净」同一条纪律)。
+- **为何要单开一节**:同一 org 名 + 同一腿名前缀(`claude_code_*`)+ 同一仪表盘,但**两套实例的世界**;不点名属主就会把 Windows 机队的 2.4M token 点当成 commander 的会话体量,进而把 OOM 归因做反。
+- **同族**:§5-6(`cc_telemetry` 双属主的历史成因)、§2.1.1(eve 两腿已迁 `eve_telemetry` ⇒ 本连接结构性看不到主 agent 面)、case-ledger #135(把本条列为反例 2)、#128(取数面取错)、#94(结构/名字推不出实际归属)。
+- **配套落点**:OOM 判例 vault 面 = [[herdr-ccoe/reference/case-ledger]] #135;本台账只记属主辨析,**不复述判例正文**。

@@ -1732,3 +1732,37 @@ v14:新增 probe/enumeration_by_missing_key(draft,待 t29 背书升 active)+ too
 **由来**: 2026-12-10 owner 定论;同日因取错面产生云助手 / SSH 两面对撞。
 
 **同族**: #128(`status_single_line_is_not_recipient_set`:同一把刀 —— **状态面取错**)、#94(结构 / 配置推不出实际值)、#95(改的那份 ≠ 跑的那份)、#48(观测须带限定条件)、#133 备案坑(ufw 开了但 FORWARD 没管 = 另一种假安全)。
+
+### 135. `runtime/oom_from_unbounded_session_history` — 会话历史无上限增长致 eve dev 主 agent 单日 9 次 OOM
+
+**status=`active`** · observed_at=2026-12-10/11 · family=`运行时内存/崩溃归因` · 入账=2026-12-11(curator 代录;来源 = debugman 巡检单点名要求归档 + commander 侧 `.eve/logs` dump 读数 · **本面未复跑**)
+
+**适用**: 一切「长驻 agent 进程单日多次崩溃重启」的归因;一切拿 session 遥测(tokens / prompts / subagents / 工具调用数)当内存证据的场合;一切要判「该不该砍子 agent 回执 / 截工具结果」的优化取舍
+
+**症状(commander 侧自观测)**: eve dev 主 agent(**darwin arm64 · node v26.14**)单日 **9 次 OOM 崩溃重启**,watchdog 约 **34s** 拉活;**崩溃时点与大会话强相关**。
+
+**证据(实测读数 `.eve/logs` dump 的 session token 曲线;本面未复跑)**:
+
+1. **token 曲线**:崩溃会话 input 累计**常态 20–40M**,峰值 **90.8M**(该会话 42 prompts / 62 subagents / 194 bash)。
+2. **dump schema 无 `rss` / `heap` 字段** ⇒ 崩溃时刻的内存值**结构性不可得**,只能拿 token 曲线当**代理指标**(它不是内存读数)。
+3. **bash 是最重工具**(单会话 47–194 次)。
+
+**归因(置信中,两解不可分)**: 共同前提 = 会话历史**无上限增长 + 无自动 compact**;在此之上 **V8 4G 堆超限** 与 **macOS jetsam(系统内存压力杀进程)** 两解**当前数据不可区分**(缺 rss/heap,见证据 2)。⇒ 记「置信中」,不得写成定论。
+
+**反例 / 防误判(三条,逐条都要记)**:
+
+1. **复活后 RSS 721MB 不是崩溃值** —— 那是重启后新进程的占用;拿它当「崩溃时内存」会把结论做反。
+2. **`cc_telemetry` 内 `org=default` 的 `claude_code_*` 遥测属 CC Windows 机队**(os_type=windows / arch=amd64 / terminal=ghostty / service=claude-code,2.4M token 点),**不是 darwin 上的 commander 实例** ⇒ 不得拿它的 metrics 给本条定崩溃值或会话体量;属主辨析见 [[herdr-ccoe/tracking/telemetry-inventory]] §12。
+3. **子 agent 回执已内建截断(≤1.1KB)⇒ 「截回执」收益≈0**;大头在**工具结果全文**(单条 MCP 结果实测可 **626KB**)。不先量分布就砍回执 = 砍在没肉的地方。
+
+**处置(优先级排序,待 owner 批后落)**:
+
+- **a. 主动 compact**(超阈值触发 + 大 turn 后) > **c. 8G 堆兜底**(`NODE_OPTIONS` 抬 V8 上限) > **b. 工具结果截断**(需改 lib)。
+- 理由:a 砍的是**根因输入**(历史复利增长);c 是**止血兜底**(不解决增长,只把悬崖挪远);b 收益最小且要动 lib。**三者不互斥,a/c 可同批**。
+- a/c **未落地前不得报「已修」**;落地后判据 = **同日崩溃次数**与**崩溃会话 input 峰值**双降 —— 单看任一条都会被「那天恰好没大会话」骗过去(同 #123:单点绿不算证)。
+
+**判据形(可机读 / 可回查)**: dump 缺 rss/heap 时,「是不是内存撑爆」只能给**代理判据 + 置信度**,不得写成定论;回执至少要同时报 **(a) 崩溃会话 input 峰值 (b) 同时刻其它会话是否健康 (c) 复活后 RSS(并注明它是复活值)** 三件,缺一件就退为「未定」。
+
+**同族**: #94(诊断须匹配现场实况 —— 本条是「拿代理指标当内存读数」)、#51(verified 须同句带客体 —— 代理指标的强度上限)、#128(取数面取错:回显 ≠ 集合;本条是「旁路症状 ≠ 目标读数」)、#123(单点绿不算证:崩溃次数降要双轴)、#78(度量口径三分类:崩溃重启与主动重启不得混算)。
+
+**关联线索(只引用不展开)**: 属主辨析落地在 [[herdr-ccoe/tracking/telemetry-inventory]] §12;`.eve/logs` dump 的 schema 缺口(rss/heap)本身是一个待补观测面,不在本条内混记。

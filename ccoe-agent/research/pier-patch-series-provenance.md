@@ -10,7 +10,7 @@ tags: [research, pier, patch, fork, provenance, ccoe-agent]
 
 > **口径**:只读研究,零仓内写、零凭据值。凡未经本面复跑者标「本面未取 / 未执行」;实测项给命令形与读数。
 > **源单**:commander「patch#6/#7 考证」——为「域名管理归位」单做前置:若 patch#7 = 「域名纯登记」方向,方案将直接引用它。
-> **更新(2026-12-11 第二版,本轮回写)**:commander 侧已补齐 6 条命令读数(§四.2),**假设 1 成立定案**。本页只做 `§四` 改写 + `§二/§五/§六` 加指针与状态,`§一/§三` 保持原文不动(沿革纪律)。
+> **更新(2026-12-11 第二版,本轮回写)**:commander 侧已补齐 6 条命令读数(见 **§4.3**),**假设 1 成立定案**。本页只做 `§四` 改写 + `§二/§五/§六` 加指针与状态,`§一/§三` 保持原文不动(沿革纪律)。
 
 ## 一、裁定
 
@@ -20,11 +20,11 @@ tags: [research, pier, patch, fork, provenance, ccoe-agent]
 
 ## 二、证据链
 
-> **2026-12-11 更新**:本章 = 本面(curator)首轮可执行的面;`git` 面 6 条命令于 2026-12-11 由 **commander 侧复跑**,读数与判读见 **§四.2**(本章表格未改,留作首轮留痕)。
+> **2026-12-11 更新**:本章 = 本面(curator)首轮可执行的面;`git` 面命令于 2026-12-11 由 **commander 侧复跑**,读数与判读见 **§4.3**(本章表格未改,留作首轮留痕)。
 
 | 面 | 做法 | 结果 |
 | --- | --- | --- |
-| 本地 | `ls ~/repos/ai-ccoe/Pier`、`which git` | **本面不可执行**:沙箱无 `~/repos`、无 `git` 二进制(cwd `/workspace` 空)。⚠ 原单第 1 步(step1 fetch/grep/stash/`.claude`)未跑 |
+| 本地 | `ls ~/repos/ai-ccoe/Pier`、`which git` | **本面不可执行**:沙箱无 `~/repos`、无 `git` 二进制(cwd `/workspace` 空)。⚠ 首轮 step1(fetch/grep/stash/`.claude`)未跑;已于 2026-12-11 由 commander 侧复跑(§4.3) |
 | brain.md 全文 | `search_notes` 三组关键词:`patch#6 patch#7` / `patch#7` / `patch#6` / `补丁 patch 系列 上游 fork PR` | 严格形两查均 **0 命中**;宽查命中的全是 brain.md fork、PoC-7、patch.crates-io 等**他域同词**,无 Pier patch 编号。vault 实存 `ccoe-agent/` 32 篇内无 patch 族笔记 |
 | gist | `list_gists(scope=mine)` 全 9 条 + `search_gists` 关键词(patch/pier, mine + public) | 9 条全是 `raw/dbg/one/final/elic/stick.txt` + `mcp-smoke*`,**无一与 Pier patch 相关**;public scope 0 条。注意:Opengist 无内容检索,只按标题/描述/主题过滤 |
 | GitHub | `get_commit(joveptesg/Pier, 78395a4)` | 命中,author **raystyle**(非上游作者 joveptesg),2026-12-10,`crates/pier-agent/src/main.rs` +6/-1 → 证明本地 HEAD 已在 public 面可达 |
@@ -45,7 +45,7 @@ tags: [research, pier, patch, fork, provenance, ccoe-agent]
 | `b304515` | 12-10 | `merge: agent heartbeat push + core agent-offline sweep (patch#3)` | **patch#3** |
 | `ca1795c` | 12-10 | `fix(agent): surface reqwest source in heartbeat failure logs` | 12-10 诊断轮产物(无编号) |
 | `78395a4` | 12-10 | `merge: heartbeat failure-cause logging` | **本地 HEAD** |
-| `602d122` 起 7 个 | 12-10/11 | servers `last_heartbeat` RFC3339 / stacks `server_id` 绑定 / 栈状态 agent 实况 + project 标签聚合 / `services.name` 原值 + unbind / agent deploy 400 / deploy 按 `server_id` 路由 | **无任何编号**(逐条 SHA 与族归属见 §四.2) |
+| `602d122` 起 7 个 | 12-10/11 | servers `last_heartbeat` RFC3339 / stacks `server_id` 绑定 / 栈状态 agent 实况 + project 标签聚合 / `services.name` 原值 + unbind / agent deploy 400 / deploy 按 `server_id` 路由 | **无任何编号**(逐条 SHA 与族归属见 **§4.3**) |
 
 ⇒ 编号只出现在 **#1 / #3 / #4**,且 #1 与 #4 同批合流;#2 从未在标题出现过 ⇒ 编号带**跳号**,说明它是**会话侧计划表**的序号(合流时只提与合流相关的号),不是 commit 序列号。
 
@@ -57,7 +57,7 @@ tags: [research, pier, patch, fork, provenance, ccoe-agent]
 
 owner 本轮口径:**「patch#1-6 已六件」** ⇒ 补丁流是**正式机制**,方向是**双向**的(fork 上修 → 反哺上游 PR),不是本地私记。
 
-### 4.2 定案表(原「假设排序」逐条收口)
+### 4.2 定案表(原「未决与最大可能性排序」逐条收口)
 
 | 原序 | 假设 | 判定 | 依据 |
 | --- | --- | --- | --- |
@@ -86,14 +86,14 @@ owner 本轮口径:**「patch#1-6 已六件」** ⇒ 补丁流是**正式机制*
 
 **读数 3 —— `.claude/` 内容盘点**:只有 `state/` 目录(**46 项**,建于 **12-10 22:32**);`grep "patch"` 在该目录**零命中** ⇒ `.claude/` 内无 patch 产物、也无 patch 计划残留。
 
-### 4.4 定案的强度与边界(必须一起引)
+### 4.4 定案的强度与边界(引用时必须一起引)
 
 1. 定案的是**「编号归属哪一类」**,不是**「#6/#7 → 具体哪两笔 SHA」**:7 个提交无 `patch#N` 标签,**不能反推哪个是 6、哪个是 7**。
-2. 定案的证据是**否定式**的(工作树干净 + `.claude/` 无 patch 字样 + 只剩两族未编号工作)+ **机制式**的(编号跳号 = 计划序号;owner 口径 patch#1-6 已六件)⇒ 强度高于首轮的「最大可能性排序」,仍**不到「逐笔可指认」**。
+2. 定案的证据是**否定式**的(工作树干净 + `.claude/` 无 patch 字样 + 只剩两族未编号工作)+ **机制式**的(编号跳号 = 计划序号;owner 口径 patch#1-6 已六件)⇒ 强度高于首轮的「最大可能性排序」,但仍**不到「逐笔可指认」**。
 3. 「域名纯登记」方向仍**零仓内证据**:本定案只排除它「是既有 patch#7」,**不排除**它值得做。
 4. 本面(curator)**未复跑任何 git 命令**(沙箱无 `git` / 无 `~/repos`)⇒ §4.3 三笔读数**全部是 commander 侧转述**,引用时须同写这一点(口径同 case-ledger #51)。
 
-## 五、取证命令形(已由 commander 侧于 2026-12-11 复跑;读数见 §四.3,命令形保留供再取证)
+## 五、取证命令形(已由 commander 侧于 2026-12-11 复跑;读数见 §4.3,命令形保留供再取证)
 
 ```bash
 cd ~/repos/ai-ccoe/Pier
@@ -105,12 +105,12 @@ grep -rn 'patch#\?6\|patch#\?7' .claude/ docs/ 2>/dev/null | head -40   # 已复
 git log -p --all --grep='domain' --oneline | head -20
 ```
 
-> **仍未复跑的**:`git log --all --grep='patch'`、`git stash list`、`git log -p --all --grep='domain'`。三条都不改变定案(前两条只会补强「无 patch 提交 / 无 stash」,第三条只服务「域名纯登记是否曾开工」的独立诉求);若「域名管理归位」单要引用,建议同批补跑第三条。
+> **仍未复跑的三条**:`git log --all --grep='patch'`、`git stash list`、`git log -p --all --grep='domain'`。前两条只补强「无 patch 提交 / 无 stash」,不改变定案;第三条只服务「域名纯登记是否曾开工」的独立诉求 —— 「域名管理归位」单若要引用,建议同批补跑第三条。
 
 ## 六、边界
 
 - 未改动任何仓、任何 fork、任何 DAG 节点;GitHub 面全程只读(`get_commit` / `compare` / `search_*` / 只读 curl 到 api.github.com)。
 - 零凭据值:本页只出现仓名、分支名、SHA、日期、标题;无 token、无 env 值。
 - 未开隐藏笔记(`include_hidden` 未启用)—— 若 owner 有隐藏 patch 笔记,本页「0 命中」结论需按隐藏面复核。
-- **patch#6/#7 的定义:已定案(2026-12-11,见 §四.1)** —— 可引用为「计划编号,对应两族未编号工作」;**不可**引用为「已落地的 patch#6/#7 提交」,也**不可**引用为「域名纯登记既有件」。
-- 「域名管理归位」单的正确引用形:引用 §四.4-3 作「无既有件」的反证 + §四.4-1 作「无法逐笔指认」的强度限定;方案按「新开一刀」写。
+- **patch#6/#7 的定义:已定案(2026-12-11,见 §4.1)** —— 可引用为「计划编号,对应两族未编号工作」;**不可**引用为「已落地的 patch#6/#7 提交」,也**不可**引用为「域名纯登记既有件」。
+- 「域名管理归位」单的正确引用形:引用 §4.4-3 作「无既有件」的反证 + §4.4-1 作「无法逐笔指认」的强度限定;方案按「新开一刀」写。
