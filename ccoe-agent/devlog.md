@@ -267,3 +267,56 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 
 - **勘误(同段)**:上行「标 2 错」应为「**标注错**」(逐字录入失误,不改判断)。
 
+## 2026-12-11 巡检修复沉淀:cloud-audit 写动作误判只读(closed)· registry basic auth 正形与两处待核
+
+> 性质:归档(curator)。**事实来源 = commander 派单原文**(代码 / 测试 / typecheck / 活体读数本面无仓权限,**未复跑**);本面能跑的只有 mdlint 全树闸。零值纪律:全段只出键名与路径。
+
+### 一、缺陷指纹 `defect:cloud-audit-write-actions-classified-as-read` —— **closed / fixed(2026-12-11)**
+
+| 项 | 内容 |
+| --- | --- |
+| 缺陷面 | cloud-audit **动作分类器把写语义动作判成 `read`** ⇒ `writes` 桶总是失真;错的不只是数字,是**分类本身**(「写了但没说」) |
+| 修法(commander 自修改落地) | ①读/写分类改为**只读动作正向枚举**(`pier:servers` 等 **11** 个 + `cf`/`tc` **4** 个 + PascalCase **17** 个);②**不在枚举内一律按写计**(未知从严);③**去掉动词前缀白名单兜底** —— 前缀式「`get`/`list` 开头即读」的兜底正是漏判入口 |
+| 活体证据(派单原文) | 24h 面 `writes` 由 **0 → 29**;8 个写语义动作**全数落写桶**:`pier:create-stack` / `create-server` / `deploy-server` / `redeploy` / `update-stack` / `bind-stack` / `unbind-stack`、`cf:dns.records.delete` |
+| 闸(派单原文) | `node --test agent/lib/*.test.ts` **77 绿**(新增 `agent/lib/cloud-audit-classify.test.ts` 三用例)· typecheck 绿 · threatman **活实例热载**验证与仓内一致 |
+| 知识层落点 | [[ccoe-agent/threat-fingerprints]] 新行(closed/fixed)+ §二 规则 6(**枚举给白名单,不给黑名单**) |
+
+**判例依据(三条,缺一条依据就不完整)**:
+
+1. **#71 `config/static_lists_rot_against_reality`(静态名单债)** —— 名单的语义是「对当时的世界成立」,不是「对将来的世界成立」;新增/改名实体后必须回扫名单面。本次的**反向用法**才是要害:把判据从「黑名单/前缀兜底」翻成**只读白名单**,让新动作默认落「写」—— 同样一份静态名单,错误的朝向是「漏判」,正确的朝向是「多计」。
+2. **#78 `codeact/interrupt_is_not_failure`(口径失真)** —— 度量口径错比数据错更难发现,因为数据本身是对的,还能持续产出「看起来在好转/在恶化」的假趋势并驱动错误动作。本次实例:24h 面 `writes=0` 不是「没写」,是**口径没分对**;差一点被读成「审计面没有写动作」。
+3. **#107 `test/false_green_hides_semantic_drift`(正面枚举 / 断言极性)** —— 负控式断言(「某几个禁名不在场」)的绿灯同时兼容「旧状态」「新状态」「任何没被点名的漂移」。故**修法与用例都取正面枚举形态**:枚举集合明确、集合外按最严归类,而不是「不在禁名表里就算读」。
+
+**一句话可复用结论**:分类器 / 闸门类判据写成**「正面列举合法集 + 集外按最严归类」**,不写「前缀 / 禁名 + 兜底」—— 前者错在**多计**(审计面可发现),后者错在**漏判**(静默)。
+
+### 二、`ssh:cred-materialized-in-cmdline:registry-basic-auth` —— 维持 **open**(不重复归档)
+
+- 同指纹已在 [[ccoe-agent/threat-fingerprints]] 开档(**P2 / open / 处置待 owner 批**),本段**不另立条、不改判据列**,只补「部署流程面该有的那一笔」。
+- **registry basic auth 的正形(待回填仓内部署流程文档)**
+  - **取数面**:凭据只从 **env 通道 / file 通道** 读入(金库 → profile / env)。
+  - **投递面**:走 **stdin**(如 `docker login --password-stdin`)或**进程内变量**扩参 —— **不进 argv 字面、不拼远端 shell 命令串**、不把 `$(cat …)` 内联进 curl / shell 串。
+  - **反例形(本次命中的那条)**:`$(cat <secret-file>)` 拼进 shell 串后 `curl` ⇒ 命令串本身成了**凭据 materialize 面**,`ps` / shell 历史 / 审计日志三面同时留痕,且三面都不受产物清理逻辑管辖。
+  - **依据**:判例 **#76 `cred/temp_file_is_also_a_value_sink`** —— 值可达面是**两个**:①stdout/stderr/日志(#72)②**临时文件 / 命令行参数 / 远端命令串**;后者必须 stdin 喂。同族:#126(`hc run` 无 `--env`,argv 吃旗标)· #85(stdin 不转发会静默写 0 字节 ⇒ 改 stdin 必须同时验字节数)。
+- **口径纪律**:命中该指纹**不自动等于事故** —— 判级看**有无外联/异常目标**,凭据敏感度只定**处置优先级**;本条的处置建议仍以 owner 批复为前置(先脱敏后轮换)。
+
+### 三、两处待核(记账,不判事故)
+
+| # | 待核项 | 现状事实 | 判据与处置 |
+| --- | --- | --- | --- |
+| ① | [[herdr-ccoe/decisions/decision-0032]] **§P 批 1 第 ③ 行**写 `registry` · `core` = 「**无凭据对照行**」(设计意图是「故意放一条无凭据的行,验排期流程本身」)vs **现场存在 `registry_auth_*` 分发文件** | 两处表述冲突:卡面说「该 svc·face 无需凭据」,现场说「该面在分发凭据」。本面**只读,未核现场文件内容与消费方** | 按 **#71** 记账待核:**不判事故、也不判「无凭据」**。待核三件:①该行是「对照行(留空判据)」还是「真无凭据结论」②`registry_auth_*` 的消费方是谁③两者是否同一个 face(`registry·core` vs 镜像拉取 face)。结论回填卡 0007 正文 + 矩阵第 4 列(两处均**不在本面写权内**) |
+| ② | **pierops 沙箱 `ssh-audit` 副本的时标 +8h 偏移卡引用规则** | `ssh-audit` 会话沙箱副本**整表时间戳比真值晚整 8h**(CST 墙钟被加了 `Z`),已并入 [[ccoe-agent/ts-writing-utc-z-card]] 作第三实例 | **引用规则(写死)**:引用该副本时间戳**先减 8h 再与主链/UTC 对时**,并在同句标注「沙箱副本,已按 +8h 校正」;判据 = **整 8h 差 + 毫秒位一致** ⇒ 是**标注错**,不是数据错、不是时钟漂移。**禁据此副本判链路滞后**(与 `coverage:cloud-audit-tail-stale` 误报同型) |
+
+### 四、仓内待回填(本面**无仓写权**,如实记账)
+
+| 面 | 内容 | 现状 |
+| --- | --- | --- |
+| **部署流程文档面**(指向仓内 Pier 部署运维流程面 `agent/subagents/pierops/instructions.md`;若指的是 `docs/` 下另一份同主题文档,**结论相同**) | §二 那条「registry basic auth 正形」全文 | **未落**(本面只能 lint/format `agent/**.md`,不能改写正文)⇒ 待 commander / 有仓写权的面回填 |
+| 卡 0007(decision-0032)§P ③ 行 + 凭据矩阵第 4 列 | §三 待核 ① 的结论 | **未改**(他人卡正文,且结论未定) |
+| `agent/lib/cloud-audit-classify.test.ts` 三用例 | 已在仓内落地(派单原文) | 本面**未复跑**(无仓) |
+
+### 五、本面闸结果
+
+| 闸 | 命令 | 结果 |
+| --- | --- | --- |
+| mdlint 全树 | `doc_forge lint`(`agent/` 树 32 份 .md) | **0 error / 0 违规**(写前写后各跑一次,均绿) |
+| 单测 | `node --test agent/lib/*.test.ts` | **本面无法执行**(沙箱无仓、无 `agent/` 树)⇒ 77 绿按派单原文记,标「未复跑」 |
