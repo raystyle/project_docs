@@ -503,3 +503,12 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - 判例面:**零新增 J 号 / 零新增 TC 号**(4 条 P2 全命中既有卡行/TC;TC-06 待批);J-15 无 vault 档(仅引用「判级只取 chdb」)、J-16 有索引行
 - 待批 4 项:TC-06 立号 / `env` 全量导出是否拆指纹 / 审批档位整改(owner 批)/ J-18 号位前置(J-17 记载不一致)
 - 盲区跟踪:`nsm.flows` 无行数回传 · 本地审计无尾条时点(TC-02 未闭合)· DNS 7 天基线未建
+
+### 2026-12-11 威胁巡检 R1 P2 判例归档批(`23:06:07Z` 收口 / 归档 `23:07Z`–`23:10Z` / curator)
+
+- **来源**:commander 派单的 threatman R1 分级短报(P2 八条,标题写七条);threatman 岗无 context 网关权限 ⇒ 由 curator 归档、commander 检索转述。
+- **结果**:**新立判例正文 3 条** —— `TC-10`(`dns-egress:192.168.88.10:mcp-saas`,补正文)/ `TC-11`(`ssh:dryrun:nmap-top20`)/ `TC-12`(`coverage:dns-aggregation-cap:100rows-5sample`);**同指纹命中 5 条** —— `TC-01`(lan-ubuntu P1 维持)/ `TC-03`(云原生审计未接)/ `TC-04`(护栏拒结类失败不升 P1)/ `TC-08`(lan-win 半活形)/ `TC-09`(flows 出口未交付)。
+- **落档**:判例库索引 `ccoe-agent/judgements/threat-cases/README` §五;指纹卡 `ccoe-agent/threat-fingerprints` §十二(6 行回写 + 2 新行 + **规则 25 执行面三态**);归档批页 `ccoe-agent/patrol-2026-12-11T2306Z-threatman-r1-p2-archive`。下一空号 **TC-13**。
+- **口径差异入档**:(a) 派单称「均为新面孔」⇒ 实况 5/8 命中先例;(b) 「四云」vs 卡面三云 ⇒ API 名单待钉;(c) lan-ubuntu「38h」现算 `37h50m12s`、「2 天 TTL」归属面未标;(d) nmap 项「窗前 ~9min」无绝对时点;(e) DNS 主体 IP↔MAC↔主机名三绑定未闭环。
+- **待钉/待批 6 项**:四云 API 名单 · lan-ubuntu TTL 面 · `.10` 三绑定 · DNS 聚合输出面(截断标志/总数/样本规则)· `exitCode` 是否结构性缺失 · 两张 sysops 只读巡检单回执(`lan-win`/`lan-ubuntu`)。
+- **零值纪律**:全批只出键名 / 路径 / 资产标识 / 计数 / 时点;未取台账、未复跑采集、未上机。
