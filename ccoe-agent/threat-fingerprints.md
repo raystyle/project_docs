@@ -77,3 +77,15 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 - 资产 / 归因面(本批依赖):[[herdr-ccoe/reference/asset-inventory]] §1 十三台 / §2.1·§2.3 可观测栈(自建 openobserve)/ §4 nsm.flows 实况 / §7 #12 地址陈旧(`.10` 实测属 lan-mac)/ §7 #16 登记矛盾 / §8 缺口
 - 静默状态机:[[herdr-ccoe/decisions/decision-0028]](`expected_silent` 必带 `expires_at`)· 实况:[[herdr-ccoe/tracking/telemetry-inventory]] §2.1.1
 - 同族台账:[[herdr-ccoe/tracking/tracking-fleet-drift]] · [[herdr-ccoe/tracking/telemetry-inventory]] · 同族判例账:[[herdr-ccoe/reference/case-ledger]]
+
+## 四、T1529Z 判例批(2026-12-11 23:38–23:56 CST / `15:38Z`–`15:56Z`)—— 增量行 + 规则 16
+
+> **本节为增量挂载点**:行与规则先挂本节(判据即时生效),待下一批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。判例正文 / 事实链 / 验收见 [[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]]。
+
+| 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `audit:ssh-audit-probe-unwired:face-stall`(threatman 侧键形 alias:`ssh-audit-face-stall-2026-12-11T1529Z`) | **P1(误报,已撤回)** | **判「审计写入面死(盲窗)」之前,先问探针工具自己写不写账**:审计写入只发生在接了 `appendAudit` 的工具面(sysops `ssh_read_command` / `ssh_change_with_confirm`);薄壳执行工具(`ssh_exec`,`execFile` 一次一调)**设计上不写账**,「调用成功 + 台账零增量」是**预期行为**,不构成断链证据 | ①「探针成功 + 台账零增量」**不证**写入器死,只证「这个工具不写账」;②「零增量」先排**「窗内无调用」(空窗)** 再判 **「有调用未落账」(盲窗)** —— 两形证据面不同,区分手段 = 查该窗**会话日志有无 sysops ssh 工具调用**;③「薄壳执行成功」只证**执行面活**,不证**审计面活**,两面禁互相推定(同规则 8);④已判空窗时**禁**再以「台账没涨」二次升报;⑤与 `cov:ssh-audit-quiet:window`(规则 10)串联用:本条验**探针接线**,规则 10 才管「安静 / 采集停写 / 面未接」 | 2026-12-11(**T1529Z 轮**) | 同 | **closed(误报,已撤回;采集链完好)** —— 活体验证:sysops 走正规通道 `uptime`(read-only,`exit 0`),命令**同秒**落 audit JSONL(尾条即该条,增量 +1)⇒ 采集链闭环。**关联已知项**:`lan-ubuntu`(`192.168.88.7`)`EHOSTDOWN` 暗停已有台账(`host-coverage-gap:lan-ubuntu-dark` P1,`state.json` `2026-12-11T10:15Z`;卡面别名行 `host:lan-ubuntu:telemetry-stop-1d`)⇒ **勿重复升报** | 无 patrol 页(该窗未产页);证据面 = threatman `findings.jsonl` 该指纹条 + 会话日志 `.eve/logs` 当日 dev log + sysops 活体回填;判据全文见 [[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]] |
+
+### 规则 16(2026-12-11 T1529Z 判例批新增)
+
+**采集链活性探针必须走带审计写入的通道。** 判「审计写入面死 / 盲窗」前,先问**探针自己写不写账**:审计写入只发生在**接了 `appendAudit` 的工具面**(sysops `ssh_read_command` / `ssh_change_with_confirm`);薄壳执行工具(`ssh_exec`)拿来做审计探针时,「调用成功 + 台账零增量」是**规范行为**。**双序判据**:①先确认探针在不在写入面上 → ②再判「零增量」属**空窗**(窗内无调用)还是**盲窗**(有调用未落账),区分面 = 该窗**会话日志的 sysops ssh 调用记录**。理由:与规则 10 同构但**错在更前面** —— 规则 10 排「安静 vs 缺面」,**本条排「探针根本没接在受测面上」**;且「执行面活」只证执行面(规则 8 时点 + 面)。误报代价:空转 P1 占复核带宽,并被 **24h 同指纹去重**带进下一轮先验 ⇒ 判据必须写死。收口只认**正规通道一次真实调用 + 同秒落账**,不认再跑一次探针。
