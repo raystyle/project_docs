@@ -378,3 +378,13 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 
 - ② 只清了**当下这一枚**坏档;`dag/` 目录**仍无写入前闸** ⇒ 同形坏档可再入。
 - ③ 两行**未落码**前,再混入一枚非 DAG 形档,**仍会同时打掉 `list` 与 `topo`**。
+
+## 2026-12-11 巡检归档指针(threatman 威胁基线扫轮,窗 `11:51:51Z`→`12:06:51Z` / 19:51:51–20:06:51 CST)
+
+本轮结论已单独成页:[[ccoe-agent/patrol-2026-12-11T1206Z-threatman-threat-sweep]];指纹判据已同批更新:[[ccoe-agent/threat-fingerprints]]。
+
+- **轮次结论**:窗内**无攻击 / 泄露 / 越权迹象(P0 无)**;1 条 **P1**(`telem-host-stale:lan-ubuntu`:指标停报 >26h + 22/9100 双口不可达 + pve 无该实例 ⇒ 判停机或脱网、非入侵指纹,待 owner 核实停机原因/是否退役)+ 3 项 **P2 覆盖缺口**(`cov-flows-empty:window` / `cov-cloud-local-only` / `cov-ssh-quiet:window`)。
+- **指纹卡动作**:`host:lan-ubuntu:telemetry-stop-1d` **P2 → P1**(加派单键形 alias;双口不可达入形)· `nsm-flows` / `cloud-native-audit` 两行加 alias(只改末见,不新开行)· 新增 1 行 `cov:ssh-audit-quiet:window`(**窗内 0 条 ≠ 覆盖缺口**:先分「合法安静 / 采集停写 / 面未接」)· 新增可复用规则 9(时长量一律现算)/ 10(窗内 0 条先分安静与缺面)。
+- **先例检索(派单附带)**:有**同机运维先例** —— [[herdr-ccoe/prds/prd-unified-infra-center]] §主机注记「lan-ubuntu 2026-12-01 用户主动关机升级(非故障)」+ [[ccoe-agent/adr/adr-0006-remote-subagent]]「SSH 当时不可达」⇒ 停机假设先验高于入侵假设,但**均不能继承结论**;**无同指纹判例**(J-06 / J-07 / J-16 不符;J-01..05、J-08..15 真源仓内本面未核)⇒ **不立 J 号**。
+- **台账面记账**:threatman **本轮起建** `agent/data/threatman/findings.jsonl`,下轮起按 **24h 同指纹去重**;知识层不搬其数、不另写去重规则。
+- **待 owner 批(本轮零执行)**:lan-ubuntu **核销或 key 吊销二选一**(先定性后选动作)· `nsm.flows` 取数面补全 · 三云原生审计接线。
