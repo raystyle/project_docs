@@ -402,3 +402,14 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **待 owner 批(本轮零执行)**:① lan-ubuntu 采集面 liveness 核实(派 sysops)+ 报废二选一;② 四域( honecomb / datadog / notion 的 MCP 面)归属认领;③ `192.168.88.12-13` 补 DHCP lease / 交换机 FDB。
 
 - **勘误(本段)**:上行「honecomb」应为 `honeycomb`;「报废二选一」应为「资产核销 / tailnet key 吊销二选一」(上一轮既定口径,先定性后选动作)。
+
+### 补记(2026-12-11T13:10Z:sysops 核实 + glkvm 带外核实双回写)
+
+- **窗口**:`2026-12-11T12:48Z` → `13:03:38Z` / 20:48–21:03:38 CST(threatman 15min 巡检轮)。
+- **三路结论**:云审计 **零事件** / 本地审计 **零事件** / 主机遥测 **11/12 台在报**(缺 `lan-ubuntu`)⇒ **P0 = 0**;两路「零」只在**已接线面 × 本窗**成立(空 ≠ 干净)。
+- **P2 三条**:①`host-metric-stale:lan-ubuntu`(有先例,卡内 P1)②`dns-egress:192.168.88.10:mcp-saas`(**真新面孔**,四目标域不在册,属主候选 lan-mac)③`dns-egress:192.168.88.12-13:api.deepseek.com`(同指纹复现,只改末见)。
+- **lan-ubuntu P1 核实(轮次页 §3.5)**:sysops 五面同向 —— SSH 22 `EHOSTDOWN` ×2 / 同 L2 `ping` 100% 丢 + `nc` 22·9100 全 exit=1 + `neigh` FAILED / 网关 ARP `Flags 0x0` / tailscale `100.64.0.6` offline 1d / `qm list` 8 台无同名 ⇒ **P1 确认成立:主机不可达(整机不在网络上)**,非采集器单点故障。闭合仍**二选一**(资产核销 / tailnet key 吊销),待 owner。
+- **带外无法判(轮次页 §3.6,本轮新增)**:glkvm(`192.168.88.99`,PiKVM / kvmd)在线(443 / 80,nginx 301,`/api/auth/check` UnauthorizedError),但状态面**全在认证后** —— `/api/atx` · `/api/info` **401**、`/api/health` **404**(该厂牌无此口)、**无 SSH profile**(`ssh-profiles.json` 无该机)⇒ **带外无记录无法判**,「已关机」与「宕机冻结」两形相容;`.7` 的 `neigh` 双面复核 FAILED + 网关 `dhcp.leases` 无 `.7` 残留(静态 IP 或租约已清,**与 §3.5 同向,非新事实**)。
+- **待 owner 裁(取证面三选一;curator 未选、零处置、不派单)**:①custodian 发 **kvmd 只读凭据** → sysops 读 `/api/atx` + `/api/streamer`(有信号 = 在跑网络断 / 无信号 = 关机或冻住);②custodian 增 **glkvm 只读 SSH profile**;③都不批 → 转**物理面**(电源灯 / 风扇)或人工看 piKVM 面板。
+- **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1303Z-threatman-p2-observation]](§一 #1 二次回写 / **§3.6 带外补记** / §二.6 / §3.4.7 认法 / §四.8 执行面边界)· 指纹卡 [[ccoe-agent/threat-fingerprints]](`host:lan-ubuntu:telemetry-stop-1d` **状态列**补「glkvm 带外核实:无法判(状态面 401),待 owner 裁定凭据面」,**判据列未动**;证据页列加 §三.6)· 本段。
+- **口径提示**:**带外在线 ≠ 目标机状态可知** —— 401 只证「要认证」、`404` 先查该厂牌有没有这个口;已作待批口径附于卡 §二 规则 4 扩展(不新开规则号),**待 commander / owner 批**。
