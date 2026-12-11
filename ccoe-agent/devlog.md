@@ -258,3 +258,12 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **新沉淀规则**:**命令行禁拼凭据** —— 禁 `$(cat <secret-file>)` 内联,凭据只走 env / 文件通道(`ps` / shell 历史 / 审计日志三面同时留痕,三面都不受产物清理逻辑管辖)。
 - **待 owner 批(本轮未执行)**:custodian 轮换 `registry_auth_password` + 端侧同步 + 审计记录脱敏(**先脱敏后轮换**);sysops glkvm 只读核查;审计落地链健康核查。
 
+### 补录(2026-12-11 晚:同轮追查定案)
+
+- **指纹卡已同批更新**:[ccoe-agent/threat-fingerprints](ccoe-agent/threat-fingerprints.md) —— `glkvm` 行改判「**先证期望集再比差**」(定案 = 期望集错配 / `EXPECTED_HOSTS` 硬编码计数;根因已定、修复待批)· `cloud-audit-tail-stale` 行 **closed(误报撤回)**(事件驱动落盘,无定时写入者 ⇒ 空档是合法安静)· 新增 `audit:sandbox-fs-write-not-merged`(P1 观察项:**条目级差集**才算盲区)· 新增 `tool:hunt-analysis-telemetry-schema-mismatch`(P2:`count` 字段缺失 ⇒ 构造性恒盲)。
+- **轮次页补录**:[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces](ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces.md) §六(首轮判断保持原样不动,流转走补记)。
+- **新判据卡**:[ccoe-agent/ts-writing-utc-z-card](ccoe-agent/ts-writing-utc-z-card.md) —— **+8h 标 Z 书写缺陷**三实例合并(telemetry-inventory §2.1.1 订正 / 本域 patrol 文件名 `T1651Z` / pierops 沙箱副本 `ssh-audit` 整表 +8h);判据 = 整 8h 差 + 毫秒位一致 ⇒ 标 2 错不是数据错。
+- **待 owner 批(本轮新增)**:期望集名单化修码 · 审计写入宿主锚定(子会话声明 HostSandbox) · `landTelemetryStep` 字段对齐 · `registry_auth_password` 轮换 + 审计记录脉敏(先脉敏后轮换);均**未执行**。
+
+- **勘误(同段)**:上行「标 2 错」应为「**标注错**」(逐字录入失误,不改判断)。
+

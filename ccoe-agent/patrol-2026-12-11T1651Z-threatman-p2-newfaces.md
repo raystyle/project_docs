@@ -77,3 +77,46 @@ tags: [patrol, threat, p2, coverage, audit, credential, ccoe-agent]
 - 开发过程指针:[[ccoe-agent/devlog]]
 - 使用面终裁(env 注入):[[ccoe-agent/adr/adr-0004-vault-three-pillars]]
 - 轮换消费面:[[herdr-ccoe/decisions/decision-0028]] · 同族判例账:[[herdr-ccoe/reference/case-ledger]]
+
+## 六、补录(2026-12-11 晚:追查定案 / 判级变化 / 新增两条指纹)
+
+> **不动上文历史行**:§一 表保持「首轮巡检时点的判断」原样,本节记其后流转(时点纪律:修订走补记)。**状态与判据的真源 = [[ccoe-agent/threat-fingerprints]]**(已同批更新)。
+> 本节同样**未复跑**:按 commander 派单转述;`hunt_analysis.ts:14` / `threat_patrol.ts:13` 行号未核。
+
+### 6.1 三条原发现的流转
+
+| # | 指纹 | 首轮判断 → 定案 | 状态 |
+| --- | --- | --- | --- |
+| 1 | `coverage:telemetry-host-gap:glkvm` | 「采集面缺口(疑 glkvm 一台)」→ **期望集错配** | **根因已定,修复待批** |
+| 2 | `coverage:cloud-audit-tail-stale` | 「审计落地链滞后」→ **误报,threatman 已撒回** | **closed** |
+| 3 | `ssh:cred-materialized-in-cmdline:registry-basic-auth` | 「无外联、无异常目标 ⇒ P2」→ **判级不变** | **open**(处置待 owner 批) |
+
+1. **根因 = 期望集错配**:`EXPECTED_HOSTS=11` 是**硬编码魔数**(`hunt_analysis.ts:14` / `threat_patrol.ts:13`,**非名单仅计数**)。真实缺口是**两台**:glkvm + **lan-ubuntu**(两台主机**均活着**,但 **vector 未上报**;sysops 以 ARP/RST 旁证);**lan-mac 在报但属编外**(操作台,commander 就地证实 hostname + vector 同配)。
+   ⇒ 修法不是「补采集」,而是**先把期望集从魔数改成名单**,待 owner 拍名单后修码。
+2. **误报机制(为什么会误)**:cloud-audit 是**事件驱动落盘**,**无定时采集**;宿主 crontab 只有 `procnet-push.sh` 每 **2 分钟**,**无 cloud-audit 写入者** ⇒ 07–08h 空档 = **合法安静**。
+   ⇒ 判据修正已入指纹卡:**「tail 落后」的前置 = 先证有定时写入者**,否则不得记链路滞后。
+3. **维持原议**:custodian 执行轮换 `registry_auth_password` + 端侧同步 + 审计记录脉敏,**顺序建议先脉敏后轮换**(脉敏=止血、轮换=补刀)。
+
+### 6.2 新增两条指纹(同批)
+
+4. **`audit:sandbox-fs-write-not-merged` —— P1 观察项**(commander 已采纳 debugman 建议)
+   - **判据** = 沙箱副本与主文件的**条目级差集 > 0**;今日实测:**20 个副本 442 条全部不在主文件**,主链 **2431 条** ⇒ 盲区 **18%**。
+   - **误判边界**:**副本存在 ≠ 盲区**(也可能重叠)⇒ 必须做条目级差集,存在性与计数差都不作数。
+   - **根因**:子 agent 会话默认 **just-bash 虚拟 FS**,审计写入落 `sessions/*/fs/` 副本,宿主**无回灌 / 合并通道**。
+   - **状态**:根因已定,修复待 owner 批(子会话声明 HostSandbox / 写入宿主锚定)。
+5. **`tool:hunt-analysis-telemetry-schema-mismatch` —— P2**
+   - **事实**:`landTelemetryStep` 落盘字段集**无 `count`**,聚合步读 `row["count"]` 恒 0 ⇒ `telemetryCount` **构造性恒盲(自上线起)**。
+   - **判级依据**:threatman 判级主链**未采信**该值 ⇒ **无既往污染**;chdb 腿健康(不是数据缺失,是字段不对齐)。
+   - **状态**:修复待 owner 批。
+
+### 6.3 判例沉淀:ts 书写判据卡(第三实例即本文件名)
+
+- 本页文件名后缀 **`T1651Z`** = **CST 墙钟(16:51)被加了 `Z` 后缀**(正确窗 = `08:51Z`→`09:07Z`)⇒ 即 **+8h 标 Z 书写缺陷第三实例**(curator 自犯)。
+- **文件名保留不改**(作为活样本;改名会打断已发出的派单 / 指针引用),**引用时一律以正文窗为准**。
+- 三实例已合并成卡:[[ccoe-agent/ts-writing-utc-z-card]](实例 1 = telemetry-inventory §2.1.1 时区订正;实例 2 = 本文件名;实例 3 = pierops 会话沙箱副本 `ssh-audit` 整表 +8h)。
+
+### 6.4 纪律照旧(本节同样适用)
+
+- **零值回显**:仍只出键名 / 路径;`registry_auth_password` 只有键名。
+- **不改台账计数口径**:`findings.jsonl` 归 threatman;本节只记**状态与判据**,不搬其计数。
+- **不派单、不处置**:新增两条的修复均**待 owner 批**;本条补录未执行任何命令。
