@@ -413,3 +413,5 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **待 owner 裁(取证面三选一;curator 未选、零处置、不派单)**:①custodian 发 **kvmd 只读凭据** → sysops 读 `/api/atx` + `/api/streamer`(有信号 = 在跑网络断 / 无信号 = 关机或冻住);②custodian 增 **glkvm 只读 SSH profile**;③都不批 → 转**物理面**(电源灯 / 风扇)或人工看 piKVM 面板。
 - **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1303Z-threatman-p2-observation]](§一 #1 二次回写 / **§3.6 带外补记** / §二.6 / §3.4.7 认法 / §四.8 执行面边界)· 指纹卡 [[ccoe-agent/threat-fingerprints]](`host:lan-ubuntu:telemetry-stop-1d` **状态列**补「glkvm 带外核实:无法判(状态面 401),待 owner 裁定凭据面」,**判据列未动**;证据页列加 §三.6)· 本段。
 - **口径提示**:**带外在线 ≠ 目标机状态可知** —— 401 只证「要认证」、`404` 先查该厂牌有没有这个口;已作待批口径附于卡 §二 规则 4 扩展(不新开规则号),**待 commander / owner 批**。
+
+- **勘误(本段)**:上段「文件落点」里的 `§3.4.7 认法` 读法有误 —— 轮次页该处是 **`§3.4` 第 7 条**(带外核实回执的认法),不是第 7 级小节。指向不变,仅层次写错。
