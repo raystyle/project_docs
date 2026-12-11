@@ -490,3 +490,62 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 1. **链接校正**:§9.6 内 `patrol-2026-12-11T1708Z-threatman-routine-clean` 为**误写**,正确页 = [[ccoe-agent/patrol-2026-12-11T1718Z-threatman-routine-clean]](T1718Z,窗 `17:03Z`–`17:18Z`)。
 2. **号位裁定(防撞号)**:§8.4 #1 曾有「数据质量轴**是否**立 `TC-06`(`defect:chdb-host-stale:lan-win`)」的**建议**,且附条件(下轮同形再现 ⇒ 报批后立)——即**该号当时并未占用**;本批由派单直接指定归档,已占 **TC-06(归因方法论)/ TC-07(审计污染)**。⇒ 数据质量轴日后若立号,取**下一个空号(`TC-08+`)**,**不适用「先到先得」,也不回抢已落档号**(同本库口径 3)。
 3. §8.4 #1 原文**不改**(历史事实保留),**号位一律以本条为准**。
+
+## 十、威胁巡检制第 3 轮归档批(2026-12-11 `21:40Z` 档 / 归档时刻 `21:43Z`–`21:44Z`)
+
+> **本节为增量挂载点**(同 §四~§九 约定):行与规则先挂本节,**判据即时生效**;待下批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本节内对既有行的末见 / 状态回写以此节为准**;页首「末次更新」行**本批不改**(与前批同口径:待合并时一次回写)。
+> **本轮结论**:窗口干净(P0/P1 = 0);**新入 4 条 P2 观察项 + 1 项引擎改进项**;threatman 已在 `agent/data/threatman/findings.jsonl` 落盘并建 **24h 去重指纹**(台账面读数本面**不可达**,不代报计数)。
+> **判例面本批动作**:新增判例正文 **TC-08 / TC-09**(均为「卡行已有、判例正文未有」⇒ **只补正文,不新开卡行**);对 **TC-01 / TC-04 / TC-06** 只做「对照记录」追加,**不新开档、不新增事件计数**。索引同批加行:[[ccoe-agent/judgements/threat-cases/README]]。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点**。
+
+### 10.1 本批对既有行的回写(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win`(**新别名** `host-silent:lan-win` · 派单形 `host-silent:lan-win:2026-12-11T19:29Z`) | **2026-12-11 T2140Z 档**(上一末见 T2028Z) | **P2 观察项维持;读法切换(新增证据驱动)**。①**别名归位(规则 20)**:派单键 `host-silent:lan-win:<ts>` 带时间戳 = **违规形**,只作**别名**,规范键仍为本行;**不新开行、不新增事件计数**。②**旁证**:`8013ms` 单次慢响应 ⇒ 主机侧**有应答** ⇒ 「离线」形与旁证相斥;但**面未标注**(是 RTT / HTTP / 工具耗时?)**按缺面记账**(规则 8)。③**停报时长现算**:尾样本 `2026-12-11T19:29:01Z` → 参考 `21:41Z` = **`2h11m59s`**(≈派单 2h12m,规则 9)。④**两面矛盾退化(重点)**:T2028Z 记录的「样本时戳新 vs 节点 offline」**前提已消失**(尾样本未推进)⇒ 两面**转为同向**(都指向该机长时间不出数)⇒ **数据质量轴(缓冲重移 / 时钟偏移)置信下降,主机面(半失联 / agent 卡死)上升**,两轴**均未排除**,**不改判级**。⑤**判例正文首立 = [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]]**(半活形:先分三面,慢响应只证主机在跑)。⑥**零处置**:不重启采集 / 不重启 agent / 不摘节点。 |
+| `host:lan-ubuntu:telemetry-stop-1d` | **2026-12-11 T2140Z 档**(上一末见 T2028Z) | **P1 维持,不降**(规则 11 **第五实例**:T1456Z → T1622Z → T1718Z → T1904Z → T2028Z → 本轮)。①派单记 P2 + **停报 36h25m** ⇒ **缺面记账**,非降级裁定;时长**现算**(末样本 `2026-12-10T09:15:55Z` 起 = **`36h24m05s`**;离网 `09:32:30Z` 起 = **`36h07m30s`**)。②**新假设面**「**疑似已退役但未从 `KNOWN_HOSTS` 摘除**」—— 该假设与卡面既有处置三选一(**资产核销 / tailnet key 吊销 / IP 漂移核查**)**同支**,**不新开结论项**;退役与否是**资产台账事实**,只能由 owner 裁定。③**禁自行摘 `KNOWN_HOSTS`**:摘除会改 `coverage:telemetry-host-gap:glkvm` 的**期望集(差集判据的分母)** ⇒ **自行摘除 = 把缺口改成干净**;摘除须 owner 批 + 同时回答「资产是否真退役」「tailnet key 是否吊销」两题(两面各自回答,规则 12 同款)。④`eth1` 链路故障面 = **派单转记**,本面未取证(归 sysops)。⑤判例:**同指纹命中 TC-01**,只追加§八 对照记录。 |
+| `tooling:nsm-flows:no-output`(**新别名** `dataplane:nsm.flows:no-output`) | **2026-12-11 T2140Z 档**(上一末见 T2028Z) | **P2 待升级观察项维持(第 4 现)**。①本轮形 = **`nsm.flows` 零行** ⇒ 「**数据外传 / 非常规端口 / 异常外连**」三项检查**缺证据面(盲面)** ⇒ 三项均记「**不可判**」。②**禁写「无出向流量 / 无外传」**;**禁拿盲面凑「三无」**(TC-05 的「无外联」必须在已接线面上得出,本面未通时只能记「未判」)。③三层顺序不变:库表有无行 → 返回 schema 有无键 → 源声明名。④**判例正文首立 = [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]**(复现达 4 次 ⇒ 过立判例阈值);与 TC-02 / TC-03 同为「缺面 ≠ 干净」族**但错位不同,禁互代**。⑤补 flows 出口接线仍**待 owner 批**,零处置。 |
+| `credread:vuln-db-env-compose` | **2026-12-11 T2140Z 档**(上一末见归因翻案批 `21:26Z`) | **P3 观察项维持;处置零动作;轮换不需要**。①**同事件第 6 现**:派单 `14:12Z` + 两键名(`POSTGRES_PASSWORD` / `AIRFLOW_ADMIN_PASSWORD`)+ `destructive` × `approval=auto` × `executed=true` + **值零回显** + 语境 = **部署校验** ⇒ 与本行已归档窗 `14:12:13Z`–`14:14:35Z` **同簇** ⇒ **只入本行、不双记**(规则 14 补② / 规则 20)。②**暴露面维持零**(argv 无值)。③**新增待钉项**:**路径表述不一致** —— 派单 ` /home/ray/srv/vuln-db/.env` vs 已归档 `/home/ray/repos/vuln-db-server/**/.env`,且§二已记 `/srv/vuln-db` **为空** ⇒ 至少一处失真;结论**不依赖该字串**,故不改定性;待钉前引用**必须带「派单口径 / 归档口径」两面标注**。④「**14:12Z 非深夜窗**」只定处置优先级,**不入判据**(TC-05 边界 5)。⑤对照记录见 [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] §八。 |
+| `policy:destructive-auto-approval` | **2026-12-11 T2140Z 档**(上一末见 T2028Z) | **P2 维持(open);第 3 实例**。**显式待决状态:「`auto` 审批是否收紧」= open · 待 owner 决策 · 本面零执行**。依据链不变:①`ssh-policy` 闸门 `reason` 已判「含 shell 控制字符」+ `level=destructive` 仍走 `approval=auto` 放行 ⇒ **分类器与审批矩阵是两套字段**,「全拒」语义在闸门处丢失;②修复方向 = deny 谓词**前置** + **默认最严** + `unavailable` **fail-closed** ⇒ **工具面策略改动** ⇒ commander 自修改流程 + **owner 批**;③附带缺口 `exitCode` **仍未落盘** ⇒ `executed=true` **不证成功**。④与 `credread:` 行**双轴分管、禁双记**。 |
+| `policy:autograde-needs-review`(判例 **TC-04**) | **2026-12-11 T2140Z 档**(上一末见 T2028Z) | **P2 维持;第 3 实例**(T1904Z `361` → T2028Z `370` → 本轮 `379`,均**全日聚合**)。①本轮形:`hunt_analysis` **day-scope 聚合缺窗口切分**,把全天 `379` 条失败命令聚成 **P1**;threatman **已人工降级**,归因 = **allowlist 自拦 + 注入防护生效**,非攻击面。②两校**仍全命中**(范围非定窗 / 失败为护栏拒绝)⇒ **verdict 不采纳**;规则 21 **第二实例** + 规则 23 **第二实例**。③**新增识别**:派单首次点名「**缺窗口切分**」= **机制面根因**(前两轮只记**表现面**「跨 24h 聚合」)⇒ 由「一次性误报」归**可重复缺陷**;修复归**引擎侧**(commander → operator 面 + owner 批),本面零执行。④**计数纪律**:`379` 是**全天聚合口径的工作量指标**,**不入事件计数、不作复发率分母**(引用必带「全天」二字)。⑤对照记录见 TC-04 §八。 |
+
+### 10.2 本批不刷末见(记账,防「缺读数当维持/当降级」)
+
+| 指纹 | 为何不刷 | 下批口径 |
+| --- | --- | --- |
+| `coverage:ssh-audit-tail-stale`(TC-02) | 本轮**未给审计 JSONL 尾条时点** ⇒ 盲窗 / 安静**两形不可分** | 下轮**必取尾条对时**;尾条跟上墙钟 + 条目级差集 = 0 才能判「安静」 |
+| `maint:netdiag-wrt`(TC-05) | 本轮无新读数(未报诊断类 `destructive` 命令) | 若再现:仍按「三无 + 同线索」留观;且「无外联」需扣 TC-09 的盲面 |
+| `cloud:native-audit-not-wired`(TC-03) | 本轮**未报云面读数** | 下轮必取窗内条数与尾条时点;仍只能写「无落地记录」 |
+| `dns-egress:192.168.88.10:mcp-saas` / `dns:192.168.88.12-13:unattributed-src` / `dns:high-entropy-label:baseline-pending` | 本轮**未报 DNS 面** | 7 天基线未建前不得判「新面孔」 |
+| `tool:hunt-analysis-telemetry-schema-mismatch` | 本轮只报 verdict 面(day-scope),**未报 `telemetryCount` 不一致读数** | 若再现「见 0」形:先查字段在不在 schema(规则 4) |
+| `stale-config:10.10.10.0-24` / `ssh:setfacl:home-traversal` | 本轮未报 | 维持既有观察,待 owner 日窗批 |
+
+### 10.3 待批 / 待决策清单(本面零执行;汇总 §九·§十)
+
+| # | 项 | 状态 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **`auto` 审批是否收紧**(`policy:destructive-auto-approval`) | **open · 待 owner 决策** | 工具面策略 ⇒ commander 自修改流程 + owner 批 |
+| 2 | `hunt_analysis` **day-scope 窗口切分** + 不因 verdict 加轮 | **open(待批)** | 引擎侧 ⇒ commander / operator |
+| 3 | `nsm.flows` **出口接线** | **open(待批)** | debugman / operator ⇒ owner |
+| 4 | `lan-ubuntu` **资产核销 / tailnet key 吊销 / IP 漂移**三选一 + `KNOWN_HOSTS` 摘除 | **待 owner 人面** | owner(本面禁自行摘) |
+| 5 | 存量 **492 条**假档案删除 | **待 owner 批(数据红线)** | 写入侧修复已完成,删除未执行 |
+| 6 | TC-06 §八 **路径表述口径**两面对拍 | **待钉** | sysops 只读 / threatman 台账侧 |
+| 7 | **候选规则 25(未立号,待 commander 钉)**:**台账字符串规范** —— 指纹键形(规则 20)已管键;本批新增同类需求:**路径 / 命令串等自由文本字段也需单一规范口径**,否则同一事件在卡面与台账出现两套路径(本批 TC-06 §八 实例) | **提议** | 档案侧提出,commander 裁 |
+
+### 10.4 下批合并 TODO(记账,防丢)
+
+1. 把 §四 1 行、§5.2 3 行、§6.2 1 行、§7.2 3 行、§8.2 1 行、§9.2 1 行并入 §一 表(本节**不新增卡行**,故无新增行待并)。
+2. 把 §一 表六行的**末见**回写为最新批(本批为 `T2140Z`;状态列并入 §5.1 / 6.1 / 7.1 / 8.1 / 9.1 / **10.1** 补记);`defect:chdb-host-stale:lan-win` 行**补入新别名** `host-silent:lan-win` 与 `tooling:nsm-flows:no-output` 行**补入别名** `dataplane:nsm.flows:no-output`。
+3. 把规则 16 / 17 / 18 / 19 / 21 / 22 / 23 / 24 并入 §二 规则表,并重写页首「末次更新」行。
+4. 把 6.6.2 两张映射表上提为卡面别名栏时,**一并把 `host-silent:lan-win` 与 `dataplane:nsm.flows:no-output` 入对应栏**。
+
+### 10.5 本批关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]
+- 对照记录(本批追加):[[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] §八 · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] §八 · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] §八
+- 判例库索引:[[ccoe-agent/judgements/threat-cases/README]](TC-01~TC-09)
+- 上两轮证据页:[[ccoe-agent/patrol-2026-12-11T2028Z-threatman-r2-clean-window]](同机 / 同形首见)· [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]]
+- 第 3 轮(`21:40Z` 档):**无独立 patrol 页** ⇒ 本节只做**转记与判据沉淀**,不代取证、不重算台账计数
+- 同族卡页(误判链):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](规则 16 ~ 19 母本)
+

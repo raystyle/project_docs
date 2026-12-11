@@ -76,3 +76,13 @@ tags: [judgement, index, ccoe-agent]
 | 首轮证据页 | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] |
 
 **一句话检索法**:后续巡检要「对照先例」时,搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt` / `destructive-credkeys` / `test-writes-real-ledger`)→ 命中 TC 表或指纹卡 → 再 `find_related` 扩层;**不要在 J 号链里找威胁判例**。
+
+## 威胁判例库追加(2026-12-11 威胁巡检制第 3 轮 `21:40Z` 归档批)
+
+> 本节延续上方「威胁判例库」段,**不改上方 J 号表、不改历史行**。
+
+- **新增两档**:**TC-08**(半活形停报:短窗停报 + 慢响应旁证)· **TC-09**(出站数据面零行 = 盲面)。两者**均不占 J 号**。
+- **落档方式(本批首次成形的体例)**:两档均为「**卡行已有、判例正文未有**」⇒ **只补判例正文**:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]];**不新开指纹行、不新增事件计数**，指纹行仍在 [[ccoe-agent/threat-fingerprints]](`defect:chdb-host-stale:lan-win` / `tooling:nsm-flows:no-output`)。
+- **只追加对照(不新立)三档**:TC-01(派单 P2-2，同指纹命中)· TC-04(派单「引擎改进项」，第 3 实例)· TC-06(派单 P2-4，同事件簇第 6 现);三档各有一个「§八 本轮对照记录」段。
+- **不新占 J 号的理由不变**:`J-01`~`J-03` 仓内占号、`J-06` / `J-07` 本目录占号、`J-16` 已占、`J-17` 号位记载不一致(ADR-0013 §〇.5 预留 vs §〇.6 取消)⇒ 威胁判例一律走 `TC-` 命名空间;**若日后要为威胁判例正式占 J 号，新号从 `J-18` 起且待 owner 钉**。
+- **属于本页口径 1(加档同批加行)的执行面**:威胁判例的行加在 **TC 库对照表**([[ccoe-agent/judgements/threat-cases/README]])，**不进上方 J 号表**(口径 6:非 J 号判据面不进本表)。
