@@ -17,19 +17,20 @@ tags: [judgement, index, ccoe-agent]
 | --- | --- | --- | --- | --- |
 | J-06 | [[ccoe-agent/judgements/j-06-procd-env-second-call-overwrites]] | procd 的 env 组是「整组覆盖」—— 两次 `procd_set_param env` 只保留最后一次 | 看 `ubus call service list` 的 env 组,不看 init 脚本 | 2026-12-10 |
 | J-07 | [[ccoe-agent/judgements/j-07-rustls-trust-anchor-needs-ca]] | rustls 不接受「裸自签 leaf」当 trust anchor —— 证书必须两级 PKI | 用客户端同款 TLS 栈(rustls/webpki)验证书,openssl OK 不作数 | 2026-12-10 |
-| J-16 | —(vault 无独立档;真源仓内 `ccoe-agent/docs/judgements.md` L252) | dev 模式 workflow 是进程内纯内存 shim:run 状态不跨进程死存活,重启≠恢复 | dev 模式 workflow 引擎为进程内 shim(`eve/dist/src/execution/in-process/workflow-shim.js`),run 状态 / step 事件纯内存,进程死 = run 消失、无恢复路径;跨重启恢复语义必须上生产形(持久 world)或外置落盘;**验证「恢复语义」先问形态(dev / production)** | 2026-12-11 |
+| J-16 | —(vault 无独立档;真源仓内 `ccoe-agent/docs/judgements.md` L252) | dev 模式 workflow 是进程内纯内存 shim:run 状态不跨进程死存活,重启≠恢复;同族:dev 态无调度时钟,cron 不自火,点火走 dev schedules 路由(404 枚举) | dev 模式 workflow 引擎为进程内 shim(`eve/dist/src/execution/in-process/workflow-shim.js`),run 状态 / step 事件纯内存,进程死 = run 消失、无恢复路径;跨重启恢复语义必须上生产形(持久 world)或外置落盘;**验证「恢复语义」先问形态(dev / production)**;**同族判据(dev 态调度,并档)**:dev 形态无调度时钟(`dev-entry.js` 零 schedule 接线,调度器只在 `create-host-nitro.js` / 部署形),故 dev 下 cron 表达式是装饰、不自火;dev 点火正规路由 = `POST http://127.0.0.1:2000/eve/v1/dev/schedules/<scheduleId>`(未知 id 得 404,报错体即在册名单可枚举),值守轮询用 nohup 分离脚本,不信会话后台任务 | 2026-12-11 |
 
 ### 补记 J-16(2026-12-11;只索引,不复述正文)
 
 - **场景锚**:`wf_replay_probe` 探针(sleep 步 + mark 步)sleep 中 kill dev 进程,重启后 `mark-done` **永不落盘**(W11.3 第五门)。
 - **真源**:仓内 `ccoe-agent/docs/judgements.md` L252(正文以仓为准,本页只做索引行)。
 - **反向指针**:裁定面见 [[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]] §〇.1 / §〇.2(仅引用编号 + 标题);**J-17(生产形持久层定性)只在 ADR-0013 §〇.5 占号预留,本页不立行**。
+- **同族补录(2026-12-11,仓内同条目已补、owner 已采纳;与 J-16 并档)**:dev 态调度时钟缺失 → cron 不自火 → 点火走 dev schedules 路由(404 报错体 = 在册名单);主题与上表 J-16 行同一「dev 形态非生产形态」判据族,故**不另立行、不另建档**;**J-17 号不占**(留给 W19.1 生产形持久层定性)。细节以仓内同条目为准。
 
 ## 未在 vault 单独落档的编号(不造假行)
 
 - **J-01 / J-02**:仅仓内 `docs/judgements.md`;vault 面**无档、也无引用面**(curator 本面无仓访问,内容未取)。
 - **J-03**:仓内原文是真源;vault 面已有**落地引用**而非独立档 —— [[ccoe-agent/adr/adr-0012-openwrt-host-onboarding]] §四 三坑(procd env 单参数形 / 自签必 v3+SAN / BusyBox 无 `install`)+ [[ccoe-agent/devlog]] O5 三条判例溯源。故**不另建独立档**:单一真源不分叉,ADR 已承载的就只留指针。
-- **J-16**:vault 面**无独立档**(只有上表索引行 + 补记,2026-12-11 补);正文真源仓内 L252。不另建 vault 档 —— 判例正文单真源在仓内。
+- **J-16**:vault 面**无独立档**(只有上表索引行 + 补记,2026-12-11 补;同日同族补录亦并入该行,未另立行);正文真源仓内 L252。不另建 vault 档 —— 判例正文单真源在仓内。
 - **J-04 及以后的编号(J-16 除外)**:本面在 vault 全局检索**未见引用**(三组关键词已换);是否存在由仓内 `docs/judgements.md` 定,**本面不补号、不臆造**。需要时由 commander 派单补档。
 
 ## 维护口径
@@ -40,6 +41,7 @@ tags: [judgement, index, ccoe-agent]
 4. **不重复建档的判据**:若某判例的结论**已被现有档/ADR 完整承载**,只补指针不新建文件;#J-06 与 J-03 即此关系(同源,新层是「两次调用整组覆盖」+ ubus 判据面,故单独立档并联到 J-03)。
 5. **时点纪律**:新档写 `date`;内容变更走该档内「补记」段,不回改历史行。
 6. **非 J 号判据面不进本表**:巡检类「指纹判据」(无 J 号、不属仓内正文编号链)另立卡维护 —— 见 [[ccoe-agent/threat-fingerprints]];本表**不加非 J 行**,防与编号真源分叉。
+7. **同族补录并档不并号**:同一「形态判据族」的新证据(如 dev 调度时钟缺失)并进原行 + 补记,**不新占 J 号**;号只由仓内 `docs/judgements.md` 的条目边界决定。
 
 ## 关联
 
