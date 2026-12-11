@@ -67,3 +67,53 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 同族卡页(TC-02 / TC-07 继承其先验):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]]
 - **TC-06 / TC-07 的事实来源**:W13.1 归因翻案批派单(commander 亲验五岗交叉 + 宿主日志对拍回执);**该事件**无独立 patrol 页
 - **TC-08 / TC-09 的事实来源**:第 3 轮 `21:40Z` 档派单回执;**本批未新增上机取证、未新增台账读数**
+
+## 五、2026-12-11T2306Z 归档批(威胁巡检 R1 收口 `23:06:07Z` / 归档 `23:07Z`–`23:09Z`)—— **3 新立 + 5 对照**
+
+> **本节为增量挂载点**(同卡面 §四~§十二 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的 threatman R1 P2 归档工单(8 条,标题写 7 条)。派单口径称「均为新面孔、无先例」⇒ **本面按去重真源重校**,实况 = **5 命中 / 3 新立**。
+
+### 5.1 新增判例(3 条,同批已入 §一 等效表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-10** | `dns-egress:192.168.88.10:mcp-saas`(卡行 **T1303Z** 首见;本档 = **补正文**) | 解析成功只证**行为面**;三题分答(属主 / 在册 / 外联) | P2 观察项 | **同指纹 ≥3 次/小时** · **flows 非标端口 / 异常体积** · 出现 egress 实连证据 | 2026-12-11 T1303Z(正文 `2306Z` 批) | [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] |
+| **TC-11** | `ssh:dryrun:nmap-top20`(**本库 / 卡面均首立**) | 执行面先分**三态**(`executed:false` / `true` 无 `exitCode` / `true` 有 `exitCode`);未执行形**只作台账基线**,不构成事件也不构成清白 | **非事件**· P2 基线 | 转 `executed:true` 且目标出网段 · 目标外扩 / 扇出 · 叠凭据面 | 2026-12-11(事件窗前 ~9min) | [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] |
+| **TC-12** | `coverage:dns-aggregation-cap:100rows-5sample`(**本库 / 卡面均首立**) | 采样上限 = 判定**作用域边界**;截断下的「无命中」只能记**不可判** | P2(数据面能力) | 已证实漏报 ⇒ P1 立项;接上**聚合计数 + 分页** ⇒ 可关单 | 2026-12-11(`2306Z` 批) | [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] |
+
+### 5.2 同指纹命中(5 条,只追加对照节;不新开档、不新增事件计数)
+
+| 指纹 / 判例 | 本轮派单键形 | 对照节 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win` / **TC-08** | `host-stop-report:lan-win` | TC-08 §九(节号更正为 §六) |
+| `host:lan-ubuntu:telemetry-stop-1d` / **TC-01** | `host-stop-report:lan-ubuntu` | TC-01 §九 |
+| `policy:autograde-needs-review` / **TC-04** | `ssh-guard:shell-control-char-reject` | TC-04 §九 |
+| `cloud:native-audit-not-wired` / **TC-03** | `toolgap:cloud-native-audit-api` | TC-03 附 |
+| `tooling:nsm-flows:no-output` / **TC-09** | `toolgap:nsm-flows-not-surface` | TC-09 附 |
+
+### 5.3 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本批派单键形 | 归位依据 |
+| --- | --- | --- |
+| `host:lan-ubuntu:telemetry-stop-1d` | `host-stop-report:lan-ubuntu` | 卡行已有 `host-stopreport:lan-ubuntu`(仅连字符位差);同末样本 `2026-12-10T09:15:55Z` |
+| `defect:chdb-host-stale:lan-win` | `host-stop-report:lan-win` | 同主体 `lan-win`;同尾样本 `19:29:01Z` |
+| `dns-egress:192.168.88.10:mcp-saas` | `dns-newface:mcp-vendor-endpoints:192.168.88.10` | 类段写**外观**(`newface`)+ 主体嵌 IP ⇒ 规范类段 = 性质 `dns-egress` |
+| `ssh:dryrun:nmap-top20` | `ssh-dryrun:nmap-top20:192.168.88.10` | 目标不入键(由目标字段承载);命令名保留作主体 |
+| `coverage:dns-aggregation-cap:100rows-5sample` | `toolgap:dns-aggregation-cap` | 类段写**外观**(工具缺口)⇒ 规范类段 = `coverage`(覆盖能力) |
+| `policy:autograde-needs-review` | `ssh-guard:shell-control-char-reject` | 题面不同但**判据同一条**(护栏拒结类失败不升 P1)⇒ 入原行,禁双记 |
+| `cloud:native-audit-not-wired` | `toolgap:cloud-native-audit-api` | 同面(云原生审计未接线) |
+| `tooling:nsm-flows:no-output` | `toolgap:nsm-flows-not-surface` | 同面(出口未交付);与 TC-12(**有输出但截断**)**禁互代** |
+
+### 5.4 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **云原生审计 API 名单**:派单称「**四云**」,卡面只列三云 | **待钉**(不据数量判覆盖面) | threatman / operator |
+| 2 | **lan-ubuntu「2 天 TTL」归属面**(tailnet key / 台账 / 资产核销) | **待钉**(禁因计时器结案) | owner |
+| 3 | **`lan-mac` IP ↔ MAC ↔ 主机名三绑定** | **未闭环**(新实体锚 MAC `d0:11:e5:b4:13:f1` 已入) | sysops 只读 |
+| 4 | **DNS 聚合输出面**:截断标志 / 总数 / 样本规则 | **待补** | operator / debugman |
+| 5 | **两张 sysops 只读巡检单回执**(`lan-win` / `lan-ubuntu`) | **待回执** | sysops |
+
+### 5.5 下一空号
+
+**`TC-13`**(本批已占至 TC-12;新立仍须 commander 派单,本库不自行占号)。
