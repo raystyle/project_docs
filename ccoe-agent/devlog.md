@@ -482,3 +482,16 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **待 owner 批(本轮零执行)**:①审批档位收紧(`destructive` 禁 `auto`)+ `exitCode` 落盘(工具面策略,归 operator / 根自修改流程);②`lan-ubuntu` 恢复/核销三选一(资产核销 / tailnet key 吊销 / IP 漂移核查);③读取方归属继续挂起(sysops 只读取证);④本地审计面补「接了 `appendAudit` 的通道」读数(本轮未给面)。
 - **归档面记账(防丢)**:本批走**增量挂载**(卡 §六);`§一` 两行末见回写 + §四 / §5.2 / §6.2 五行并表 + 规则 16–19 并表 + 页首「末次更新」行 —— 已写进卡 **§6.4 下批 TODO**(不做整页重写,避开长表搬运出错)。
 - **凭据红线**:全段只出**键名 / 路径 / 资产标识**,零值。
+
+## 2026-12-12 夜窗执行记录指针(opengist 迁 `/opt` 窗,CST 02:00–02:35 / `18:00Z`–`18:35Z`)
+
+全量记录已单独成页:[[ccoe-agent/day-2026-12-12-opengist-opt-night-window]](抬头六块 + 挂账八条 + 边界);本段只留一句一结,细节与验收读数回专页。
+
+- **① 迁移 = 绿**:`/home/ray/build/opengist` → `/opt/opengist`(lan-linux),`cp -a` 零 chown、**246 文件 sha256 对拍 0 差**、停机 **11s / 18s**、`opengist_default` 与 Image ID(`sha256:a6f90c5ce5f6…`)不变、`:6157` 与 `gist.ts.d3fend.cn` **302 → `/-/all`**、gist-mcp **9202 → 401**、日志 `panic` / `permission denied` **0**。回滚位 `/home/ray/build/opengist.pre-move-20261211T181133Z`(**48h 后清理**)。坑:**该 app 不注册 `HEAD` 路由 ⇒ `curl -I` 假红 404,验收须用 `GET`**。
+- **② 域名层 3 = 绿**:五处 `.env` 主机部改 `host.docker.internal:5080`、三栈 compose 加 `extra_hosts host-gateway`(gh-mcp `/opt/gh-mcp/compose.yml` / pve-mcp `/home/ray/srv/pve-mcp/docker-compose.yml` / vuln-db **在役实为 `/home/ray/repos/vuln-db-server/docker-compose.yml`** —— `/home/ray/srv/vuln-db` 只有 `.env`)、8 份 `.bak-domain3-20261211T181500Z`、recreate 后 openobserve 三端点 POST 200 齐。遗留:`/home/ray/srv/gh-mcp/compose.yml` 候选副本无 `extra_hosts`,误用 ⇒ **OTLP 静默失败**,建议标废弃。
+- **③ 凭据轮换 = 红(零改动中止)**:rustfs 无「零 argv / 零落盘」新键生成通道(`rc admin service-account create` 强制 secret 进 argv;admin HTTP API 无 alias 无端点轨迹)⇒ compose L32/L33 明文 AWS 键、`vault.yaml`、`.env` **均未动**。基线勘误:restic **6 张**(`d9627301` 已不在册;`acaebce6` = 18:11:18 UTC **落在停机窗内,非计划 backup,机制待查**);`vault.yaml` 真源 = `lan-linux:/home/ray/.ccoe/vault.yaml`(sha256 `a733f786…`),sops 双端就位。续跑 (a) custodian 走 rustfs 管理 IAM(值盲交回)/ (b) owner 供端点 + SigV4 形 → sysops `-K -` stdin。已挂 roadmap **W2.2**(deps **W13.2**)。
+- **④ Pier 收编 = 未启动**:前置 = 轮换绿(明文键未清不宜收编);栈 `c4813fed` **status `created`** 仍在,镜像未 push 本地 registry。
+- **⑤ vector→ClickHouse「持续超时」= 不成立(自愈)**:实为 **12-10 19:12:53–19:18:25 CST** 单次 **5.5 分钟 / 12 条 WARN** 爆发,近 24h **0 条**;误读源 = `systemctl status` 尾部固定历史 WARN。端点 `http://100.64.0.4:8123`(明文面)`ping` 0% 丢包 / `/ping` 200;同实例 **8443** 同期 **30s `SOCKET_TIMEOUT`**(peer `172.26.0.3`)侧证;倾向 CH 写路径瞬时阻塞但事件窗服务端日志已轮转入 `.gz` ⇒ **未定案**;定因需 CH 认证面或解压 `log.0.gz`。vector 建议未动(`timeout_secs` 30 + gzip + 显式 `batch.max_bytes`;长期 sink → ch-gateway `9443`)。
+- **⑥ 收尾**:`agent/schedules/opengist-window.md` 已删(一次性窗,owner 令);custodian 金库基线采集任务超时未归已停,轮换续窗时重采;审计落 `agent/memory/ssh-audit/2026-12-12.jsonl`。
+
+- **凭据红线**:本段只出键名 / 路径 / 行号 / sha256 前缀,零值。
