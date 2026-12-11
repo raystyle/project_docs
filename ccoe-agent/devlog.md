@@ -512,3 +512,11 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **口径差异入档**:(a) 派单称「均为新面孔」⇒ 实况 5/8 命中先例;(b) 「四云」vs 卡面三云 ⇒ API 名单待钉;(c) lan-ubuntu「38h」现算 `37h50m12s`、「2 天 TTL」归属面未标;(d) nmap 项「窗前 ~9min」无绝对时点;(e) DNS 主体 IP↔MAC↔主机名三绑定未闭环。
 - **待钉/待批 6 项**:四云 API 名单 · lan-ubuntu TTL 面 · `.10` 三绑定 · DNS 聚合输出面(截断标志/总数/样本规则)· `exitCode` 是否结构性缺失 · 两张 sysops 只读巡检单回执(`lan-win`/`lan-ubuntu`)。
 - **零值纪律**:全批只出键名 / 路径 / 资产标识 / 计数 / 时点;未取台账、未复跑采集、未上机。
+
+### 2026-12-11 威胁巡检轮 P2 归档批(窗 `23:18Z`–`23:33Z` / 07:18–07:33 CST;压针)
+
+- **轮次页(新建)**：[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]]（P0 无 / P1 一项已派 sysops / P2×2 + 窗外背景 1 条 + 附注 1 条）。
+- **卡面(追加 §十三)**：[[ccoe-agent/threat-fingerprints]] —— `tooling:nsm-flows:no-output` 第 6 现 + 新别名 `nsm.flows:no-rows`（回执面**不返回行数** ⇒「出站连接激增」判**部分覆盖**）；`tool:hunt-analysis-telemetry-schema-mismatch` 计数口径（`telemetryCount=0` vs patrol **76 行**；与 `T1904Z` 的 77 行**分窗并记、不合成趋势**）。**无新行、无新判例、不占号**。
+- **判例面**：TC-06 追加 §九 对照（同事件**第 8 现**、窗外背景；只归位不重开）。
+- **新挂账**：①`nsm.flows` 行数分母（operator / debugman）②计数口径日对拍（**debugman 每日 09:07 日巡检**）③「会话面零回显持久化核验」（debugman）。
+- **纪律沉淀**：台账 `state.json` 沙箱不可达（**J-16 同族、不等价**）⇒ 去重判定只认回执 `Recorded` / `Suppressed`，且**先验键形再读计数**（嵌时间窗的键会让 `Suppressed` 结构性恒 0）。零值：凭据只出键名。

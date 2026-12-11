@@ -665,3 +665,56 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 - 对照记录(本批追加):TC-08 §九 · TC-01 §九 · TC-04 §九 · TC-03 附 · TC-09 附
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]] §五(TC-01~TC-12)
 - 上批(§十一):五指纹全命中批(**无新增判例**)
+
+## 十三、威胁巡检轮 P2 归档批(2026-12-12 07:18–07:33 CST / `2026-12-11T23:18Z`–`23:33Z`)—— 两行回写 + 1 别名 + 1 附注,**无新行、无新判例**
+
+> **本节为增量挂载点**(同 §四~§十二 约定):行与规则先挂本节,**判据即时生效**;待下批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本轮结论**:P0 无 · P1 一项(2 台主机遥测停报,已派 sysops)· P2 两项 —— **两项全命中既有卡行**(**不新增指纹行、不新增判例正文、不占新号**)。
+> **本节内对既有行的末见 / 状态回写以此节为准**;页首「末次更新」行**本批不改**(与前批同口径:待合并时一次回写)。
+> 证据正文 / 事实链 / 验收 / 边界见 [[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]];零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 13.1 本批对既有两行的回写(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `tooling:nsm-flows:no-output`(**新别名** `nsm.flows:no-rows`) | **2026-12-11 23:33Z 窗**(上一末见 `R1 2306Z` 批) | **P2 待升级观察项维持(第 6 现)**。①本轮形 = **网络流量面在巡检回执中不返回行数** ⇒ 该面**缺行数分母**;②**受影响判定**:**「出站连接激增」= 不可覆盖(记部分覆盖)**;③**禁写「无出向流量 / 无外传 / 无横向 / 无激增」**——「无行数」≠「零行」≠「无数据」;④三层顺序不变(库表有无行 → 返回 schema 有无键 → 源声明名);⑤**错位补记(判据列不动)**：「**结果集无计数**」与 TC-12「**结果集被截断**」同族**不同错位,禁互代**;⑥**连带前置债**:TC-05「无外联」与 TC-10 升级闸二(flows 非标端口 / 异常体积)两条**均不得在此盲面上凑证据**;⑦零处置,补 flows 出口接线**待 owner 批**。 |
+| `tool:hunt-analysis-telemetry-schema-mismatch`(别名 `tooling:hunt-analysis:telemetryCount=0` / `dataplane:hunt-analysis-telemetry-zero`) | **2026-12-11 23:33Z 窗**(上一末见 `T1904Z` 轮 + §十一/§十二 批未报读数) | **P2 维持,无新动作**。①本轮读数:`hunt_analysis` `telemetryCount=0` vs **同轮 patrol 实测 76 行** ⇒ 两面**不自洽**;②与 `T1904Z` 轮同形(当轮 patrol `hostMetricRows=77` / 11 台新鲜)—— **76 / 77 分属不同窗不同时点**,按规则 8 / 9 **不得合并成「行数下降」结论**,只作两窗各自读数;③定性不变:字段集无 `count` ⇒ **恒 0 且非真空 0**(构造性恒盲),**不是遥测面真 0**;判级侧已切直采为真源(绕行生效),**不再污染判级**;④**待办**:「**面计数口径待修正**」挂账 ⇒ **转 debugman 每日 09:07 日巡检对照**(逐日对拍聚合读数 vs patrol 直采行数);修复属引擎/聚合面工具改动 ⇒ commander 自修改流程 + owner 批,**本面零执行**。 |
+
+### 13.2 本批**不**刷末见 / 不代报(记账,防「缺读数当维持 / 当降级」)
+
+| 项 | 为何不动 | 下批口径 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win` · `host:lan-ubuntu:telemetry-stop-1d` | 派单 P1 只给「**2 台主机遥测停报**」,**未给台名、未给末样本 / 尾条读数** ⇒ 点名即臆造(规则 8:断言须带「时点 + 面」) | 若 commander 补台名与读数:按 §一 两行回写末见,**P1 不因「已派单」而降**(规则 11) |
+| `credread:vuln-db-env-compose` · `policy:destructive-auto-approval` | 本轮只有**窗外背景补录**(事件窗 `14:12`–`14:13Z`),**不在巡检窗内** ⇒ 不入本轮判级(规则 23);且为同事件**第 8 现** | 只归位、不重开(别名纪律防双计);审批档位持续 **open · 待 owner 决策**;`policy:destructive-auto-approval` 本批**未刷末见**(无窗内新读数) |
+| `coverage:ssh-audit-tail-stale`(TC-02) · `cloud:native-audit-not-wired`(TC-03) · `maint:netdiag-wrt`(TC-05) · DNS 三行 · `stale-config:10.10.10.0-24` · `ssh:setfacl:home-traversal` · `coverage:telemetry-attr-leg-silent:eve-traces` | 本轮均**未报读数** | 维持既有观察;下轮必取尾条对时 / 窗内条数;DNS 7 天基线未建前**不得判「新面孔」** |
+
+### 13.3 附注条(即生效;不另立规则号):**台账面不可达 ⇒ 去重判定只认回执**
+
+threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工具进程沙箱内不可达** —— 属 **J-16 同族**(其在 vault 无独立档,真源 = 仓内 `ccoe-agent/docs/judgements.md` L252,索引行 [[ccoe-agent/judgements/README]]),但**不等价**:J-16 本体是「dev 模式 workflow 为进程内纯内存 shim,run 状态不跨进程存活」,本条属其「**形态决定可达面**」一支(进程面 ≠ 宿主文件面)⇒ **只作同族指针,禁折叠引用**。
+
+**执行口径(与 §三.6 / 规则 15 一致)**:去重判定一律以 threatman 回执的 **`Recorded` / `Suppressed`(逐指纹)** 为凭;本卡**不读台账键、不重算率、不代报轮次**。
+
+**读回执的前置校验(易错点,本轮新挂)**:`Suppressed=0` **不得**直读成「无复现 / 去重生效」—— 若键形**嵌了时间窗**(`…:2212CST` / `…:T1412Z` 类)则每轮天然成新键 ⇒ **去重面结构上永不命中**,`0` 是**键形缺陷的特征读法**(§6.6.1 / 规则 20)。⇒ **先验键形,再读计数**;与规则 18(基线被污染先验基线)、规则 19(先问会不会写)同一条根。
+
+### 13.4 待钉 / 待批(本批新增挂账,本面零执行)
+
+| # | 项 | 归属 |
+| --- | --- | --- |
+| 1 | **`nsm.flows` 行数分母**(回执面补计量字段;「激增」判据依存它) | operator / debugman ⇒ owner 批 |
+| 2 | **计数口径对拍机制**(`hunt_analysis` 聚合 vs patrol 直采,逐日) | debugman 每日 09:07 日巡检 |
+| 3 | **「会话面零回显持久化核验」**(同事件第 8 现仍缺此面;§11.3 #2 候选闭合门槛) | debugman(执行面),本面零执行 |
+| 4 | `auto` 审批收紧 · `exitCode` 落盘(延续 §10.3 #1) | commander 自修改流程 + owner 批 |
+
+### 13.5 下批合并 TODO(记账,防丢)
+
+1. §一 表 `tooling:nsm-flows:no-output` 行 **补别名 `nsm.flows:no-rows`** 并将末见回写为 `23:33Z 窗`;`tool:hunt-analysis-telemetry-schema-mismatch` 行末见同回写(状态列并入 §13.1)。
+2. 规则 16~19 / 21~25 与 **§13.3 附注条**一并并入 §二 规则表(附注条暂不占规则号),并重写页首「末次更新」行。
+3. 待 commander 钉:**TC 号引用权**(卡行 + TC 双指针,不写入键位)与 **§11.4 #3 口径张力**(「卡行已有、判例正文未有」是否补正文)。
+
+### 13.6 本批关联
+
+- 归档批页(本轮证据面):[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]]
+- 命中判例:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](§九 本批对照补记) · 同族 [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]]
+- 判例库索引(本轮**未加行**):[[ccoe-agent/judgements/threat-cases/README]](TC-01~TC-12)
+- 上批:[[ccoe-agent/patrol-2026-12-11T2306Z-threatman-r1-p2-archive]] §四(口径差异入档体例)
+- 开发记录指针:[[ccoe-agent/devlog]]
