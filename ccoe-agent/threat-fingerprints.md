@@ -11,7 +11,7 @@ tags: [index, threat, fingerprint, p2, ccoe-agent]
 > **分工(防堆叠)**:`findings.jsonl` 台账 = **逐轮原始发现**(执行面,threatman 自持);本页 = **知识层指纹行** —— 一条指纹一行:一句话判据 + 误判边界 + 关联 + 状态。**本页不复述计数与时间序列**,那些回各轮 patrol 页。
 > **加行纪律**:①新指纹才加行;②同指纹复现 = 只改该行 `状态` / `末见`,并回该轮 patrol 页补一段;③**判据变了才动判据列**,并标「补记」——不改历史事实。④加行同批把首见轮次写进「证据页」列,索引不得说谎。
 > **零值纪律**:全页只出现**键名**与**路径**,不落任何凭据值、不落长度以外信息。
-> **末次更新**:2026-12-11(轮次追查定案批次:①② 判据与状态变更;④⑤ 新行)· 同日修复落批:新增 `defect:cloud-audit-write-actions-classified-as-read`(**closed / fixed**)
+> **末次更新**:2026-12-11 · 同日晚 **19:09 CST 轮**(窗 `10:54:50Z`→`11:09:50Z`)归档批:新增 4 行(资产未核销 / flows 取数面 / 云原生审计未接线 / DNS 未归因)+ `tool:hunt-analysis-telemetry-schema-mismatch` **复现**(末见更新,判级绕行已生效);前批为「轮次追查定案批次:①② 判据与状态变更;④⑤ 新行」+ `defect:cloud-audit-write-actions-classified-as-read`(**closed / fixed**)
 
 ## 一、指纹行
 
@@ -21,8 +21,12 @@ tags: [index, threat, fingerprint, p2, ccoe-agent]
 | `coverage:cloud-audit-tail-stale` | P2 | **先问写入者形态**:`tail` 落后只在**存在定时写入者**时指向链路滞后;事件驱动落盘的文件,空档本身是**合法安静** | 「`tail` 落后」≠ 链路坏;「空档」≠ 丢数据。前置判据 = 该文件有没有定时写入者(crontab / timer) | 2026-12-11(同上) | 同(定案批次) | **closed(误报,threatman 已撤回)** | [[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §一 / §六.1 |
 | `ssh:cred-materialized-in-cmdline:registry-basic-auth` | P2 | 审计**命令串里出现凭据键名形**(经 `$(cat …)` 内联拼串) = 凭据已 materialize 到命令行面(`ps`/shell 历史/审计日志三面同时留痕) | 命中**不等于泄露到外部**(需外联/异常目标证据);凭据敏感度定**处置优先级**,不定**事故级别** | 2026-12-11(同上) | 同 | **open**(处置待 owner 批,未执行) | [[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §一 / §六.1 |
 | `audit:sandbox-fs-write-not-merged` | **P1 观察项**(commander 已采纳) | 沙箱副本与主文件的**条目级差集 > 0** ⇒ 审计写入落副本、未回灌主链(盲区比例只能用差集/主链口径算) | **副本存在 ≠ 盲区**(可能完全重叠)⇒ 必须做**条目级差集**;存在性与计数差都不作数 | 2026-12-11(同上) | 同 | **根因已定,修复待 owner 批** | [[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §六.2 |
-| `tool:hunt-analysis-telemetry-schema-mismatch` | P2 | 聚合步读 `row["count"]` 而**落盘字段集无 `count`** ⇒ 读数**恒 0 且非真空 0**(构造性恒盲) | 「恒 0」与「真 0」不可区分 ⇒ 见 0 先查**字段在不在**;需再查该值是否进过判级主链(已查:未采信) | 2026-12-11(同上) | 同 | **修复待 owner 批** | [[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §六.2 |
+| `tool:hunt-analysis-telemetry-schema-mismatch`(threatman 侧键形 alias:`tooling:hunt-analysis:telemetryCount=0`) | P2 | 聚合步读 `row["count"]` 而**落盘字段集无 `count`** ⇒ 读数**恒 0 且非真空 0**(构造性恒盲) | 「恒 0」与「真 0」不可区分 ⇒ 见 0 先查**字段在不在**;需再查该值是否进过判级主链(已查:未采信) | 2026-12-11(同上) | 2026-12-11(**19:09 CST 轮复现**) | **修复待 owner 批**;**判级已切直采为真源 ⇒ 不再污染判级**(绕行已生效,原「未采信」由判断升为机制) | [[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §六.2 · [[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #2 / §4.1.2 |
 | `defect:cloud-audit-write-actions-classified-as-read` | P2 | **读/写分类只认正向枚举**:动作在**只读动作枚举集内**才算 `read`,**不在集内一律按写计**(未知从严);**禁**用「动词前缀白名单」做兜底(前缀兜底 = 漏判入口) | 反向不成立:「不在写名单里 ⇒ 就是读」是错的。新增动作落在枚举外 ⇒ 必须落写桶,**该桶多计是设计,不是误报**;判「分类坏了」= 写语义动作出现在 `read` 桶,不是桶里数字大小 | 2026-12-11(§六 追查批次) | 2026-12-11(修复落地) | **closed / fixed(修复日期 2026-12-11)** | [[ccoe-agent/devlog]] §「2026-12-11 巡检修复沉淀」一 · 判据依据 #71 / #78 / #107 |
+| `host:lan-ubuntu:telemetry-stop-1d` | P2(待升级观察项) | **三面分开归属再判形态**:采集面(指标停)/ 尾网面(`offline` + `last seen`)/ 虚拟化面(`qm`/`pct` 同名)—— 三面同向且**台账在册** ⇒ 判「资产台账未核销 + 离线节点 tailnet key 仍在册」 | `qm`/`pct` 无同名**只证「非 pve 虚机」不证销号**(lan-ubuntu 是资产账 §1 在册独立机,同账 glkvm 亦非 pve 虚机);**旧存活旁证不能继承**(同机上一轮的 ARP/RST「活着」是 16:51 CST 时点结论,本轮尾网已 offline 1d) | 2026-12-11(**19:09 CST 轮**) | 同 | **待升级观察项**(核销 **或** 吊销 key,二选一;待 owner 批) | [[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #1 / §4.2 |
+| `tooling:nsm-flows:no-output` | P2(待升级观察项) | **源声明 ≠ 取数面**:返回对象**无 `flows` 键** ⇒ 出向隧道/横向扫描不可判;判三层(库表有无行 / 返回 schema 有无该键 / 源声明名),三层证据面不同 | **「无输出」≠「无数据」**(库表侧 nsm.flows 714 万行且新鲜,见资产账 §4)⇒ 不得写成「无出向流量」;亦叠加「空 ≠ 干净」 | 2026-12-11(**19:09 CST 轮**) | 同 | **待升级观察项**(补 flows 面,待 owner 批) | [[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #3 / §4.1.3 |
+| `cloud:native-audit-not-wired` | P2(待升级观察项) | **审计面要分层**:工具调用面(经 agent 的动作,JSONL) ≠ 云控制面原生面(ActionTrail/CloudAudit/CloudTrail)—— 前者零条**不构成**「云上无动作」证据 | 「窗内 0 条」与「扩窗 N 条」都只在**已接线面**成立 ⇒ 新 accesskey / 安全组放开 / **根账号登录**在原生面未接线时是**不可判**,不是「查过没有」;原生面缺面**不会**因「工具面 tail 新鲜」而消失 | 2026-12-11(**19:09 CST 轮**) | 同 | **待升级观察项**(接线待排期 / owner 批) | [[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #4 / §1.1 边界 / §4.1.4 |
+| `dns:192.168.88.12-13:unattributed-src` | P2(待升级观察项) | **未归因 ≠ 可疑**:三面(`ip neigh` / 遥测清单 / tailnet 端点)钉不住属主 ⇒ 只证**归因缺面**(DHCP lease / 交换机 FDB),不证恶意也不证清白 | **查「正常开发域」不构成清白证据**(域复用为 C2 是行业常态),也不构成恶意证据 ⇒ 只能记未归因观察项;归因亦不许单面定(同「不用单源定活死」族) | 2026-12-11(**19:09 CST 轮**) | 同 | **待升级观察项**(补 DHCP lease / 交换机 FDB 后再判) | [[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #5 / §4.1.5 |
 
 ## 二、可复用规则(从指纹里提出来的行为约束)
 
@@ -33,8 +37,11 @@ tags: [index, threat, fingerprint, p2, ccoe-agent]
 2. **空 ≠ 干净**(遥测面早已定调;本条指纹是它在审计面的复用,但需叠上图 2 的前置):见 [[ccoe-agent/patrol-2026-12-10T0652Z-telemetry-introspect]] §3.1。
 3. **差集判据 > 存在性/计数差**(2026-12-11 新增):审「有没有丢」一律做**条目级差集**(副本 vs 主文件、期望名单 vs 实际上报);「文件存在」「行数少了」都不作数。
 4. **见 0 先查字段**(2026-12-11 新增):聚合面读数为 0 时,先确认**字段名在落盘 schema 里存在**,再谈异常。
+   - **扩展(2026-12-11 19:09 CST 轮)**:同款适用于「**无字段**」形态 —— 源声明了某面但返回对象**无该键**时,先查**库表有无行**(有行 = 数据在、出口不在);三层顺序 = 库表行 → 返回 schema 键 → 源声明名。见指纹 `tooling:nsm-flows:no-output`。
 5. **ts 书写**:带 `Z` 的时间戳差整 8h ⇒ 先怀疑 CST 墙钟被加 `Z`,不是时钟漂移 —— [[ccoe-agent/ts-writing-utc-z-card]](三实例合并,含本域文件名样本)。
 6. **枚举给白名单,不给黑名单**(2026-12-11 修复落批新增):分类器 / 闸门类判据一律写成**「正面列举合法集 + 集外按最严归类」**,不写「前缀 / 禁名 + 兜底」。理由:黑名单与前缀兜底**必然跟不上新增实体**(#71 静态名单债),而漏判是**静默**的;正向枚举的错法是**多计**,多计在审计面可被发现,漏判不能(#78 口径失真 / #107 断言极性)。
+7. **归因缺面 ≠ 可疑**(2026-12-11 19:09 CST 轮新增):源地址 / 样本钉不住属主时,先把「已接线的归因面」列清再点「缺的面」;**缺面存在 ⇒ 只记未归因**,不归因、不升级。反向同理:命中「正常域」也不是清白证据。理由:归因缺面是**结构性负债**(LAN 地址台账本就陈旧,见资产账 §7 #12),把它读成威胁事件会把负债伪装成情报。
+8. **存活性 / 干净性断言必须带「时点 + 面」**(2026-12-11 19:09 CST 轮新增):断言「活着 / 干净」时必须同时给①哪一面②哪个时点。理由:同一台机上一轮 ARP/RST 旁证「活着」、本轮尾网已 `offline 1d` —— **旧旁证到期即失效**;同理「窗内 0 条」只在已接线面那个窗口内成立。
 
 ## 三、本页不做什么
 
@@ -45,8 +52,10 @@ tags: [index, threat, fingerprint, p2, ccoe-agent]
 
 ## 关联
 
-- 证据页(本轮):[[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]](§一 首轮判断 / §六 追查定案)
+- 证据页(最新轮):[[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]](5 条 P2 观察项;窗 `10:54:50Z`→`11:09:50Z`)
+- 证据页(前轮):[[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]](§一 首轮判断 / §六 追查定案)
 - 修复记录:[[ccoe-agent/devlog]] §「2026-12-11 巡检修复沉淀」(cloud-audit 分类器 closed + registry basic auth 正形 + 两处待核)
 - ts 书写判据卡:[[ccoe-agent/ts-writing-utc-z-card]]
 - 口径母本:[[ccoe-agent/patrol-2026-12-10T0652Z-telemetry-introspect]] · 开发过程:[[ccoe-agent/devlog]]
+- 资产 / 归因面(本批依赖):[[herdr-ccoe/reference/asset-inventory]] §1 十三台 / §4 nsm.flows 实况 / §7 #12 地址陈旧 / §7 #16 登记矛盾
 - 同族台账:[[herdr-ccoe/tracking/tracking-fleet-drift]] · [[herdr-ccoe/tracking/telemetry-inventory]] · 同族判例账:[[herdr-ccoe/reference/case-ledger]]
