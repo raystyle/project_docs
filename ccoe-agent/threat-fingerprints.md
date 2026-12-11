@@ -320,3 +320,47 @@ tags: [index, threat, fingerprint, p2, p3, coverage, closed, ccoe-agent]
 ##### 五、下批 TODO 追加
 
 ①本条新行(`stale-config:10.10.10.0-24`)并入 §一 表;②**规则 20 补条(类段写性质)** 并入 §二;③`host:…` 行**归因 / 置信度**按 6.6.7 + 本节回写(判据列 / 边界列**一字不动**);④本批三单维持「**留档不派单**」直到 owner 日窗批。
+
+## 七、威胁巡检制第 1 轮归档批(2026-12-11 `19:04Z`→`19:19Z` / CST 2026-12-12 03:04–03:19)
+
+> **本节为增量挂载点**(同 §四 / §五 / §六 约定):行与规则先挂本节,**判据即时生效**;待下一批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本节新增面**:威胁巡检制(threatman 每 15min 错峰三路轮扫:遥测 / 云审计 / 本地审计)第 1 轮回执。判定要点 = **无 P0/P1 + 遥测面干净 + 两路盲窗**。
+> **判例面**:本节 5 条 P2 已同步落 **威胁判例库**(TC 命名空间,不用 J 号 —— J-01/J-02/J-03 已由仓内正文占号),索引 [[ccoe-agent/judgements/threat-cases/README]];轮次正文 [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]]。
+> **零值纪律**:只出键名 / 路径 / 资产标识 / 计数。
+
+### 7.1 本批对既有三行的回写(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `host:lan-ubuntu:telemetry-stop-1d` | **2026-12-11 T1904Z 轮**(上一末见 T1718Z) | **P1 维持,不降**。本轮派单记 **P2 观察不升 P1** ⇒ 属**缺面记账**(**规则 11 第四实例**),非降级裁定;两面并记不互消(判例 [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]])。**新增证据面(本轮)**:`wrt` 上 `17:22Z`–`18:13Z` 有 `arping` / `brctl` / `swconfig` / `logread` **属主排障痕迹** ⇒ 支持「有人在处理」,**不证已恢复**(恢复只以 `ops.metrics_host` 补齐为凭);且**抑制攻击定性**,不抵消既有级别。派单读数:`missingHosts=["lan-ubuntu"]` · `tailscale` offline `last seen 1d ago`;停报时长**现算**至窗末 `19:19Z` = **34h03m**(末样本起)/ **33h46m**(离网起,规则 9)。**恢复前该机按盲窗计**;零处置、不自治重启。 |
+| `cloud:native-audit-not-wired` | **2026-12-11 T1904Z 轮**(上一末见 T1456Z) | **P2 待升级观察项维持**。本轮读数:`cloud-audit` 尾条 `16:25:03Z`(落后 `2h53m57s`)、窗内 `reads` / `writes` / `failed` **全 0**、三云原生审计 API(`ActionTrail` / `CloudAudit` / `CloudTrail`)**未接入** ⇒ 结论只能写「**无落地记录**」,禁写「云上无动作」。判例 [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]。**处置仍待 owner 接线排期。** |
+| `tool:hunt-analysis-telemetry-schema-mismatch` | **2026-12-11 T1904Z 轮**(上一末见 T1456Z) | **P2 维持,无新动作**。本轮复现形:`hunt_analysis` `telemetryCount:0` vs `threat_patrol` 同窗 `hostMetricRows:77` / **11 台新鲜** ⇒ 聚合步疑似空转(与既有判据同向:字段集无 `count` ⇒ 恒 0 且非真空 0)。**按别名纪律只回写本行,不新开事件**。**下轮口头承诺**:threatman 将生成**独立指纹记录**;若后续轮次**复现**,建议**派 debugman 查分析引擎聚合步**(本面不回退到用该读数判级)。 |
+
+### 7.2 新增三行(本节即生效;下批并入 §一 表)
+
+| 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `coverage:ssh-audit-tail-stale`(判例 **TC-02**) | P2(数据面能力,非攻击) | **审计 JSONL 先做「尾条对时」**:尾条明显落后于窗末墙钟 ⇒ 该窗在该面为**盲窗**;结论只能写「无记录 / 未覆盖」 | ①「落后」**不等于**「停写」定论(事件驱动文件空档合法);②「窗内 0 条」也不能反推「链路死」;③要定性必取「窗内有无调用」面(规则 16 第二序);④尾条对时必须同一时区链(规则 5),测试行污染先验基线(规则 18) | 2026-12-11(T1904Z 轮) | 同 | **open(数据面能力问题)** —— 本轮尾条 `18:13:42Z`、窗内 0 条、落后现算 `65m18s`(≈4 个轮次)。**闭合判据**:尾条跟上墙钟 + 窗内有调用有落账 + 条目级差集 = 0 | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] §一 · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] |
+| `policy:autograde-needs-review`(判例 **TC-04**) | P2 | **引擎自动判级先过两校再采纳**:①**聚合范围是不是定窗** ②**失败是不是护栏拒绝类**(allowlist 拦下 = 防线生效、零变更)。任一命中 ⇒ **不采纳引擎级别**,人工压 P2 | ①「失败数高」≠ 攻击(`hunt_analysis` 曾就本形**误报 P1**);②「都是自家 agent」也**不构成清白**(规则 7 反向);③审批档位面归 `policy:destructive-auto-approval`,禁双记;④分项合计 ≠ 总数时只能写「样本分项」,差额不得自行归类 | 2026-12-11(T1904Z 轮) | 同 | **open(口径面,待引擎侧改)** —— 本轮形:`ssh_exec` 已执行且失败 **361** 条(**全天聚合,非本窗**);护栏拦截分项 `grep` 91 · `ls` 66 · 控制字符 56 · 未分类 46 · `docker` 24 = **283**(差 **78** 未拆);同轮 `hunt_analysis` 误报 P1 已被人工压回 P2。**升级**:护栏拒绝转绕过/提权成功 · 非内部 agent 源 · 叠凭据面 ⇒ P1 | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] §二 · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] |
+| `maint:netdiag-wrt`(判例 **TC-05**) | P2 留观 | **诊断类 `destructive` 命令先看「三无」+ 同线索**:无外联 / 无写入 / 无凭据读取,且与某主机故障同线索 ⇒ 判**属主排障候选**,不升 P1 | ①深夜带与 `destructive` 标签**本身不是判据**(只定处置优先级);②`executed=true` **不证成功**(无 `exitCode` 面);③审批档位缺口归 `policy:destructive-auto-approval` 行,**禁双记**;④「无外联」若缺出站采集面(`tooling:nsm-flows:no-output`)则不构成清白 | 2026-12-11(T1904Z 轮;事件窗 `17:22Z`–`18:13Z`) | 同 | **P2 留观** —— `wrt` 上 `arping -I <iface>` / `brctl` / `swconfig` / `carrier` 读取,`approval=auto` · `executed=true`;无外联/无写入/无凭据读取;与 `host:lan-ubuntu:telemetry-stop-1d` **同线索**。**硬升级条件**:目标外扇(跨网段/公网)或伴随写动作(接口/桥/VLAN/防火墙/路由变更)或叠凭据面 ⇒ **升 P1** | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] §二 · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] |
+
+### 7.3 规则 21 / 22(本节即生效;下批并入 §二 规则表)
+
+**规则 21 —— 引擎自动判级须人工过两校。** 自动化引擎(`hunt_analysis` 类)给出的级别只作**参考信号**,采纳前必须人工校验:①**聚合范围是不是定窗**(全天数捣进 15min 窗 = 口径错位,不是窗内事件);②**失败是不是护栏拒绝类**(allowlist 拦下 = 防线生效、零变更,不是探测)。任一命中 ⇒ **不采纳引擎级别**,压 P2 并记「引擎误报」一笔。理由:引擎只看「失败数高」与「级别标签」,不看「时间面」与「拒绝语义」;错采会把工具自身护栏读成入侵(与规则 18 同根:先问这一行是谁写的 / 为什么失败,再谈它说了什么)。首个实例 = 判例 **TC-04**。
+
+**规则 22 —— 「干净」只能写在已接线的面上,结论必须带覆盖口径。** 当次巡检结论句必须**分面写**并**显式列出**盲窗与不可判面;不得把已经接线的面(遥测)的「干净」外推成全窗干净。最低口径 = 每面一句:「**本面读数 + 可下结论 + 不可下结论**」;凡出现「全窗干净 / 无异常 / 零风险」而未列盲窗的,视为**口径违规**。理由:规则 2(空 ≠ 干净)谈的是「零条」,本条谈的是「**结论的作用域**」—— 「干净」是有边界的断言,不是全局状态;与规则 8(断言须带时点 + 面)同族,本条规定的是**多面并列时的写法**。首个实例 = 第 1 轮回执的「遥测面干净 + 两路盲窗」口径。
+
+### 7.4 下批合并 TODO(记账,防丢)
+
+1. 把 §四 一行、§5.2 三行、§6.2 一行、**本节 7.2 三行**并入 §一 表。
+2. 把 §一 表 `credread:vuln-db-env-compose` / `host:lan-ubuntu:telemetry-stop-1d` / `cloud:native-audit-not-wired` / `tool:hunt-analysis-telemetry-schema-mismatch` 四行的**末见**回写为 `T1904Z`(状态列并入 §5.1 / 6.1 / 7.1 补记)。
+3. 把规则 16 / 17 / 18 / 19 / **21 / 22** 并入 §二 规则表,并重写页首「末次更新」行。
+4. **待 commander 裁定**:本卡是否直接引用 **TC 号**(威胁判例库)—— 本批暂用「卡行 + TC 双指针」,不把 TC 号写入指纹键位(防与仓内 J 号串号)。
+
+### 7.5 本批关联
+
+- 轮次正文:[[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]](第 1 轮回执:无 P0/P1 + 两路盲窗 + 5 条 P2)
+- 判例库索引(本批首建):[[ccoe-agent/judgements/threat-cases/README]](TC-01~TC-05 对照表 + 24h 去重对照流程)
+- 判例档:TC-01 / TC-02 / TC-03 / TC-04 / TC-05(路径 `ccoe-agent/judgements/threat-cases/`)
+- 前一轮证据页:[[ccoe-agent/patrol-2026-12-11T1718Z-threatman-routine-clean]]
+- 同族卡页:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](规则 16 · TC-02 继承其先验)

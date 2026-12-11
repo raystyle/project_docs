@@ -51,3 +51,26 @@ tags: [judgement, index, ccoe-agent]
 - 非 J 号指纹判据(巡检面,同族):[[ccoe-agent/threat-fingerprints]]
 - 他域判例账(不属本索引,只作同族指针):[[herdr-ccoe/reference/case-ledger]]
 - 开发过程:[[ccoe-agent/devlog]](O5 节三条判例溯源)
+
+## 威胁判例库(vault 面,独立命名空间 `TC-`;**不占 J 号**)
+
+> **本节为何存在(2026-12-11 归档批新增)**:威胁巡检制(第 1 轮 `19:04Z`–`19:19Z`)首批要立「判例 J-01~J-05」,但 **J-01 / J-02 / J-03 已被仓内 `docs/judgements.md` 占号**(本节上方「未在 vault 单独落档」已记),J-06 / J-07 已落本目录,J-16 已占、J-17 号码记载不一致。若照派单直接用 J-01~J-05,**索引会出现两份不同的 J-01** ⇒ 按本页维护口径 2(索引不复述)、口径 7(并档不并号)与「单一真源」纪律,**改落 `TC-`(Threat Case)命名空间**。
+
+**派单号 ↔ 档案号**:`J-01`→**TC-01** · `J-02`→**TC-02** · `J-03`→**TC-03** · `J-04`→**TC-04** · `J-05`→**TC-05**。
+
+**边界(本节不破本页口径)**:
+
+1. **不进上方 J 号表** —— 威胁判例无 J 号,属「非 J 号判据面」,按本页维护口径 6 另立卡/库维护。
+2. **不向仓内写号** —— 本库只做 vault 面落档;**若要正式占 J 号,须 commander 派单 + 回仓内 `docs/judgements.md` 正文面走号 + owner 批**,本面不臆造。
+3. **J-04 / J-05 仍归仓内定** —— 本库立 TC-04 / TC-05 **不代表**仓内 J-04 / J-05 不存在或已释放;两者**互不推定**。
+4. **与指纹卡同步维护** —— 判例正文在 TC 库,指纹行状态在 [[ccoe-agent/threat-fingerprints]];每轮归档批两手同改。
+
+**落地**:
+
+| 面 | 位置 |
+| --- | --- |
+| 威胁判例库索引(对照表 + 24h 去重对照流程) | [[ccoe-agent/judgements/threat-cases/README]] |
+| 判例正文 TC-01~TC-05 | `ccoe-agent/judgements/threat-cases/tc-01..tc-05` |
+| 首轮证据页 | [[ccoe-agent/patrol-2026-12-11T1904Z-threatman-r1-tri-source]] |
+
+**一句话检索法**:后续巡检要「对照先例」时,搜**指纹键词干**(如 `ssh-audit-tail-stale` / `autograde` / `netdiag-wrt`)→ 命中 TC 表或指纹卡 → 再 `find_related` 扩层;**不要在 J 号链里找威胁判例**。
