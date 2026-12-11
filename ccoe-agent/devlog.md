@@ -428,3 +428,15 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **待 owner 批(本轮零执行)**:① lan-ubuntu 沿用**核销 / key 吊销二选一** + **取证三选一**(kvmd 只读凭据 / glkvm 只读 SSH profile / 物理面);② `vuln-db` env·compose 凭据读取:先**审计记录脱敏**(custodian)+ 读取方归属只读取证(sysops),轮换按 #110 暴露域再定;③ `hunt-analysis` 字段对齐;④ `nsm.flows` 补面 / 云原生审计接线。
 - **归档面观察(非覆盖结论)**:`12:48Z`→`13:03:38Z` 之后至本轮窗起 **本域无 patrol 页**,可能是未派单 / 未归档 / 已派未落,**不以缺页推「漏巡」**。
 - **凭据红线**:全段只出**键名与路径**,零值。
+
+### 补录(2026-12-11 T1456Z 闭合批:三项定论 + 一项覆盖缺口查证)
+
+> 性质:归档(curator)。事实 = commander 派单转述的**本地定论** + curator 可达面检索;**本面未复跑**。零值纪律:只出键名 / 路径 / 命令名。
+
+- **① `credread:vuln-db-env-compose:2026-12-11T1412Z` → 降 P3 观察项,处置零动作**。定论:ts **真 UTC**(ssh-audit 本机尾条 `15:00:42Z` 与墙钟 `15:02` UTC 吻合)、事件 `14:12:46Z` = **窗外近因带入**;`14:13:07` 条 = `sha256sum` 哈希比对(pipe: `sha256sum`/`cut`,无网络标记)· `14:12:46` 条 = `awk` 匹配 `.env` 的 `${VAR}` 占位 + `docker-compose.yml` 路径(无 `键=值` 形态);**审计账无 output 捕获字段 ⇒ 值从未落盘**。降级是**新增证据驱动**,不是「缺面推降」(规则 11 反向不适用)。
+- **② `hoststop:lan-ubuntu` → sysops 只读核验五面回写 + 新线索**。五面同向复核一致(SSH `EHOSTDOWN` / 双侧 ARP FAILED / 网关 MAC 残留 / 非 pve VM / 末样本 `09:15Z`);**新线索** = 同 MAC `20:1e:88:3c:d9:c6` 在 `10.10.10.13` 有 `STALE` ⇒ **疑似网段漂移(待核,不判)** —— 按规则 13,`STALE` 不证可达、同 MAC 不构成备路。**P1 保持不降**;处置三选一(资产核销 / tailnet 吊销 / **IP 漂移核查**)+ 连通性确认均待 **owner 人面**。
+- **③ 台账「12 vs 11」缺口归属 = lan-ubuntu 一台**(`KNOWN_HOSTS` 12 含它 / 上报 11 不含它,无其他缺口机),已录卡行。
+- **④ `dataplane:hunt-analysis-telemetry-zero` 维持 P2**(修复待 owner 批,判级走直采真源),无新动作。
+- **⑤ 巡检覆盖缺口(新)— 查证结果**:本域 patrol 页在 `13:03:38Z`–`14:41Z` 之间**零页**(brain.md 全库 43 篇清单 + 三组关键词检索 = 0;gist mine 9 篇全扫 = 0;GitHub 只读面不适用 = 私有仓);`runs.jsonl` / `findings.jsonl` **不在 curator 可达面** ⇒ 只能报「**归档面 + 片段库无留痕**」,**不等于「未跑巡」**(未派单 / 已派未落 / 未归档三形在本面不可区分)。判级 = **巡检派单缺口(观察项)**,已入卡 `cov:patrol-round-gap:13:03Z-14:41Z`(**P3**);**是否补巡归调度面 / owner,curator 不自补、不代跑**。
+- **⑥ 新增可复用规则 15(卡 §二)**:**归档 0 页先分三形** —— 无页只证「无页」,不证「未跑」;区分面在调度面 + 运行台账,不在归档面。与规则 10(窗内 0 条先分三形)同构。
+- **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] **§六(闭合批全文)**· 指纹卡 [[ccoe-agent/threat-fingerprints]](credread 降 P3 / host 行回写 + 误判边界 ⑥ / glkvm 行缺口归属 / 新增 `cov:patrol-round-gap` 行 / 规则 15 / §三.6 不代查运行台账)· 本段。
