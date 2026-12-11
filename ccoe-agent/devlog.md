@@ -320,3 +320,26 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 | --- | --- | --- |
 | mdlint 全树 | `doc_forge lint`(`agent/` 树 32 份 .md) | **0 error / 0 违规**(写前写后各跑一次,均绿) |
 | 单测 | `node --test agent/lib/*.test.ts` | **本面无法执行**(沙箱无仓、无 `agent/` 树)⇒ 77 绿按派单原文记,标「未复跑」 |
+
+## 2026-12-11 夜值守轮:三条值守发现(来源 = commander 夜值守轮;归档 curator)
+
+> 口径:事实按作战派单原文记,本面**无仓权限、未复跑**。三条各一条,短小面向检索。
+
+### 1. 【发现】dev 态无调度时钟 —— `schedules` cron 在 dev 形不自火
+
+- **事实**:ccoe-agent 的 `schedules` cron **在 dev 形从不自火** —— `dev-entry.js` 无 schedule 接线;调度器只在 `create-host-nitro.js` / deploy 形存在。
+- **dev 态正点火路由**:`POST http://127.0.0.1:2000/eve/v1/dev/schedules/<scheduleId>`;未知 id 回 **404 且零副作用**(可当在册 id 枚举面)。
+- **实证**:该路由实火 `threat-patrol` **两次成功**(**17:06 / 17:33** CST),session 落 `runs.jsonl`。
+- **判例面**:已建议归 **J-17**(owner 已采纳意向)。**归号以 commander / 仓内 `docs/judgements.md` 为准**,本页不立号、不动 judgements(ADR-0013 §〇.5 已有 J-17 号预留,口径合流前不另写)。
+
+### 2. 【运维法】tick 链自治脚本 —— 后台 sleep 会话任务不可靠,nohup 分离可跨会话
+
+- **事实**:**后台 sleep 会话任务会被会话回收带走** ⇒ tick 链不可靠。
+- **正形**:`nohup` 分离脚本 **`/tmp/tick-patrol.sh`** —— `while` 循环:`POST threat-patrol` → `sleep 55` → `tail runs.jsonl` 验落账 → `sleep 1645`;**01:50 / 02 点段自动停**让位夜窗。
+- **现状**:2026-12-11 **17:44** 起挂,**pid 36658**(跨会话存活)。
+
+### 3. 【工具面观察】`mission_dag list` 参数形态缺陷(待 debugman)
+
+- `mission_dag(action=list)` **全空参数** → `status` 枚举校验错;`status=pending` → `TypeError: Cannot read properties of undefined (reading 'length')`。
+- `action=topo` / `action=view`(带 `nodeId`)**正常** ⇒ 疑似 `list` 面**缺省参数处理**缺陷。
+- **处置**:待 **debugman** 诊断(**窗后队列**);本面无修复动作、未改任何运行件。
