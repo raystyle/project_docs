@@ -440,3 +440,12 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **⑤ 巡检覆盖缺口(新)— 查证结果**:本域 patrol 页在 `13:03:38Z`–`14:41Z` 之间**零页**(brain.md 全库 43 篇清单 + 三组关键词检索 = 0;gist mine 9 篇全扫 = 0;GitHub 只读面不适用 = 私有仓);`runs.jsonl` / `findings.jsonl` **不在 curator 可达面** ⇒ 只能报「**归档面 + 片段库无留痕**」,**不等于「未跑巡」**(未派单 / 已派未落 / 未归档三形在本面不可区分)。判级 = **巡检派单缺口(观察项)**,已入卡 `cov:patrol-round-gap:13:03Z-14:41Z`(**P3**);**是否补巡归调度面 / owner,curator 不自补、不代跑**。
 - **⑥ 新增可复用规则 15(卡 §二)**:**归档 0 页先分三形** —— 无页只证「无页」,不证「未跑」;区分面在调度面 + 运行台账,不在归档面。与规则 10(窗内 0 条先分三形)同构。
 - **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] **§六(闭合批全文)**· 指纹卡 [[ccoe-agent/threat-fingerprints]](credread 降 P3 / host 行回写 + 误判边界 ⑥ / glkvm 行缺口归属 / 新增 `cov:patrol-round-gap` 行 / 规则 15 / §三.6 不代查运行台账)· 本段。
+
+### 补录(2026-12-11 T1456Z 第二批闭合:闭卡 + 别名对齐 + 六面同向)
+
+> 事实 = commander 取**运行台账**后转述;**本面未取台账、未复跑**。零值纪律:只出键名 / 路径。
+
+- **① 覆盖缺口闭卡**:`cov:patrol-round-gap:13:03Z-14:41Z` 定论 = **已派已跑、未归档**。证据:`tick-chain.log` `09:44Z` armed / **13 次 FIRE 全 `http=200`** / 节拍 ~28min;`runs.jsonl` **61 条**,缺口段 **`13:31:37Z` / `14:00:13Z` / `14:28:52Z` 三轮落地**(chdb ok、`hostsReporting 11`);`state.json` 去重台账持续刷新(`host-stale:lan-ubuntu 14:00:13Z` / `ssh:secret-parse:vuln-db-env 14:29:20Z`)⇒ **巡检未停摆**。**结构性事实**:归档页只在该轮次被会话处理时产出(~1–2h),**天然滞后**于运行节奏(~28min);**无人值守轮次不产页 = 设计,非缺陷**;要「每轮留页」= **归档自动化需求**(待 owner 批)。
+- **② 别名对齐**:`credread:vuln-db-env-compose` ↔ 台账 `ssh:secret-parse:vuln-db-env`(`lastSeen 14:29:20Z`,**早于本轮首报**)**同实质、互为别名** ⇒ 卡行只入一行、不双记;上批「新指纹无先例」收窄为「**卡面首立 / 台账面非首次观察**」。
+- **③ 六面同向**:sysops 五面 + 台账先验 `net:10.10.10.13:same-mac-20-1e-88-3c-d9-c6`(`observe` 级,`lastSeen 10:18:26Z`)= **六面同向**,指向**网段漂移 / 离线两形**;先验 `observe` 级不证可达 ⇒ **形态仍未判、P1 不降**,处置三选一 + 连通性确认待 **owner 人面**。
+- **文件落点**:轮次页 [[ccoe-agent/patrol-2026-12-11T1456Z-threatman-clean-window]] **§七(闭卡批)** · 指纹卡 [[ccoe-agent/threat-fingerprints]](覆盖缺口行 **closed** + credread 行加别名与误判边界 ⑥ + host 行六面同向与边界 ⑦ + 规则 13/14/15 各补一句)· 本段。
