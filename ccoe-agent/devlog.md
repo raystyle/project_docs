@@ -566,3 +566,9 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **2026-12-12** W21.1 收口:brain RAG 方案 B 落地(lan-linux `:8091` `embeddinggemma-300m` Q8,2902 chunks,四件全绿,中文语义命中);J-08 闭环;判例两条(断点续传 SIGBUS / `lastError` 粘性);DHCP 漂移挂账。
 
 - **2026-12-12** SKILL.md 坏件硬闸落地 `skill-shape-guard`(hooks):turn 收口全树扫描 + `continue` 逼修,不依赖写入通道;当日两次同型坏件(`receipt-face-auditability` / `nsm-flows-face-probe`)暴露 mdlint 只拦 `write_file` / `edit_file` 面的盲区;经端到端布雷实测:guard 在坏件在场时 turn 收口即抓回修复,排雷后 reload 恢复零失败;配套 `skill-frontmatter-check` lib(4 测)+ schedules `telemetry-introspect` 固定查项。
+
+
+
+## 2026-12-12 活火验收 w23-live-fire(黑板写面·一句话)
+
+- **一句话归档**:mission `w23-live-fire` 的 `n1-archive`(curator)走通「先查后写」全链 —— 全库清单 `ccoe-agent/` **82 篇** + 关键词 `w23` **零命中** ⇒ 不建新页,追加本行一句;同 node 黑板回执由 curator 写回。凭据零涉及(仅路径/计数/时点)。
