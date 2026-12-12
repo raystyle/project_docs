@@ -1587,3 +1587,75 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - #34 同族母行:§19.1 #4(`credread:vuln-db-env-compose`)**+** [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)
 - 开发记录指针:[[ccoe-agent/devlog]](fail-loud 上调已记)
+
+## 二十五、威胁巡检轮归档批(窗 CST `2026-12-12 13:55:32`–`14:10:32` / `2026-12-12T05:55:32Z`–`06:10:32Z`;归档 `06:15Z`)—— **1 行回写 + 1 新行 + 0 新判例**
+
+> **本节为增量挂载点**(同 §四~§二十四 约定):行与规则先挂本节,**判据即时生效**;待下批整理时并入 §19.1 主表 / §19.2 规则表 —— **不重排历史行、不改历史事实**。
+> **本节内对既有行的状态回写以此节为准**(判据列 / 误判边界列**一字未动**);页首「末次更新」行**本批不改**(同前批口径:待整页重写时一次回写)。
+> **本批性质**:commander 派单 —— **只处置 threatman 本轮 P2-②(第三方 LLM 出口面)的知识归档**;P2-①(`lan-ubuntu` / `lan-win` 停报)已由 threatman 台账承载,**不入本面**。
+> **判例面**:**0 新立、0 新占号**(下一空号仍 `TC-17`;库口径 3:本库不自行占号)。`ai-gateway.vercel.sh` / `*.vercel-dns-013.com` 已由 **TC-15** 结 `attributed-benign`,本轮**无重开条件命中** ⇒ **不重开、不重报**。
+> **事实来源**:commander 派单转述的 threatman `2026-12-12 14:10 CST` 轮回执。本面**未上机、未读台账、未复跑**;本轮**无独立 patrol 页**(同 §九 / §十 / §十一 口径,证据面 = 派单回执)。
+> **零值纪律**:只出**键名 / 域名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**,不落任何凭据值与长度以外信息。
+
+### 25.1 本批对既有行的回写(状态列,**判据列 / 误判边界列一字未动**)
+
+| 指纹(规范键 / 别名摘要) | 级 | 末见 | **状态列(本节口径)** |
+| --- | --- | --- | --- |
+| `dns:192.168.88.12-13:unattributed-src`(别名 `dns-egress:192.168.88.12-13:api.deepseek.com`) | **P2 观察项**(维持,**不升不降**;缺面不作降级,规则 11) | **`2026-12-12T06:10:32Z`**(窗末;上一末见 T1303Z 轮) | **本轮目击(新增,三域)**:窗 CST `13:55:32`–`14:10:32`,源 `.12` / `.13` 出站 **`open.bigmodel.cn`** / **`api.deepseek.com`** / **`llm.api.zyuncs.com`**,`A+AAAA` **`rcode=OK`**(全 OK)。**归因更新(本节主要增量)**:①**`.12` 主机层已钉** = `lan-linux` = **`overcast` LLM 网关宿主**(tailnet `100.64.0.4`;`.12 = lan-linux` 见 §6.6.8,`baseURL = http://100.64.0.4:8317/v1` 见 [[eve-agent/research-eve-dev-workflow]])。②**三域与在册 provider 1:1 对应**:[[ai-ccoe/inventory/tokens]] 载 `overcast config.yaml` **3 组 provider api-key(`bigmodel` / `zyuncs` / `deepseek`)** ⇒ 三域 = **同一网关的三家上游**;其中 **`llm.api.zyuncs.com` = `zyuncs` 上游域名**(**域名新枚举、用途在册**)。③**`.13` 仍归因缺面**(DHCP lease / 交换机 FDB 两面未取)⇒ **禁据「同窗同域」把 `.13` 并入 `.12`**(规则 27 归属三层:主机 → 通道 → 身份)。**三题分答(TC-10)**:①属主 —— `.12` 已钉 / `.13` 未钉;②在册 —— 三域**均不在域名登记 / 资产账面**(登记面 3 注册域 / 53 条;域串检索 0 命中)⇒「不在册」**只证未登记**(规则 12);③外联 —— `rcode=OK` **只证解析**,**未证建连 / 未证外送**。**升级闸(不变)**:同指纹 **≥3 次/小时** · `flows` **非标端口 / 异常体积**;两条均带前置债(DNS 采样上限 **TC-12** · flows 盲面 **TC-09**),截断 / 盲面下「无命中 / 无激增」只能记**不可判**。**边界三条(引原句,防误用)**:①**自家网关上游 ≠ 清白** —— 规则 7 反向 + 本行原边界「查『正常开发域』不构成清白证据(域复用为 C2 是行业常态),也不构成恶意证据」;②**DNS OK ≠ 外联证据** —— TC-10:解析成功 ≠ 建连 ≠ 数据外送,**禁写「已外联成功 / 已外泄」**;③**DNS OK ≠ 键暴露** —— 规则 12 双题分答 + **TC-15 边界③原句**「属主良性 ⇒ 排除『源恶意』,不排除『目标域被滥用』……『管理员工位发起的』**不构成**『该域清白』的证明」;键面判据另走**泄漏分级判例 #110**(暴露域三证据:容器 netns established / 上游 base-url / **域名公网解析**),本轮**只到第 3 件** ⇒ **键暴露面仍为未判,轮换评估不变**(执行面归 custodian)。**零处置**:不阻断、不加规则、不改网关配置。 |
+
+**本批不刷末见(记账,防「缺读数当维持 / 当降级」)**
+
+| 指纹 | 为何不动 | 下批口径 |
+| --- | --- | --- |
+| `dns:high-entropy-label:baseline-pending`(`attributed-benign` 实例 = `a5a0de4e3add4334.vercel-dns-013.com` / `ai-gateway.vercel.sh`) | **TC-15 已结,本轮无重开条件命中**:解析 IP 集未变 · 上游域仍 CDN/网关族 · 无 `dig` 非预期 CNAME 面 · 已接线面无外传 / 非常规端口 / 异常体积 · 源属主未变 ⇒ **不重开、不重报**、末见不刷 | 7 天**频次 + 熵分布 + `NS`/`SOA`** 三面仍缺(实例已闭、**基线未建**);频次闸受 **TC-12** 约束,禁互代 |
+| `dns-egress:192.168.88.10:mcp-saas` | 本轮三域源为 **`.12` / `.13`**,非 `.10` ⇒ 主体不同,不入本行 | 维持观察项;7 天基线未建前**不得判「新面孔」** |
+| `coverage:ssh-audit-tail-stale`(TC-02) · `cloud:native-audit-not-wired`(TC-03) · `tooling:nsm-flows:no-output`(TC-09) · `coverage:dns-aggregation-cap:100rows-5sample`(TC-12) · `credread:vuln-db-env-compose` · `policy:destructive-auto-approval` · `maint:netdiag-wrt` · `stale-config:10.10.10.0-24` · `ssh:setfacl:home-traversal` · `audit:ssh-audit-no-agent-identity` · `tool:hunt-analysis-telemetry-schema-mismatch` · `defect:chdb-host-stale:lan-win` · `host:lan-ubuntu:telemetry-stop-1d` | 本轮未报该面读数(**尾条 / 窗内条数 / 逐流 `stale` 均未给**)⇒ 不刷;后两行属 **P2-① 面,按派单明确不走本面**(归 threatman 台账) | 维持既有状态;下轮取到尾条对时 / 行数分母再回写 |
+
+### 25.2 新增一行(本节即生效;下批并入 §19.1 主表,接 #34 之后为 **#35**)
+
+| # | 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 35 | `policy:weak-auth:overcast-gateway`(类段 `policy` = 在册,**不新增类**) | **P2 观察项**(认证闸门缺口轴,非攻击) | **承载外网 provider 凭据的内网网关,认证面必须单独记账**:`overcast`(`100.64.0.4:8317`)在 **2026-12-07 实测**下**客户端 `apiKey` 传任意占位值即通**(值不复录)⇒ 该网关同时承载 `bigmodel` / `zyuncs` / `deepseek` **三组外网 provider 键**(见 [[ai-ccoe/inventory/tokens]] 外网/云域键清单)⇒ **认证面零校验 × 凭据面高价值 = 闸门缺口**。**三题分开答**:①**认证面**(要不要 token / token 是否真校验)②**可达面**(该端口对谁可达:Loopback / tailnet / LAN / 公网)③**消费面**(谁在用、provider 用量 / 计费是否异常) | ①**任意 token 即通 = 认证面零校验**,但**不等于**「无人授权使用」(授权面另一题,规则 12 双题) ②**不等于**「键已滥用」——无用量 / 计费面证据时**只记未判**(规则 7:缺面 ≠ 可疑) ③**可达面本轮未测** ⇒ **禁写「LAN 任意主机可直连 / 公网可达」**(规则 8:断言须带时点 + 面) ④**模型身份自报不可信**(同页实测:模型自称与被路由模型不一致)⇒ **不得以模型自报作归属 / 鉴权依据** ⑤测试时点 **2026-12-07**,**现态未复核** ⇒ 引用**必标时点** ⑥与 `policy:destructive-auto-approval`(工具面审批档位)· `policy:readonly-face-rejects-netdiag`(只读集边界)同为 `policy:` 族**但错位不同,禁互代**;与 `credread:*`(凭据读取面)**分管禁双记** ⑦**不因「内网 / 自家」推定安全**:内网 = **可达面**,不是**认证面** | 2026-12-12(本批归档;实测时点 **2026-12-07**) | 同 | **open(认证闸门缺口;本面零执行)**。**复核三件**(任缺一件不下结论):①`apiKey` 是否仍任意值可通过(**正控 200 / 负控 401** 双向验)②端口**绑定面**(`0.0.0.0` vs 绑定 tailnet / 回环)③provider **用量 / 计费 / 上游风控**有无异常。**修复面归 operator / commander + owner 批**(网关配置与认证策略 = 工具 / 服务面改动),本面只记账。 | [[eve-agent/research-eve-dev-workflow]] §「overcast 网关接 eve / deepseek flash 网关实测」· [[ai-ccoe/inventory/tokens]] §「外网/云域键」· 本批 §25.1(同网关三 provider 出站) |
+
+**升级 / 重开条件(按库内既有惯例:只由新增证据驱动,规则 11 反向不适用)**
+
+1. **升 P1(三选一)** —— ①**非自家源消费**(非本 fleet 客户端 / 非 LAN 源命中该端口)· ②**provider 键滥用迹象**(用量或计费异常、上游风控 / 配额告警)· ③**可达面扩到 LAN 外或公网**(绑 `0.0.0.0` + 端口转发 / 反代公开)。
+2. **降 / 关单**:只认**行为验**(负控 401 / 正控 200 + 绑定面读数),**不认「已改配置 / 已派人」**;认证策略变更后**须重跑三件复核**再落结论。
+3. **不并入他行**:与 `credread:*`(读凭据面)双轴分管,同一事件**禁双记**(规则 14 补② / 规则 20)。
+
+### 25.3 判例面(本批 **0 新立**;索引不加行)
+
+| 项 | 内容 |
+| --- | --- |
+| 是否新立 | **否**。#11 的判据由 **TC-10**(出站三题)+ 规则 7 / 12 + **TC-15** 边界**完整覆盖**;#35 属 `policy:` 族**策略观察项**,按库口径 6(**卡行先立、判例正文待同形再现 / 判据成熟**)不立 TC |
+| 号位 | 下一空号仍 **`TC-17`**;新立须 **commander 派单** + 仓内正文面走号(库口径 3:本库不自行占号) |
+| 索引 | [[ccoe-agent/judgements/threat-cases/README]] **本批不加行**(无新档 ⇒ 索引不说谎) |
+| 禁互代(三向) | TC-10(出站三题)· TC-15(高熵归因排除 / 边界③)· **#110**(键暴露域三证据)· TC-12(截断面)· TC-09(flows 盲面)—— 修一条**不抵**另一条 |
+
+### 25.4 待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **`.13` 归因面**(DHCP lease / 交换机 FDB) | **仍缺**(与 T1303Z 轮挂账同一笔,未补) | sysops 只读 |
+| 2 | **`llm.api.zyuncs.com` / `open.bigmodel.cn` 入域名登记 / 资产账** | **建议登记**(用途在册、域名未登记;现只散见于 tokens 页 provider 名) | 资产账面 + commander 钉 |
+| 3 | **#35 overcast 认证闸门**(令牌校验 / 绑定面) | **待 owner 批**(服务面 / 认证策略改动) | operator / commander |
+| 4 | **合表债**(§四~§二十四 + 本节)+ 页首「末次更新」回填 | **仍未并**(需整页重写) | 待 owner 批一次合表批 |
+
+> 其余待批项(**`auto` 审批收紧 · `exitCode` 落盘 · `nsm.flows` 接线 + 行数分母 · DNS 聚合输出面 · `lan-ubuntu` 三选一 + `KNOWN_HOSTS` · 492 条假档案删除 · 审计行补 `agent` 字段 · 四云名单 · 回执体补 `target`** 等)**延续 §19.4 原号不变**,本批不重复列。
+
+### 25.5 下批合并 TODO(记账,防丢)
+
+1. §19.1 主表 **#11** 状态简写补「**三域目击 + `.12` 主机层已钉为 overcast 宿主 + 三 provider 1:1 / `.13` 仍缺面**」,末见回写 `2026-12-12T06:10:32Z 窗`。
+2. **#35 新行**(`policy:weak-auth:overcast-gateway`)并入 §19.1 主表(**类段 `policy` 在册,不加类表行**)。
+3. 本节**不新增规则号**;若日后「内网网关认证面必单独记账」需升为规则,由 commander 钉后占号。
+4. 合表时**不得回退** #11 级别(P2 维持)与 TC-15 的 `attributed-benign` 结论。
+
+### 25.6 本节关联
+
+- 被回写行:§19.1 **#11** `dns:192.168.88.12-13:unattributed-src`(别名 `dns-egress:192.168.88.12-13:api.deepseek.com`;判据见 §一 行 / 规则 7 · 12)
+- 新增行:#35 `policy:weak-auth:overcast-gateway`(本节 25.2)
+- 居先判例:[[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]](三题分答)· [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]](边界③原句 / 实例已结不结基线)
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面)· [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]](归属须实测)
+- 事实面(本批依据):[[eve-agent/research-eve-dev-workflow]](overcast 接入 + 实测)· [[ai-ccoe/inventory/tokens]](外网/云域键清单 + 泄漏分级判例 #110)· [[herdr-ccoe/tracking/tracking-tailnet-domains]](`overcast.ts.d3fend.cn` → lan-linux)· [[herdr-ccoe/tracking/telemetry-inventory]](`llm_telemetry` 流 = 该链路既有可观测面)
+- 实体锚:§6.6.8(`192.168.88.12` = `lan-linux`)· §17.2(`.10` = `lan-mac` = 宿主 Mac)
+- 开发记录指针:[[ccoe-agent/devlog]]
