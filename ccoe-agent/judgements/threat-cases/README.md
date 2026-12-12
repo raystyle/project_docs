@@ -249,3 +249,42 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 同指纹命中先例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]]
 - 上批:§七(TC-14 落钉批)· §六(TC-13 归档批)
+
+## 九、sysops 复核回写批(CST `2026-12-12 11:27` = `03:27Z` 实测;归档 `03:29Z`)—— **0 新立 / 2 同指纹回写 / 1 判据待钉**
+
+> **本节为增量挂载点**(同 §五~§八 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派给的 **sysops 只读复核回执**(对 `lan-win` / `lan-ubuntu` 停报的实测复核)**推翻了「采集面缺口、可达」初判** ⇒ 本批**不新增判例号**、**不新开指纹行**,只做①同指纹回写②判据待钉挂账。
+> **号位**:§八 已占 `TC-15` ⇒ **下一空号仍为 `TC-16`;本批不占号**(库口径 3)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 9.1 同指纹对照回写(2 条;只追加对照,不新开档、不新增事件计数)
+
+| 判例 / 卡行 | 本批实测结论 | 落法 |
+| --- | --- | --- |
+| **TC-08** / `defect:chdb-host-stale:lan-win` | **「采集面缺口、可达」形作废** —— 实测整机 **L2 不可达**:SSH 直连 20s 超时 · 双观测点 ICMP 不通(`.12` `Destination Host Unreachable` 3/3、`.4` 100% 丢包 3/3)· 网关邻居表 `192.168.88.8 dev eth1 FAILED`(同时刻 `.12`/`.4`/`.88`/`.99` 均 `REACHABLE` = 探测面自证)· 端口扫描 **0 监听**(同工具对 `lan-linux` 47 条 ⇒ 非假阴)⇒ **主机下线**,初始形候选 = 断电 / 宕机 / 网线脱开 / 网口失联。**关键证伪**:`08:06` CST `scanNodeListen` `ok`(`8014ms`)= **假 `ok`**,旁证**确定性作废**(由「疑」升「实锤」) | **TC-08 不改档**:属其「半活形 ➜ 整机不可达」的升级面,已由卡面 §14.1 / §21.1 / **§21.6** 与 TC-08 边界补条承载;本批只留指针;**P1 维持**(不得回退);**两机禁合并计数** |
+| **TC-01** / `host:lan-ubuntu:telemetry-stop-1d` | **同向:主机下线** —— SSH `EHOSTDOWN`(ARP 无法完成)· 网关邻居表 `FAILED` · **本机双网口(`wlo1` / `enp89s0`)ARP 均 `FAILED`** · 端口扫描 **0 监听**;MAC `20:1e:88:3c:d9:c6` 在网关另有 `10.10.10.13`(`STALE`)= **不证存活**(规则 13) | 同上(只对照);**P1 维持**;**TTL(~CST `17:15` 到期)是否延长** = 待 owner 批 |
+
+**共用面(不占号,供后续引用)**:①**两台均物理机**(PVE 宿主 8 台虚机 `net0` MAC 前缀 `BC:24:11`,与两台不符)⇒ 虚拟化面转阴;②**方法边界** = tailnet 基线健康(`lan-linux` / `lan-linux2` / `lan-pve` 全通)、异常只在目标两台、sysops **全程零变更**;③**事件时点差** `42h04m`(`lan-ubuntu`)vs `7h51m`(`lan-win`)= **不同时** ⇒ 不支持「采集网关统一故障」。
+
+### 9.2 待钉:判据候选(即生效;号未钉,本库不自行占号)
+
+| # | 项 | 内容 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **候选规则 30** —— 停报归因必须实测可达性,不得以历史 inventory 回执作旁证 | 全文 = [[ccoe-agent/threat-fingerprints]] **§21.6.2**(含四件附带义务:差异面 / 邻居表对照 / 虚拟化面 / 时点差;含补条 D 采集面结构性恒零 · 补条 E 多机共因须同时性) | **待 commander 钉号** |
+| 2 | 该判据**是否独立成判例**(取 `TC-16`) | 建议**立**:两年内已发生**两次**同类误判(§12.1 ③ 已撤回 / 本轮派单);且失败机制与时区(TC-13)、`target` 错配(TC-14)、假 `ok`(TC-08 补条)**正交** ⇒ 按 §7.2 分例口径可独立 | **待 commander 派单**(库口径 3) |
+| 3 | 若立判例 / 指纹行:键形候选 | 类段 = **`attrib:`**(在册类段 = 归因方法论);主体候选 `hoststop-attribution:require-live-reachability`;无时间戳 / 窗次 ⇒ 合规则 20 | 档案侧预拟(待批后落) |
+
+### 9.3 处置待办(本库零执行;与卡面 §21.6.3 同源)
+
+1. **glkvm 带外核查电源 / 链路** —— 待 owner 批(登录门 401 旧账见卡面 §6.6.7)。
+2. **`ops.metrics_host` TTL(~CST `17:15` 到期)是否延长以保留 `lan-ubuntu` 最后遥测证据** —— 待 owner 批。
+3. **`10.10.10.13` 管理腿复核** —— 需 sysops profile(不证存活口径不变)。
+4. **主机上线后补核 `vector` agent**(unit / 日志 / 上报时间戳)—— 待主机可达。
+
+### 9.4 本节关联
+
+- 事实来源页:[[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]] **§七**(sysops 复核回写全文)
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§21.6**(两行状态覆盖 + 候选规则 30 + 待办)
+- 同判例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](缺面 ≠ 干净)
+- 上批:§八(TC-15 新立批)

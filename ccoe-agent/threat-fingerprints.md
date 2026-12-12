@@ -1232,3 +1232,62 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](回执 `target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区口径)· [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]](出站三题)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](flows 盲面)
 - 前批:§十四 / §十五(两机 P1 落定与观察窗)· §十九(主表 / 规则表 / 类表合订)· §二十(上轮五行回写与 DNS 基线首推)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+### 21.6 sysops 只读复核回写批(CST `2026-12-12 11:27` = `03:27Z` 实测,取自 `lan-pve`;归档 `03:29Z`)—— **两行状态覆盖 + 候选规则 30 + 处置挂账**
+
+> **本节为 §二十一 内追加节,不重排 §21.1~§21.5**。**覆盖声明(重要)**:本节对 §21.1 中 `defect:chdb-host-stale:lan-win` 与 `host:lan-ubuntu:telemetry-stop-1d` 两行的**状态列**作覆盖,**以本节为准**;**判据列与误判边界列一字未动**(判据变更须 commander 钉);**末见不变**(两台末样本未推进 ⇒ 按 §三.5 / 规则 8 不刷末见)。
+> **一句话**:**「采集面缺口、可达」形作废 —— 实测两台整机 L2 不可达 = 主机下线**;`lan-win` 的 P1 依据从「旁证**疑**失效」升级为「**旁证实测证伪 + 主机 L2 不可达实测**」。
+> **事实来源**:commander 转述的 sysops 只读复核回执。本面**未上机、未复跑、未读运行态**。零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点**。
+
+#### 21.6.1 两行状态回写(本节定稿;判据列 / 边界列不动)
+
+| # | 指纹(规范键 / 别名摘要) | 级 | 末见 | **状态列(本节定稿)** | 关键变更 |
+| --- | --- | --- | --- | --- | --- |
+| 24 | `defect:chdb-host-stale:lan-win`(`host-silent:lan-win` · `host-stop-report:lan-win` · `host-metrics-missing-lan-win-glkvm` · `telemetry|host-stopreport|lan-win`) | **P1**(§15.1 落定,不得回退) | `2026-12-12T03:20:39Z` 窗(不刷) | **形态定性改判:主机下线(带外核实待办)** —— 「**采集面缺口 / 可达**」形**作废**。**P1 维持**;带外核实(glkvm 电源 / 链路)待 owner 批;影响面维持**双面记账**(遥测面 + 会话面 `herdr-app` / 十项目);零处置、不自治重启、不摘 `KNOWN_HOSTS`。 | **判据依据升档**:由「旁证**疑**失效」(§21.1 ②) → 「**旁证确定性证伪**(`08:06` CST `scanNodeListen` `ok` / `8014ms` 经实测判为假 `ok`)+ **主机 L2 不可达实测**」(双观测点 ICMP 不通 + 网关邻居表 `FAILED` + 端口扫描 0 监听)。停报现算:至核查点 `03:27Z` = `7h57m59s`;至归档点 `03:29Z` = `8h00m06s`。 |
+| 8 | `host:lan-ubuntu:telemetry-stop-1d`(`host-stopreport:lan-ubuntu` · `telem-host-stale:lan-ubuntu` · `host-metric-stale:lan-ubuntu` · `hoststop:lan-ubuntu` · `hoststop:lan-ubuntu:2026-12-11` · `host-coverage-gap:lan-ubuntu-dark` · `telemetry|host-stopreport|lan-ubuntu`) | **P1**(规则 11 第十实例口径不变) | `2026-12-12T03:20:39Z` 窗(不刷) | **形态定性改判:主机下线(带外核实待办)**;附:「`ops.metrics_host` TTL(~CST `17:15` 到期)**是否延长以保留最后遥测证据** = 待 owner 批」;`10.10.10.13` 管理腿复核需 profile(不证存活)。**P1 维持**;零处置。 | 新增实测面:SSH **`EHOSTDOWN`**(ARP 无法完成)· 网关邻居表 **`FAILED`** · **本机双网口(`wlo1` / `enp89s0`)ARP 均 `FAILED`** · 端口扫描 **0 监听**(同工具对 `lan-linux` 47 条 ⇒ 非假阴)。停报现算:至核查点 = **`42h11m05s`**;至归档点 = **`42h13m12s`**;派单「~`42h04m`」= 窗末 `03:20:39Z` 口径(两口径分开引用)。 |
+
+**两机仍禁合并计数**:形态不同(`lan-win` SSH 超时 + 双观测点 ICMP × `lan-ubuntu` `EHOSTDOWN` + 双网口 ARP 全 `FAILED`)、末样本不同 ⇒ 只算「两项 P1」,不得互为复发率分母。
+
+**本节另记两个共用面(不占号)**:①**两台均物理机** —— PVE 宿主 8 台虚机 `net0` MAC 前缀 `BC:24:11`,与两台 MAC 不符 ⇒ **虚拟化面转阴**(排除「PVE 虚机被关」);②**方法边界** —— tailnet 基线健康(`lan-linux` / `lan-linux2` / `lan-pve` 全通),异常只在目标两台;sysops **全程零变更**。
+
+#### 21.6.2 候选规则 30(判据已即时生效;号待 commander 钉,**不占号**)
+
+**候选规则 30 —— 停报归因必须实测可达性,不得以历史 inventory 回执作旁证。**
+
+判定「遥测停报」归因(采集面缺口 / 主机下线 / agent 崩溃)之前,必须对**目标机**取**实测可达面**:≥ **2 个独立面交叉**(L2 ICMP × 网关邻居表 × SSH/TCP × 端口扫描),且**时点与结论同窗**;**历史 inventory 回执**(尤其 `scanNodeListen` 类 `ok` + 常量耗时)一律**不得**作可达旁证 —— 未实测 ⇒ 只能写「**未取到 / 不可判**」,**禁写「采集面缺口、可达」**。
+
+- **附带义务(四件,缺一不下结论)**:①**差异面**:同工具对**同网段健康机**的正向读数(本例:`lan-linux` 扫出 47 条)⇒ 排除**假阴**;②**邻居表对照**:同表内其他地址 `REACHABLE` ⇒ 排除**探测面整体故障**;③**虚拟化面**:`qm` / `pct` / `net0` MAC 前缀 ⇒ 排除「虚机被关」形;④**时点差**:多台同时停报先比事件时点差(见补条 E)。
+- **错位分工(三禁互代)**:规则 29 管「`ok` 是不是**给目标机**的」;§14.3 / TC-08 边界补条管「`ok` 是不是**超时被吞**」;本条管「**能不能用回执替代对目标的实测**」;规则 8 管「断言有没有带时点 + 面」⇒ **修一条不抵其他三条**。
+- **误判代价(已发生两次)**:§12.1 ③(2026-12-11)据此把 `lan-win` 转成「半活形第①面转正」⇒ §14.1 ⑥已撤回;本轮(2026-12-12)派单又据同一 `ok` 判「采集面缺口、非失联」⇒ 由 sysops 实测推翻。
+- **落点**:修在**归因方法论面**(本卡),工具面修复仍归 commander 自修改流程;本条**不刷级**。
+- **首例**:本轮 `lan-win` / `lan-ubuntu` 双机 L2 不可达实测;若日后独立成判例,取下一空号 **`TC-16`**(库口径 3:本库不自行占号)。
+
+**补条 D —— push 模型下,主机不可达 ⇒ 采集面读数结构性恒零。** 主机不可达时采集器 / `vector` agent 状态**无法实测**,且**遥测面本就不会出数** ⇒ 采集面读数**不得作为「采集面故障」的独立证据**(它此刻根本不写)。与规则 19(先问这个面会不会写)、规则 10(0 条先分三形)同根,**错位不同:本条错在「用不可能有读数的面证明该面有问题」**。
+
+**补条 E —— 多机同时停报先比事件时点差。** 共因(统一采集网关 / tailnet 故障)假设须**同时性**支撑:本例 `lan-ubuntu` `42h04m` vs `lan-win` `7h51m` ⇒ **不同时** ⇒ 不支持统一故障;仅当��时差在**采样精度内**才允许使「统一点故障」假设入列(且仍需探针面证据,规则 16)。
+
+#### 21.6.3 处置待办挂账(本面零执行;§19.4 增量)
+
+| # | 项 | 现状 | 归属 | §19.4 对应 |
+| --- | --- | --- | --- | --- |
+| 1 | **glkvm(KVM-over-IP)带外核查电源 / 链路** | **待 owner 批**(登录门 401 旧账见 §6.6.7;劈开「断电 / 宕机 / 网线脱开 / 网口失联」四形) | owner → sysops | #12 的具体化 |
+| 2 | **`ops.metrics_host` TTL(~CST `17:15` 到期)是否延长** | **待 owner 批**(取证面决策:保 `lan-ubuntu` **最后遥测证据**可回看;锚点面仍待钉) | owner | §21.3 #3 的新增处置支 |
+| 3 | **`10.10.10.13` 管理腿复核选项** | **需 sysops profile**;现口径不变:`STALE` / 第二管理腿**不证存活**(规则 13) | sysops(profile)+ commander | #4 / #12 同支 |
+| 4 | **主机上线后补核 `vector` agent** | **待主机可达**(unit / 日志 / 上报时间戳三件;排除「回来仍不上报」) | sysops | 新增 |
+
+#### 21.6.4 下批合并 TODO(记账,防丢)
+
+1. §19.1 主表 **#24** 状态简写改为「**主机下线(带外核实待办)**;P1 维持;判据依据 = 旁证实测证伪 + L2 实测不可达」;**#8** 状态简写改为「**主机下线(带外核实待办)**;P1 维持;TTL 延长待 owner 批」。
+2. 候选规则 30 与补条 D / E 并入 §19.2 规则表(**待 commander 钉后占号**);§21.2 补条 A 与本节补条 A 口径一致(假 `ok` 由「特征形」升「**已坐实常量口**」),合表时**只留一份**、两份互指。
+3. 若 commander 批「独立成判例」⇒ 取 `TC-16`,同批在 [[ccoe-agent/judgements/threat-cases/README]] 加行(索引不得说谎)。
+
+#### 21.6.5 本节关联
+
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]] **§七**
+- 判例面(待钉指针):[[ccoe-agent/judgements/threat-cases/README]] **§九**
+- 同指纹命中:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]](整机不可达形)
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](规则 29)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区口径)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](缺面 ≠ 干净)
+- 同节前序:§21.1(本批五行回写)· §21.2(补条 A / B / C)· §21.3(待钉)· §14.1 / §15.1(两机 P1 落定与假 `ok` 首记)· §6.6.7(glkvm 登录门 401 旧账)
+- 开发记录指针:[[ccoe-agent/devlog]]
+
+> **【字符自校 `2026-12-12T03:29Z`】**本节 §21.6.2 **补条 E 末句**有一处**字符乱码**(两个替换符,原文读作「仅当□□时差……」),正确读法:**「仅当事件时点差在采样精度内,才允许「统一单点故障」假设入列(且仍需探针面证据,规则 16)」**。**语义不受影响,不作事实更改**;合表(§21.6.4 #2)时按本行录入。
