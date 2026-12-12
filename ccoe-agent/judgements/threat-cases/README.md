@@ -349,3 +349,64 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 > **#2(`suppressed = 0` 先验键形再读计数)完整读法**:本轮两条停报键形比台账既有键形**多出 `:chdb-metrics` 尾段** ⇒ 去重面**结构上不命中** ⇒ `0` 是**键形缺陷的特征读法**,不是「无复现」。依据 = 卡 §6.6.1 / §13.3 附注条 / **规则 20**(首例 = `credread` 簇;本轮为**第二实例**)。**同样适用**:若判同一事件 ⇒ 本轮 `recorded=3` 中 **2 条属双计**(污染复发率分母),**待 threatman 对拍**。
 
 3. **本节体例声明**:上述两项为**格式/计数自校**,**不动任何判据、不改任何结论、不产生事件计数**;合表(下次)时按本节录入。
+
+
+
+## 十一、威胁巡检轮归档批(窗 `2026-12-12T05:27Z`→`05:42Z` / CST `2026-12-12 13:27`–`13:42`;归档 `05:45Z`)—— **0 新立 / 4 同指纹对照 / 号位不变**
+
+> **本节为增量挂载点**(同 §五~§十 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「威胁巡检短报归档 + 判例对照」工单。派单口径 P0 = 0 / P1 = 0 / P2 = 3。
+> **本面重校结果**:**4/4 命中既有行 / 既有判例** ⇒ **本批不新立档、不新占号**;**下一空号仍为 `TC-16`**(库口径 3:本库不自行占号)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 11.1 四指纹 × 先例对照(派单键形 → 规范键 → 判例 → 结论)
+
+| # | 派单键形(原样保留) | 规范键 / 判例 | 对照结论 |
+| --- | --- | --- | --- |
+| 1 | **`host-silent:lan-ubuntu,lan-win:2026-12-12`** | `defect:chdb-host-stale:lan-win`(**TC-08** 半活形)· `host:lan-ubuntu:telemetry-stop-1d`(**TC-01** 整机不可达形) | **「可达但遥测断」不采纳**。旁证 `05:15:40Z` `inventory` `ok:true` / `8015` / `8019` ms **四重失效**:①**假 `ok`**(常量带扩至 `8011`–`8019`;**第 5-6 例**)②**窗外**(早于窗首 `11m20s`)③**与 §21.6 实测(`03:27Z` 两台 L2 不可达)相反**④`target`/`profile` 未标(规则 29)。⇒ 维持**主机侧离线 · 根因已定**;**P1 维持**(不得回退);「监控暗区」描述**接受**(与 P1 同向);**两机禁合并计数** |
+| 2 | **`ssh-allowlist-deny:2026-12-12`** | `policy:autograde-needs-review` / **TC-04** + 同判据族 `policy:readonly-face-rejects-netdiag` | **护栏生效、非事件、不升 P1**(第二校命中)。日面 **44 条 `executed=false`**(分项 `grep 13` / `curl 5` / `ls 3` / `docker 3` / 未分类 `17` = `41`,**差 `3` 未分项**);派单**明写「全在窗口前」⇒ 措词合规(正向)**;`curl 5` 被拦 = **护栏正向价值**,但 `executed=false` ⇒ **零变更** ⇒ 禁写「试图外传」(规则 25 三态①);不入事件计数 |
+| 3 | **`env-key-enum:lan-linux:vuln-db-server/.env:2026-12-12`** | 新行 `credread:env-keyname-enum:lan-linux`(卡 §24.2 #34);先例 = **TC-06**(归因四序)+ 规则 **14** / **24** / **27**;同实质族卡行 `credread:vuln-db-env-compose`(P3) | **判据已被覆盖 ⇒ 不立新档**。①**读取面(值面)未命中**(`cut -d= -f1` 只出键名);②**外传面无证据 = 未判**;③**属主未归因**(无作业锚)⇒ **禁填岗位名**;④升格闸入档:**`.env` 值读取 或 外传(curl/rsync 出站)⇒ P1**;⑤**级别张力待钉**(派单 P2 vs 同族既有 P3 倾向) |
+| 4 | 补充观察(DNS):`mcp.honeycomb.io` / `mcp.datadoghq.com` / **`mcp.linear.app`** | `dns-egress:192.168.88.10:mcp-saas` / **TC-10**(边界见 TC-15 / TC-12) | **观察项维持(第 4 现;域并集 4 枚)**。三题分答:属主(主机层已结 = `lan-mac`)/ 在册(均**不在册**)/ 外联(**未证**,`rcode=OK` 只证解析);`mcp.linear.app` = **新增域枚**,**不写成「新面孔」**(7 天基线未建前禁判);**DGA 排除成立但不得消掉基线缺口**(TC-12 禁互代) |
+
+### 11.2 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本轮派单键形 | 归位依据 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win` + `host:lan-ubuntu:telemetry-stop-1d` | `host-silent:lan-ubuntu,lan-win:2026-12-12` | **两台并一键 + 日期入键** = 违规形 ⇒ 拆回两行、只作别名;**两机禁合并计数** |
+| `policy:autograde-needs-review` | `ssh-allowlist-deny:2026-12-12` | 类段写**外观**(「被拒」)+ 日期尾段;判据同一条(护栏拒结类不升 P1)⇒ 入原行;是否拆 `policy:allowlist-narrow:agent-cmd` 仍待钉 |
+| `credread:env-keyname-enum:lan-linux` | `env-key-enum:lan-linux:vuln-db-server/.env:2026-12-12` | 类段写外观 + 日期 + 路径入键 ⇒ 规范类段 = 性质 `credread`;主体 = 键名枚举形 + 主机 |
+
+> **键形漂移提醒**:三条派单键均带**日期尾段**或**并键** ⇒ 若入台账则**去重面结构上不命中**(`suppressed` 恒 `0`);本批派单**未给 `recorded` / `suppressed`** ⇒ 本面**不代读去重态**。
+
+### 11.3 本批两条判据补记(不新立判例号;待 commander 钉后归并)
+
+| # | 补记 | 内容 | 与现有条款关系 |
+| --- | --- | --- | --- |
+| 1 | **假 `ok` 常量带扩宽 + 误用第 4 次** | 本轮 `8015` / `8019` ms 均回 `ok` ⇒ 累加 **6 例 / 5 个取值**(`8011`/`8013`/`8014`/`8015`/`8019`);判别法**不依赖三面同向**;**误用第 4 次**(§12.1 ③ / §21.1 ② / §23.1 / 本轮) | 卡 §14.3 / §21.2 补条 A / §22.2 #32;TC-08 边界补条(禁互代:与本条管「`ok` 怎么给的」不同) |
+| 2 | **跨通道语义分歧**(本批新形) | 同一轮:`cut`+`stat`(读语义)经 **`read-channel` 放行**;`grep`/`ls`/`curl`(同读语义)被 **`allowlist` 拒** ⇒ 闸门粒度不一致。**归因未定**(通道差异 vs 分类器差异)⇒ **待钉** | 卡 §16.2 `policy:readonly-face-rejects-netdiag`(第 4 实例);修法仍为**只读动作正向枚举**(规则 6),不放宽为黑名单 |
+
+### 11.4 立新判建议(交根裁定;本库不自行占号)
+
+| # | 项 | 建议 | 理由 |
+| --- | --- | --- | --- |
+| 1 | **候选规则 30**(停报归因必须实测可达性;不得以历史 `inventory` 回执作旁证)是否立 **`TC-16`** | **建议立** | 该判据**已即时生效但至今未占号**;而**同一误判源已第 4 次误用**;失败机制与时区(TC-13)、`target` 错配(TC-14)、假 `ok`(TC-08 补条)**正交**(符合 §7.2 分例口径 = 失败机制正交 + 会复发 ⇒ 可独立成例)。键形候选:`attrib:hoststop-attribution:require-live-reachability`(类段 `attrib` 在册) |
+| 2 | `credread:env-keyname-enum:lan-linux` 是否立判 | **不建议立** | 判据已被 **TC-06 + 规则 14/24/27** 完整覆盖(读取面 / 外传面 / 归因四序 / 归属三层);且目前仅 **1 次**、属主未归因 ⇒ 按库口径 6 补正文即可,不新占号 |
+| 3 | 跨通道语义分歧是否立判 | **暂不建议**,先取归因 | 归因未定(通道 vs 分类器)时立判会把「待钉事实」冻结成判据;归因到位再定 |
+
+### 11.5 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `credread` 新行是否并入 `vuln-db-env-compose` | 待 commander 钉 | commander |
+| 2 | 该行级别(派单 P2 vs 同族 P3 倾向) | 待 commander 钉 | commander |
+| 3 | 两条命令各走哪条通道(`profile` / `classifier`) | 待钉 | threatman / operator |
+| 4 | 派单级别 vs 卡面级别口径 | 待 commander 钉 | commander |
+| 5 | `ops.metrics_host` TTL **延长** | **硬时限** `09:15:55Z`(本批已结锚点面 = 末样本 + 48h) | owner |
+
+### 11.6 本节关联
+
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0527Z-threatman-p2-archive]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§二十四**(#34 新行 + 补记 A/B/C/D + 待钉)
+- 同指纹命中判例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]] · [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
+- 上批:§十(窗 `04:02Z`–`04:17Z`)· §九(sysops 复核回写批)· §八(TC-15 新立批)
