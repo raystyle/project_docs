@@ -220,3 +220,8 @@ tags: [patrol, threat, threatman, archive-batch, p2, telemetry, hunt-analysis, s
 - 金库分发终裁:[[ccoe-agent/adr/adr-0004-vault-three-pillars]] 第 5 条(`sops exec-env`)
 - 资产 / 术语待钉:[[herdr-ccoe/reference/asset-inventory]] §7 #12(`.10` 记作 `lan-mac`,与「宿主 Mac」疑同实体两名;他域正文不在本面写权内)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 十、勘误(本页自纠,不改上文判断)
+
+1. **§一 表「回写既有行 = 4 行」计数错**:实为 **5 行** —— `tool:hunt-analysis-telemetry-schema-mismatch` · `maint:netdiag-wrt` · `credread:vuln-db-env-compose` · `host:lan-ubuntu:telemetry-stop-1d` · `defect:chdb-host-stale:lan-win`(后两行分别各算一行)。清单本身无误,仅计数写了 4。
+2. **口径提醒**:本页 §2.6 的「第 4 现 / 第 5 现」差异为**计数口径差异**,**不是两起事件**;引用时必带口径方(派单 / 卡面),禁当复发率分母。

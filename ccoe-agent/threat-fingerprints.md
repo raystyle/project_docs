@@ -790,3 +790,78 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 补条已由 commander 钉定,并**入 [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] 档**(该档「边界补条」节);**不改本卡其他行判据列、不改他档**。
 - 补条要义(供本卡引用):**慢响应旁支的存活结论,须先证非工具面假 ok(`scanNodeListen` 形:恒定耗时 + ≥2 独立面交叉)方可转正**。⇒ 本卡 §14.3 判别法**升为判定引用点**(不再是纯记账)。
 - §14.4 #2(修复前不得以其 `ok` 作恢复证据)**仍然有效**,未被本节覆盖。
+
+## 十六、威胁巡检轮 P2 归档批(窗 `2026-12-11T23:49Z`→`2026-12-12T00:04Z` / CST 2026-12-12 07:49–08:04;归档 `00:12Z` 起)—— 5 行回写 + 2 新行 + 规则 26 / 27 / 28
+
+> **本节为增量挂载点**(同 §四~§十五 约定):行与规则先挂本节,**判据即时生效**;待下一批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本节内对既有行的末见 / 状态回写以此节为准**;页首「末次更新」行**本批不改**(与前批同口径:待合并时一次回写)。
+> **本轮四件事**:①遥测步计数缺陷**定案 A 分支(工具契约偏离)** ②两条 P2 命令链**属主闭环** ③审计面**缺 agent 身份字段**(结构性缺口) ④**整改三单**(待 owner 批)。
+> **判例面**:**零新增号** —— ①②③④ 全部命中既有卡行 / TC-05 / TC-06 判据,**不占新号**(下一空号仍 `TC-13`)。
+> **事实来源**:commander 派单原文(含 commander 实读 `runs.jsonl` 末行)+ sysops 归因回执 + debugman 先例对照。本面**未读台账、未上机、未复跑**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹前缀**。
+
+### 16.1 本批对既有五行的回写(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `tool:hunt-analysis-telemetry-schema-mismatch`(别名 `tooling:hunt-analysis:telemetryCount=0` / `dataplane:hunt-analysis-telemetry-zero`) | **`2026-12-12T00:04Z` 窗**(上一末见 `23:33Z` 窗) | **P2 维持;本轮定案 A 分支 = 工具契约偏离(非取数面故障)**。①**新证据**(commander 实读):`runs.jsonl` 末行 ts `2026-12-12T00:04:50.778Z` / `chdb.ok=true` / `chdb.rows=76` / `hostsReporting=10`,而遥测步 `telemetryCount=0` ⇒ **取数面健康、计数键恒 0**(落盘 schema 无 `count`,聚合步读 `row["count"]`)。②**措词纪律(即生效)**:**只能写「聚合读数 0,取数面未证(不可用字段)」**,**禁写「取数 0 行」**(及「遥测无数据」「采集面停写」)。③**同轮交叉断言**:`hostsReporting=10` 与 `KNOWN_HOSTS` 12 台 ⇒ 缺口 2 台(`lan-ubuntu` + `lan-win`),与本窗双 P1 **口径自洽**;**只记自洽,不作定性 / 恢复证据**(规则 8)。④**修复三件待 owner 批**:字段契约对齐 · fail-loud 缺键报 `unknown` · 同轮交叉断言;批后走 commander 自修改流程,**本面零执行**。⑤**现次口径差异(记账)**:派单口径 **第 4 现**;卡面逐轮台账(`T1651Z` 首见 → `T1456Z` → `T1904Z` → `23:33Z` 窗 → 本轮)= **第 5 现** ⇒ 按派单口径记、附注差异,**计数口径待 commander 钉**(不影响判级:P2 恒定、升格条件未触发)。
+| `maint:netdiag-wrt`(判例 **TC-05**) | **`2026-12-12T00:04Z` 窗**(上一末见 `T1904Z` 轮) | **P2 留观维持,不升 P1**。①**属主面终局**:源端 = **宿主 Mac `192.168.88.10`**(Apple OUI;`.10` = 宿主现用地址)· 密钥指纹 **`o4LOUqN…`**(只记前缀)· 通道 = **`ssh_*` 工具通道**(JSONL 带 `classifier` / `executed` 字段即通道自证)⇒ **自家主机 + 自家密钥 + 自家工具通道**。②**时序反转(本轮核心)**:命令窗 CST `01:22`–`02:13` = `17:22Z`–`18:13Z`;`lan-ubuntu` 停报起点 CST `2026-12-10 17:15`(`2026-12-10T09:15:55Z`)**早于命令窗约 32h** ⇒ 方向 = **主机先掉线 → 后有人排障网关链路**。③旁证:**`wrt` uptime 72 天未重启** ⇒ 排障未改链路状态。④命令面 `arping` / `brctl` / `logread` / `rc` **全读语义**;TC-05「三无 + 同线索」仍成立。⑤**未取得任何非授权证据**。⑥**闸门面另起一行**(见 16.2 `policy:readonly-face-rejects-netdiag`),**分管禁互消解**。
+| `credread:vuln-db-env-compose`(别名 `cred-read-cluster:vuln-db.env:2212CST` · `ssh:secret-parse:vuln-db-env` · 带尾缀形) | **`2026-12-12T00:04Z` 窗**(上一末见 `T2140Z` 档) | **P3 观察项维持;处置零动作;轮换不需要(依据升级)**。①**同簇第 9 现**:CST `22:12` = `14:12Z`,与已归档事件簇 `14:12:13Z`–`14:14:35Z` **同簇** ⇒ **只入本行、不双计**(规则 14 补② / 规则 20)。②**作业形态**:`vuln-db` / Airflow **部署调试链**(`docker ps` / `logs` → **键名提取**)。③**脱敏纪律在场**:`sed` 替换含 **`<REDACTED>`** 占位 ⇒ **值零回显成立**。④命中键名(零值)`POSTGRES_PASSWORD` / `AIRFLOW_ADMIN_PASSWORD`;**两键 = 已轮换的历史键** ⇒ 不只「值未落盘」,**残余面亦为零**。⑤**加固口径**:TC-06 §四序的 **③传输形态 / 属主面**本轮终局补齐(宿主 Mac + 指纹 + 通道);**作业锚(W13.1 生产图首跑)与暴露面结论不变**,**不重跑归因链**。⑥**整改挂账(不新开行)**:`.env` **明文在项目目录、agent 可直读** ⇒ 应改 **custodian / vault 分发**(同一实质的**根因面**,挂本行防双计;待 owner 批)。
+| `host:lan-ubuntu:telemetry-stop-1d`(别名 `host-stopreport:lan-ubuntu` / `telem-host-stale:lan-ubuntu` / `host-metric-stale:lan-ubuntu` / `hoststop:lan-ubuntu` / `hoststop:lan-ubuntu:2026-12-11` / `host-coverage-gap:lan-ubuntu-dark`) | **`2026-12-12T00:04Z` 窗** | **P1 维持,不降**(规则 11 **第八实例**——缺面 / 复用旧读数均不作降级裁定)。①**定性确认**:整机离线(**L2 不可达**),**非 exporter / 采集面故障** ⇒ 「采集面单面假设」**排除**,与既有「三面分离」判据同向。②**观察窗**:`23:33Z` 起 **8h**(最早不早于 `2026-12-12T07:33Z`),本批时点 `00:12Z` **仍在窗内** ⇒ 不关单、不降级。③禁:计时器到期关单 / 自行摘 `KNOWN_HOSTS` / 以 `scanNodeListen` `ok` 作恢复证据(超时假 ok,§14.3)。④带外检查(glkvm 画面 / 交换机端口 link)**待 owner 批**。
+| `defect:chdb-host-stale:lan-win`(别名 `host-silent:lan-win` / `host-stop-report:lan-win` / `host-metrics-missing-lan-win-glkvm`) | **`2026-12-12T00:04Z` 窗** | **P1 维持(§15.1 落定后首轮回写,级别不动)**。①同定性:整机离线(L2 不可达),**非 exporter 故障**。②**新增影响面(重要)**:**影响 `herdr-app` / 十项目会话面** ⇒ 影响面从「遥测缺一台」扩到「**会话 / 操作面降级**」;本行状态列自此**双面记账**(遥测面 + 会话面)。③8h 观察窗同上仍在窗内;零处置、不自治重启。④`hostsReporting=10` 的缺口集包含本机(12 − 2 = 10,同 §2 交叉断言)。
+
+**本批不刷末见 / 不重数(记账)**
+
+| 指纹 | 为何不动 | 下批口径 |
+| --- | --- | --- |
+| `policy:destructive-auto-approval` | 本轮**未报审批档位新读数**(链二只报作业形态与脱敏形)⇒ 不刷 | 若再现 `destructive × auto`:仍按「收紧档位 + 补 `exitCode`」两建议,**open · 待 owner 决策** |
+| `coverage:ssh-audit-tail-stale`(TC-02) | 本轮未给**尾条对时** ⇒ 盲窗 / 安静两形不可分 | 下轮必取尾条对时;差分 = 0 才可判「安静」 |
+| `tooling:nsm-flows:no-output`(TC-09) · `cloud:native-audit-not-wired`(TC-03) · DNS 三行 · `stale-config:10.10.10.0-24` · `ssh:setfacl:home-traversal` · `coverage:telemetry-attr-leg-silent:eve-traces` · `coverage:dns-aggregation-cap:100rows-5sample`(TC-12) | 本轮均未报读数 | 维持既有观察;DNS 7 天基线未建前**不得判「新面孔」** |
+
+### 16.2 新增两行(本节即生效;下批并入 §一 表)
+
+| 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `audit:ssh-audit-no-agent-identity` | **P2(归因能力轴,非攻击)** | **审计行要能答「谁干的」**:`ssh-audit` JSONL 字段集 = `ts` / `profile` / `target` / `user` / `level` / `reason` / `command` / `executed` / `approval` / `exitCode`,**无 agent 身份 / 会话字段** ⇒ 属主**只能定到「宿主 + agent 通道」**;同一宿主多 agent 并行时行为**结构性不可分摊** | ①**「有通道 ≠ 有身份」**:通道字段(`profile` / `target`)只能钉到主机与链路,**禁写到具体岗位 / agent** ②缺身份面 **不等于**「事件可疑」,也不等于「行为已清白」(规则 7:缺面只记未判) ③补字段是**契约变更**,须与既有「属主面」口径**同批切换**,禁一半新一半旧 ④**与 TC-02 / TC-09 / TC-12 三层禁互代**(那条条管时间轴 / 出口 / 截断,本条管**主体**) | 2026-12-12(本批) | 同 | **open(结构缺口,待 owner 批)** —— 处置建议:审计行补 `agent` 字段(并建议 `sessionId` / `runId` 以便跨面 join)⇒ **commander 自修改流程 + owner 批**,本面零执行;补前存量分析**一律按「宿主 + 通道」口径写** | [[ccoe-agent/patrol-2026-12-11T2349Z-threatman-p2-archive]] §四 |
+| `policy:readonly-face-rejects-netdiag` | **P2(工具面策略缺口)** | **只读闸门过窄会把诊断推到写面**:只读端把读语义诊断命令(`arping` / `brctl show` / `logread` / `rc`)判 `unclassified` **拒** ⇒ 同一排障**只能走 `wrt-rw` 写面执行** = **攻击面放大 + 审计分档失真** | ①拒 **不等于**误报:拒而不执行 = 零变更(防线生效);本条判的是**闸门粒度**(为何逼到写面),不是「拒错了」 ②与 `defect:cloud-audit-write-actions-classified-as-read` **同族不同错位**:那条错在**分类器**,本条错在**只读集边界** ③与 TC-05(`maint:netdiag-wrt`)**分管禁互消解**:TC-05 判行为,本条判闸门 ④修法**不是**放宽为黑名单/前缀兜底,而是**只读动作正向枚举**(规则 6) ⑤改 allowlist = **工具面改动**,需 owner 批 | 2026-12-12(本批) | 同 | **open(待 owner 批)** —— 处置建议:把读语义诊断动作收进**只读 allowlist**(正向列举、集外按最严归类);本面零执行。**风险实证**:本轮链一所在的 `wrt-rw` 写面因此承载了**全读语义**作业 | [[ccoe-agent/patrol-2026-12-11T2349Z-threatman-p2-archive]] §5.1 |
+
+### 16.3 规则 26 / 27 / 28(本节即生效;下批并入 §二 规则表)
+
+**规则 26 —— 缺键 ≠ 零值。** 聚合步读的键**不在落盘 schema 里**时,该读数**不是 0,是「没有读数」**:一律记 **`unknown` / 不可判**,并在输出面与「0」**措词可分**。报告只允写「**聚合读数 0,取数面未证(不可用字段)**」,**禁写「取数 0 行」**(及其同义变体)。理由:0 与「字段缺失」在数值上同形、在证据力上相反;混写等于**用字段缺失冒充面上干净**(同族:规则 2 / 22),并会让「工具契约偏离」永久伪装成「数据面正常」。**附带义务**:报 0 先做两件 —— ①**查键在不在 schema**(规则 4)②**取同轮直采面并列**(`chdb.ok` / `rows` / `hostsReporting`)**做交叉断言**;不一致即报。首个实例 = `tool:hunt-analysis-telemetry-schema-mismatch` 定案 A 分支(§16.1)。
+
+**规则 27 —— 归属分三层:主机 → 通道 → 身份。** 属主面结论必须标明落在那层:①**主机层**(源地址 / OUI / 密钥指纹)②**通道层**(哪个工具 / profile,`classifier` / `executed` 类字段)**③身份层**(哪个 agent / 会话)。三层的**证据源不同**,且**逐层收窄**:有①②**不代表**有③;缺③时只能写「**宿主 + 通道**」,**禁填岗位名**。理由:同宿主多 agent 并行 + 同一密钥同一通道时,通道面**天然饱和** —— 把「通道能对上」读成「岗位能定」,就是把缺面换算成结论(规则 7 同族);且这类错误**不可事后发现**(它产出的是看起来精确的指纹)。首个实例 = `audit:ssh-audit-no-agent-identity`(§16.2);正例 = 本轮链一/二能钉到**主机层**(宿主 Mac + 指纹 + 通道)。
+
+**规则 28 —— 因果方向先比时序,再谈意图。** 遇到「高危动作 ↔ 故障现象」同窗,固定三序:①**故障起点**(末样本 / 离网时点)②**处置动作窗**③才谈因果。①②顺序不指时,同一串命令既可是「**肇事链**」也可是「**排障链**」—— **单看命令无区分力,只有时序有**。理由:与规则 8(断言须带时点 + 面)同族,但错位不同 —— 规则 8 管「你的断言有没有时间面」,本条管「**两个时间面的先后有没有先算**」;先算时序能把「嫌疑」直接翻成「处置」,省一整轮归因(TC-06 旧账:归因放错序浪费一轮取证)。**附带义务**:时序证「谁先发生」,**不证「动机」**;时序反转成立时,仍要保留「命令面读/写语义」与「属主面」两题各自回答。首个实例 = `maint:netdiag-wrt` 本批(32h 时序反转:主机先掉线,后排障网关);同族先例 = 规则 24(归因四序,把那套四序放在**同一事件内部**;本条把时序校放在**两事件之间**)。
+
+### 16.4 待批 / 待钉(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `hunt_analysis` 字段契约对齐 + fail-loud `unknown` + 同轮交叉断言 | **待 owner 批** | commander 自修改流程 |
+| 2 | `wrt` 只读 allowlist 收读语义诊断命令 | **待 owner 批** | operator / commander |
+| 3 | `.env` 明文 → custodian / vault 分发(挂 `credread` 行) | **待 owner 批** | custodian + operator |
+| 4 | 审计行补 `agent` / `sessionId` / `runId` 字段 | **待 owner 批** | commander 自修改流程 |
+| 5 | 两机带外检查(glkvm 画面 / 交换机端口 link) | **待 owner 批** | owner / sysops |
+| 6 | **指印现次计数口径**(遥测计数行:派单「第 4 现」 vs 卡面「第 5 现」) | **待钉**(只影响复发率分母,不影响判级) | commander |
+| 7 | **术语待钉**:`.10` 在资产账 §7 #12 记作 `lan-mac`,派单称「宿主 Mac」—— 疑**同实体两名** | **待钉**(本面只留指针,不动他域正文) | commander / 资产账面 |
+| 8 | **卡面合表债**:§四~§十五 **六批增量**尚未并入 §一 表 / §二 规则表(页首末次更新停在 `2026-12-11`) | **建议 owner 批一次合表批** | 本面提出,commander 裁 |
+
+### 16.5 下批合并 TODO(记账,防丢)
+
+1. 把 §四 1 行 / §5.2 3 行 / §6.2 1 行 / §7.2 3 行 / §8.2 1 行 / §9.2 1 行 / §12.2 2 行 / **本节 16.2 2 行** 并入 §一 表。
+2. 把 §一 表五行(§16.1 列及者)末见回写为 `00:04Z 窗`;`host:lan-ubuntu:telemetry-stop-1d` 状态列补「整机离线定性确认 + 8h 窗在窗内」;`defect:chdb-host-stale:lan-win` 状态列补「**会话面影响**(herdr-app / 十项目)」双面记账;`credread` 行补「两键已轮换 + `.env` 明文整改挂账」。
+3. 把规则 16~19 / 21~25 与 **规则 26 / 27 / 28** 并入 §二 规则表,并重写页首「末次更新」行。
+4. **TC 号引用权**不变:卡行 + TC 双指针,**不把 TC 号写入指纹键位**(防与仓内 J 号串号)。
+5. **§15.1 落定项已生效**(`lan-win` 级列 P2 ➜ P1 回写),并表时**不得回退**。
+
+### 16.6 本批关联
+
+- 归档批页(本批证据面):[[ccoe-agent/patrol-2026-12-11T2349Z-threatman-p2-archive]](四件事逐条 + 措词表 + 整改挂账汇总)
+- 命中判例:[[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]]
+- 同族禁互代:[[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]](引擎级别采纳)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 ok 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]](整机不可达形)
+- 判例库索引(本批**未加行**):[[ccoe-agent/judgements/threat-cases/README]](TC-01~TC-12;下一空号 `TC-13`)
+- 首判依据页:[[ccoe-agent/patrol-2026-12-11T1651Z-threatman-p2-newfaces]] §6.2 #5
+- 前轮页:[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]] §十(台名已钉)· [[ccoe-agent/patrol-2026-12-11T2306Z-threatman-r1-p2-archive]]
+- 同族卡页(先问「这一行是谁写的」):[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](规则 16~19 母本;规则 26 / 27 为其**第三 / 第四错位**)
+- 金库分发终裁:[[ccoe-agent/adr/adr-0004-vault-three-pillars]] 第 5 条
+- 开发记录指针:[[ccoe-agent/devlog]]

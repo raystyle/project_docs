@@ -532,3 +532,14 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 
 - **级差裁定**:`defect:chdb-host-stale:lan-win` **P2 ➜ P1 维持、不回写**(原 P2 所挂的数据质量轴假设已被三面同向实测排除;与 `lan-ubuntu` 同根因同处置以避台账噪音)⇒ 卡面 §15.1 结掉 §14.4 #3;§14.5 合表 TODO 不变。
 - **TC-08 边界补条已钉**:「慢响应旁支的存活结论,须先证非工具面假 ok(恒定耗时 + ≥2 独立面交叉)方可转正」⇒ 入 [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] 边界补条节(卡面 §15.2 引用);**未改他档判据列**;§14.4 #2(修前不得以其 ok 作恢复证据)仍有效。
+
+### 2026-12-12 威胁巡检轮 P2 归档批(窗 `23:49Z`–`00:04Z` / CST 07:49–08:04;压针)
+
+- **轮次页(新建)**:[[ccoe-agent/patrol-2026-12-11T2349Z-threatman-p2-archive]](四件事:①遥测步计数缺陷定案 A 分支 ②两条 P2 命令链属主闭环 ③审计面缺 agent 身份字段 ④整改三单)。
+- **卡面(追加 §十六)**:[[ccoe-agent/threat-fingerprints]] —— 5 行回写 + **2 新行**(`audit:ssh-audit-no-agent-identity` 归因能力轴 · `policy:readonly-face-rejects-netdiag` 只读闸门过窄) + **规则 26 / 27 / 28**。
+- **① 遥测计数**:`runs.jsonl` 末行 `chdb.ok=true` / `chdb.rows=76` / `hostsReporting=10` 而 `telemetryCount=0` ⇒ **取数面健康、计数键恒 0**(落盘 schema 无 `count`)⇒ **A 分支定案**。措词写死:**只写「聚合读数 0,取数面未证(不可用字段)」,禁写「取数 0 行」**。修复三件(字段契约 / fail-loud `unknown` / 同轮交叉断言)待 owner 批。
+- **② 两链属主闭环**:源端 = 宿主 Mac `192.168.88.10`(Apple OUI)+ 密钥指纹 `o4LOUqN…` + `ssh_*` 通道 ⇒ **维持 P2 不升 P1、无非授权证据**。链一**时序反转**(`lan-ubuntu` 停报早于命令窗 ~32h + `wrt` uptime 72 天未重启 ⇒ 主机先掉线、后排障网关)· 链二**部署调试链**(`docker ps`/`logs` → 键名提取,`<REDACTED>` 脱敏在场,两键已轮换)。
+- **③ 结构性缺口**:`ssh-audit` JSONL 字段集**无 agent 身份 / 会话字段** ⇒ 属主只到「宿主 + 通道」,**定不到具体 agent**;建议工具面补 `agent` 字段(commander 自修改 + owner 批)。
+- **④ 整改挂账(待 owner 批,零执行)**:`wrt` 只读端拒诊断 ⇒ 排障走写面 · `.env` 明文改 custodian/vault 分发 · 两机带外检查需批。两机 **P1 维持**(`23:33Z` 起 8h 窗,**最早不早于 `07:33Z`**;`lan-win` 追加**会话面影响**:herdr-app / 十项目)。
+- **判例面**:零新增号(全部命中既有卡行 / TC-05 / TC-06),下一空号仍 `TC-13`;新增**待钉 2 项**(遥测计数行「第 4 现 vs 第 5 现」口径 · `.10` 在资产账记作 `lan-mac` 与「宿主 Mac」名实待钉)+ **合表债 1 项**(§四~§十五 六批未并入 §一 表,建议 owner 批一次合表批)。
+- **零值纪律**:全段只出键名 / 路径 / 资产标识 / 计数 / 时点 / **指纹前缀**,零值。
