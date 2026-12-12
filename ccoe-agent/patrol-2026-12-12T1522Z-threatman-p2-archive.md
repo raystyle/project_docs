@@ -192,3 +192,19 @@ tags: [patrol, threat, threatman, p2, telemetry, coverage, cloud-audit, fingerpr
 - **判例库索引(本批不加行;下一空号 `TC-19`)**:[[ccoe-agent/judgements/threat-cases/README]]
 - **ts 书写判据卡**:[[ccoe-agent/ts-writing-utc-z-card]](规则 5;与 TC-13 读数侧方向相反,禁互消解)
 - **开发记录指针**:[[ccoe-agent/devlog]](本页不复制正文,单一真源 = 本页)
+
+## 十一、终局收口指针(2026-12-12 `15:50Z` / CST `23:50`)—— **本页「本批不自行销项」的待钉项已结;本页正文不改**
+
+> **追加指针,不重写本页**(`status: archived` 保留为当轮快照);**裁定面以收口页为准**:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-closeout]]。本页 §一 禁用措词与逐条判据**一字未改**。
+
+| 本页待钉项 | 结法(证据已齐) | 落点 |
+| --- | --- | --- |
+| §六 #1 `47.112.201.254` 归属(本页 §三 #5 记「无先例,新面孔」) | **结:归因到 `192.168.88.99` = `glkvm`**(资产在册 + MAC `94:83:c4:e4:80:37` 双向吻合 + tsnet `100.64.0.14`),形态 = **云 P2P NAT 穿透 keepalive**;**不整体销项** ⇒ **P2 观察 + owner 确认项** | 指纹卡 **#37**;同机另两面 → 同形多目标并入 #37 / TCP 长连另立 **#38** |
+| §六 #3 轴2 源层(`43.161.248.154:2053` 的源是否 = `wrt`) | **结:源 = `192.168.88.2` = `wrt`** ⇒ 与卡 §31.1 #1 `egress:wrt:tc-hk-xray-2053` **完全同案**,**销项沿用** | 卡 §34.1 #2 |
+| §六 #7 两机本轮可达面实测 | **结:sysops 三视角**(`lan-pve` / `lan-linux` / `wrt`)= `ping` 100% 丢 + ARP `FAILED`/`INCOMPLETE` 无 `lladdr` + PVE 无对应客机 + **换 IP 假设证伪** ⇒ **整机不在网**,非服务层失联;**P1 维持** | 卡 §34.2 |
+| §三 #4 `flows.egress.192.168.88.10:21116` | **销项落定**:`tc-bj`(实例 `lhins-a4h9r36u`)rustdesk hbbs;tcops 实例 ID + DNSPod `raystyle.cn`(`recordId 2353913293` / `2353913294`)双证 ⇒ `egress:lan-mac:tc-bj-rustdesk-21116` **候选键转正** | 卡 §34.1 #1 |
+| §3.1 覆盖缺口(云审计家数四家 vs 三家) | **继续挂账**(第 6 次,**本轮无新增不一致实例**) | [[ccoe-agent/known-blind-windows]] **§十一** |
+| §六 #9 `egress:` 类段口径 | **部分结**:销项条目**可用**(两条已落定并列入 `egress:` 类段销项清单);`cloud` vs `coverage` 类段之争**仍未重组**(防抖,维持原状) | 卡 §34.5 #2 |
+| 资产面更正(§六 无此项,本轮新增) | **另立台账**:[[ccoe-agent/asset-conflict-register]](C-01 `lan-mac` 双址 · C-02 `lan-linux2` `.4` vs `.13` · C-04 `glkvm` 备用 `.172`)—— **只登记不覆写** | — |
+
+> **本页 §十(落地清单)不变**:本页仍为「当轮快照 + 判据面」;销项 / 归位 / 资产更正 / owner 决策**全部以收口页与指纹卡 §三十四为准**。

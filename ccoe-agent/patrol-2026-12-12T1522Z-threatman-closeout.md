@@ -149,3 +149,5 @@ tags: [patrol, threat, threatman, closeout, settlement, egress, stun, telemetry,
 - **资产 / 服务真源(只引用)**:[[ai-ccoe/inventory/network-ip]] · [[ai-ccoe/inventory/services]] · [[ai-ccoe/inventory/machines]] · [[herdr-ccoe/reference/asset-inventory]] · [[herdr-ccoe/tracking/tracking-tailnet-domains]] · [[herdr-ccoe/tracking/tracking-fleet-drift]] · [[herdr-ccoe/tracking/tracking-derp-single-point]]
 - **前序销项批**:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]] §2.2(`tc-hk` 轴先例) · 指纹卡 §31.1(`egress:wrt:tc-hk-xray-2053` 首立) · §31.4(`egress:` 类段)
 - **开发记录指针**:[[ccoe-agent/devlog]]
+
+> **【勘误 `2026-12-12T15:52Z`】**§七 边界 #4 中「`wired` RustDesk 口段」为**笔误**,应读作「**`tc-bj` RustDesk 口段(`21115-21119`)**」;语义与事实不变。
