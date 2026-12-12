@@ -611,3 +611,63 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 命中判例正文:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]]
 - 上批:§十三(窗 `07:48Z`–`08:03Z`)· §十二(W11 轮)
+
+## 十五、威胁巡检轮归档批(窗 `2026-12-12T09:14Z`→`09:29Z` / CST `12-12 17:14`–`17:29`;归档 `09:30Z`)—— **0 新立 / 3 同指纹对照 / 号位不变**
+
+> **本节为增量挂载点**(同 §五~§十四 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「威胁巡检 2026-12-12 17:14–17:29 CST 窗口 3 条 P2 观察项归档 + 对照已有判例」。P0 = 0 / P1 = 0 / P2 = 3(派单口径)。
+> **本面重校结果**:**3/3 全部命中既有判例正文 / 既有卡行** ⇒ **本批不新立档、不新占号**;**下一空号仍为 `TC-17`**(库口径 3:本库不自行占号)。
+> **编号口径(防串号,第六次)**:派单称「判例 **J-01 起**」⇒ **本库不接 J 号**(理由同 §8 / §十二 / §十三 / §十四;`J-06`~`J-08` 由 dev 面占用、`J-16` 已占、`J-17` 号位不一致 ⇒ 新 J 号从 `J-18` 起且待 owner 钉)。**J 号与 TC 号互不推定**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 15.1 三条 × 先例对照(派单描述形 → 规范键 → 判例 → 结论)
+
+| # | 派单形(原样保留) | 规范键 / 卡行 | 命中判例 | 有无先例 | 对照结论 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **`lan-ubuntu` 无指标样本**(`17:02` CST 后 / 停报 `26min`)+ `tailscale offline last seen 1h` + 旁证 `scanNodeListen 8015ms`(同日 `13:15` CST) | `host:lan-ubuntu:telemetry-stop-1d`(卡 **#8**,P1) | **TC-01**(整机不可达形)· **TC-08**(假 `ok` 边界补条)· **TC-16**(停报归因须实测可达) | **有(直接)** | **「新面孔」不采纳;P1 维持**(规则 11 **第十三实例**)。①停报现算至窗末 = **`48h13m05s`**(末样本起)/ **`47h56m30s`**(离网起),两口径分开引用。②**TTL 到期面兑现**:`ops.metrics_host` 48h TTL 到期点 `2026-12-12T09:15:55Z`,**先于窗末 `13m05s` 已过** ⇒ 最后遥测证据**已不可回看**(取证面),**仍不构成降级 / 结案理由**。③**旁证双重作废**:`8015ms` 与 §24.4 补记 A 已档读数(`05:15:40Z` / `8015` / `8019`)**时点取值逐值相同 = 同一读数复述**;且假 `ok` 已坐实(常量带 `8011`–`8019`,6 例 / 5 取值);`target` / `profile` 未标 ⇒ 规则 29 下对目标**零信息**。④**两处口径不自洽待钉**(「17:02 / 26min」vs 末样本差 ≈48h;`last seen 1h` vs `LastSeen 2026-12-10T09:32:30.52Z`)—— 不改判级 |
+| 2 | **云审计链路仅覆盖云岗本地落地 JSONL**;三云原生(`ActionTrail` / `CloudAudit` / CF `Audit Log`)未接入;「**0 写动作**」只证本地链 | `cloud:native-audit-not-wired`(卡 **#10**,P2 待升级) | **TC-03**(无记录 ≠ 无动作);禁互代 **TC-09**(盲面 ≠ 无外传)· **TC-02**(尾条对时) | **有(直接)** | **口径裁定采纳、级别不变**。①「0 写动作」作用域 = **本地落地链**,**禁外推**云控制面;②**指定措辞 = 「有限覆盖 / 无落地记录 / 不可判」**,**禁写「云侧无动作 / 无新凭据 / 未放安全组」**;③盲面已在册 [[ccoe-agent/known-blind-windows]] **BW-01~03**(均 open,未接线),本批**只更新核验时点、不新开条目**;④**家数 / API 名单仍待钉**(本轮三云;**禁据数量判覆盖面**);接线待 owner 批 |
+| 3 | **6 条 `destructive` × `approval=auto` 直接执行**(`docker pull ollama` / `pkill` / `mv /tmp` / `kill` / `cp -l` / `rm -rf /tmp/kch9f2a*`),目标全在本机 `tmp` / `llama` 路径,无回连 / 无凭据 / 无持久化 | `policy:destructive-auto-approval`(卡 **#19**,P2 **open**)+ 自撤销边界补条 | **TC-05**(诊断类边界,「三无」**禁套用**)· **TC-06**(归因四序)· **TC-11 / 规则 25**(执行三态);`TC-17` 立判建议**仍待裁** | **有(直接 + 同事件簇)** | **P2 维持;同事件簇复述,实例计数不变(第 4 实例)**。①事件窗 `06:35Z`–`07:29Z` 与卡 **§26.1 #19** 已档事件**同窗同战役**(`docker pull` 启动 `06:35:58Z` → `pkill` 撤销 `06:53:14Z`;§28.1 部署窗止点 `07:29Z`)⇒ **只入原行、命令面并集扩大,不新开行 / 不新增计数**。②**归因不重跑**:该战役已 **§9.2 四序全绿闭案**;身份层仍缺(#28)⇒ 只写「主机 + 通道」,**禁填岗位名**。③**良性接受但不消解治理轴**:`destructive` 落 `auto` 的缺口本体 **仍 open**,不因后果轻而闭。④**边界五条**:禁套「三无」· `executed=true` 无 `exitCode` ⇒ **态②**,禁写「已执行成功 / 已零变更」·「无回连」在 TC-09 盲面下只按派单口径 ·「无持久化」未给反面证据面 ⇒ 不作清白 · 收紧 `auto` 属工具面 |
+
+### 15.2 别名 / 键形归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本批派单形 | 归位依据 |
+| --- | --- | --- |
+| `host:lan-ubuntu:telemetry-stop-1d` | 无键形(仅描述:「无指标样本 / `last seen 1h` / `8015ms` 旁证」) | **无可归档别名**;后续若 threatman 落出键形,按规则 20 归位(类段写性质、**不嵌时间戳 / 窗口 / 计数**),**不新开行** |
+| `cloud:native-audit-not-wired` | 同上(描述形) | 同上 |
+| `policy:destructive-auto-approval` | 同上(命令枚举形) | 同上;**不把命令名写进键位**(会一命令一键 ⇒ 去重面结构上不命中) |
+
+> **键形漂移提醒**:三条均为**描述形、无键形** ⇒ 去重面对拍不可做;派单**未给 `recorded` / `suppressed`** ⇒ 本面**不代读去重态**(卡 §13.3 附注条)。
+
+### 15.3 本批不归档项(记账)
+
+| 项 | 处置 |
+| --- | --- |
+| **24h 指纹去重压制 1 条**(已知,续观) | **不入判例面、不入判级**;去重压制 = 台账行为,不是新发现 |
+| **未定属主观察项**:`192.168.88.10 → 62.234.186.128:22` 主动连出(形态疑管理通道) | **只挂指针、不定级**;主机层已钉 = `lan-mac`(§17.2),通道层 / 身份层缺(规则 27);**flows 基线比对前不可判**(TC-09);下轮取 flows 面 + 属主认领后再定 |
+
+### 15.4 立新判建议(交 commander 裁定;本库不自行占号)
+
+| # | 项 | 建议 | 理由 |
+| --- | --- | --- | --- |
+| 1 | **`TC-17`**(#19 判例正文 + 自撤销边界补条) | **建议加强、仍不占号** | 卡 #19 已有行但**判据正文未立**;**本轮第 4 实例的命令面扩到 6 条并集**(除自撤销型外新增清理动作组)⇒ 判据成熟度与边界齐备度均再增;**失败机制与 TC-05 / TC-11 / TC-06 正交**(合 §7.2 分例口径),仍待 commander 派单 |
+| 2 | `scanNodeListen` 假 `ok` / fail-silent 族是否立判 | **不建议新立** | 已由 **TC-08 边界补条 + TC-16 + 卡 #32 + 候选规则 31** 完整覆盖;新证据只是**同一读数复述**(不增判据) |
+| 3 | 「有限覆盖」措辞是否立判 | **不建议** | 判据已被 **TC-03 + 卡 #10 + BW 台账**覆盖(纯口径确认,无新失败机制) |
+
+### 15.5 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `lan-ubuntu` 「17:02 CST / 26min」与 `tailscale last seen 1h` **两处口径不自洽** | **待钉**(不影响 P1) | threatman / sysops |
+| 2 | 云原生审计 **API 名单 / 家数** + **接线排期** | **待钉 + 待 owner 批** | threatman / operator / owner |
+| 3 | **`auto` 收紧 + `exitCode` 落盘**(#19) | **open · 待 owner 决策** | commander 自修改流程 + owner |
+| 4 | **`TC-17` 立判** | **仍待裁**(建议加强) | commander 派单 |
+| 5 | `192.168.88.10 → 62.234.186.128:22` **属主认领 + flows 基线比对** | **待补**(下轮) | threatman / operator |
+
+### 15.6 本节关联
+
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0914Z-threatman-p2-archive]]
+- 命中判例正文:[[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§三十**
+- 台账:[[ccoe-agent/known-blind-windows]] **§八**(BW-01~03 核验时点)
+- 上批:§十四(窗 `08:17Z`–`08:32Z`)· §十三(窗 `07:48Z`–`08:03Z`)· §十二(W11 轮)
