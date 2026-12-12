@@ -172,3 +172,6 @@ tags: [patrol, threat, threatman, devlog, p2, hoststop, telemetry, coverage, cco
 - 直接前序页:[[ccoe-agent/patrol-2026-12-12T0333Z-threatman-offline-rootcause]](根因定案)· [[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]] §七(sysops 实测前序)
 - J 号面:[[ccoe-agent/judgements/README]](J-15 **vault 面无档**,真源在仓内正文面)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+
+> **【字符自校 `2026-12-12T04:19Z`】**§六 落地清单 **#5** 的「syyops / owner 面」为笔误,正确读法 = **「sysops / owner 面」**。**语义不受影响,不作事实更改**;本页其余内容不变。
