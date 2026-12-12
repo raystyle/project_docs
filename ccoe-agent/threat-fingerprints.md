@@ -942,3 +942,156 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]]
 - 同窗既有读数对照面:§8.1 · §14.1 / §15.1(两机离线)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 十九、合表批 + 裁定落钉批(2026-12-12;commander 批;归档 `2026-12-12T00:52Z` / CST `08:52`)—— **§四~§十八 增量一次收口**
+
+> **本批四件事**:①**合表**:§四~§十八 挂在增量节里的 **15 条指纹行** + **规则 16~28** 一次并入主表 / 规则表;②**钉子入表**:**规则 29** 全文落号、**类段表(类表)首建**(§19.3);③**新增一行** `misjudge:receipt-target-mismatch`(判例 **TC-14**,与 TC-13 双向互指);④**结掉 §18.2 / §18.4 #1 #2**。
+> **真源声明(重要)**:自本批起 —— **现行主表 = §19.1**、**现行规则表 = §19.2**;**§一 指纹行表 / §二 规则表 = 历史基线**(字段一字未改、保留作沿革证据,**不再增量**)。引用 / 对拍一律以本批为准(同 §6.6.6 / §14.1 / §17 的覆盖法)。
+> **末次更新(页首替代行)**:`2026-12-12 · 合表批 —— 主表 31 行 / 规则 1~29 合订 / 类段表 16 类(含新类 misjudge)/ 新增 TC-14 行;规则 29 落号;§一·§二 转历史基线`。
+> **为何页首未就地回填**:本页单文件已超 100KB,而写面只支持**整篇覆盖**;**卡内 §十 已定「不走整页重写,避免长表搬运出错」** ⇒ 本批采**追加式覆盖**;页首行待下批整页重写时回填(本行即现行口径)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 19.1 主表(合表后现行;**31 行** = §一 14 行 + 增量节 15 行 + 本批 2 行)
+
+| # | 指纹(规范键;别名摘要) | 级 | 一句话判据(短) | 末见 | 状态(简) | 明细 / 判例 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `coverage:telemetry-host-gap:glkvm` | P2 | 先证期望集再比差;计数差不作缺口证据 | 2026-12-11 定案批 | 根因已定(期望集错配),修复待 owner 批;缺口归属 = `KNOWN_HOSTS` 12 vs 上报 11 ⇒ **仅 lan-ubuntu 一台**(闭合批时点) | §一 |
+| 2 | `coverage:cloud-audit-tail-stale` | P2 | 先问写入者形态;事件驱动文件空档合法 | 2026-12-11 定案批 | **closed**(误报,threatman 已撤回) | §一 |
+| 3 | `ssh:cred-materialized-in-cmdline:registry-basic-auth` | P2 | 命令串现凭据键名形 = 已 materialize 到命令行面 | 2026-12-11 定案批 | **open**(处置待 owner 批) | §一 · 规则 1 |
+| 4 | `credread:vuln-db-env-compose`(alias 见 §6.6.2) | **P3** | 读凭据先分读取面 / 外传面 | `00:04Z` 窗 | P3 维持,零动作、**轮换不需要**(两键已轮换);同簇第 9 现;`.env` 明文整改挂账 | §16.1 · **TC-06** |
+| 5 | `audit:sandbox-fs-write-not-merged` | **P1 观察项** | 副本 vs 主文件**条目级差集** > 0 ⇒ 未回灌主链 | 2026-12-11 定案批 | 根因已定,修复待 owner 批 | §一 |
+| 6 | `tool:hunt-analysis-telemetry-schema-mismatch`(alias `tooling:hunt-analysis:telemetryCount=0` · `dataplane:hunt-analysis-telemetry-zero`) | P2 | 聚合读键不在落盘 schema ⇒ 恒 0 且**非真空 0** | `00:04Z` 窗 | P2 维持;定案 = **工具契约偏离**;现次**第 5 现**(§17.1);禁写「取数 0 行」 | §16.1 · 规则 26 |
+| 7 | `defect:cloud-audit-write-actions-classified-as-read` | P2 | 读/写分类只认**正向枚举**,集外按写计 | 2026-12-11 修复落地 | **closed / fixed** | §一 · 规则 6 |
+| 8 | `host:lan-ubuntu:telemetry-stop-1d`(alias 六个,见 §14.1) | **P1** | 三面分开归属再判形态(采集 / 可达 / 虚拟化) | `23:33Z` 核实窗 + `00:04Z` 窗 | P1 维持(规则 11 **第八实例**);**整机离线定性确认**;8h 观察窗自 `23:33Z`;零处置 | §14.1 / §16.1 · **TC-01** |
+| 9 | `tooling:nsm-flows:no-output`(alias `dataplane:nsm.flows:no-output` · `nsm.flows:no-rows`) | P2 | 源声明 ≠ 取数面(三层判别) | `23:33Z` 窗 | 待升级观察项(**第 6 现**);禁写「无外传 / 无横向」;接线待 owner 批 | §13.1 · **TC-09** |
+| 10 | `cloud:native-audit-not-wired` | P2 | 审计面要分层(工具调用面 ≠ 云原生面) | R1 `2306Z` 批 | 待升级观察项;**「四云」API 名单待钉**;接线待 owner 排期 | §12.1 · **TC-03** |
+| 11 | `dns:192.168.88.12-13:unattributed-src` | P2 | 未归因 ≠ 可疑(归因缺面) | T1303Z 轮 | 待升级观察项(属主未钉) | §一 · 规则 7 |
+| 12 | `dns-egress:192.168.88.10:mcp-saas`(alias `dns-newface:mcp-vendor-endpoints:192.168.88.10`) | P2 观察项 | 外部域出站先分「在册 / 不在册」 | R1 `2306Z` 批 | 观察项维持;主机层三绑定已结(§17.2:`.10` = `lan-mac`);域清单并集 5 枚;7 天基线未建前**禁判新面孔** | §12.1 · **TC-10** |
+| 13 | `cov:ssh-audit-quiet:window` | P2 观察项 | 窗口静默先分两形(合法安静 / 覆盖缺口) | T1206Z 轮 | 观察项;须先补尾条对时 + 调用面才可写「安静」 | §一 · 规则 10 |
+| 14 | `cov:patrol-round-gap:13:03Z-14:41Z` | **P3 观察项** | 归档 0 页先分三形(未派 / 已派未落 / 未归档) | 2026-12-11 闭卡 | **closed**(定论 = 已派已跑、未归档;归档节奏滞后属结构性常态) | §一 · 规则 15 |
+| 15 | `audit:ssh-audit-probe-unwired:face-stall` | **P1 误报 → closed** | 判「写入面死」前先问**探针自己写不写账** | T1529Z 轮 | **closed**(误报已撤回;采集链完好) | §四 · 规则 16 |
+| 16 | `ssh:setfacl:home-traversal` | P2 观察项 | 授权面改写先分三题(执行 / 语义 / 后续) | T1622Z 轮 | 观察项(未执行,零变更) | §5.2 |
+| 17 | `dns:high-entropy-label:baseline-pending` | P2 观察项 | 高熵标签先分三形(CDN / DGA·C2 / 临时校验) | T1622Z 轮 | 观察项(7 天基线待建,不结案) | §5.2 |
+| 18 | `defect:ssh-audit-test-writes-real-ledger` | P2 | **测试不许写真实账**;先问这一行是谁写的 | 修复 `c3cd7ba` | **closed / fixed**;存量 **492 条**假档案删除待 owner 批(数据红线) | §9.1 · **TC-07** |
+| 19 | `policy:destructive-auto-approval` | P2 | 审批档位须与动作破坏性挂钩;`exitCode` 缺失 = 成功性不可判 | T2140Z 档(本批未刷) | **open · 待 owner 决策**(`auto` 是否收紧);与 `credread` 行**双轴分管** | §9.1 / §10.1 |
+| 20 | `stale-config:10.10.10.0-24`(alias `lateral-probe:10.10.10.0-24`) | P2 观察项 | 残留路由广告会自造「横向」外观 | T1718Z 后专查 | 观察项(非活跃横向);清理**两单**待 owner 日窗批 | §6.6.8 |
+| 21 | `coverage:ssh-audit-tail-stale` | P2 | 审计 JSONL **先做尾条对时**;落后 ⇒ 盲窗 | T1904Z 轮 | **open**(数据面能力);闭合 = 尾条跟上 + 有调用有落账 + 差集 0 | §7.2 · **TC-02** |
+| 22 | `policy:autograde-needs-review` | P2 | 引擎自动判级**先过两校**(范围 / 护栏拒绝) | R1 `2306Z` 批 | P2 维持;`day-scope` **窗口切分**待批(引擎侧) | §10.1 · **TC-04** |
+| 23 | `maint:netdiag-wrt` | P2 留观 | 诊断类 `destructive` 先看**三无** + 同线索 | `00:04Z` 窗 | P2 留观;属主面终局 = 主机层 **`lan-mac`**(`.10`);**32h 时序反转** | §16.1 · **TC-05** |
+| 24 | `defect:chdb-host-stale:lan-win`(alias `host-silent:lan-win` · `host-stop-report:lan-win` · `host-metrics-missing-lan-win-glkvm`) | **P1** | 样本时戳与节点态矛盾先分两头 | `23:33Z` 核实窗 + `00:04Z` 窗 | **P1 维持**(§15.1 落定,**不得回退**);**会话面影响**双面记账;假 `ok` 旁证已撤回 | §14.1 / §15.1 · **TC-08** |
+| 25 | `coverage:telemetry-attr-leg-silent:eve-traces` | P2 观察项 | 归因腿静默会自造错误假设 | 2026-12-11 归因翻案批 | **open**(待 operator 面排期 / 待批) | §9.2 |
+| 26 | `ssh:dryrun:nmap-top20` | **非事件 · P2 基线** | 执行面先分**三态**(未执行 / 无 `exitCode` / 有 `exitCode`) | R1 `2306Z` 批 | 台账基线(零处置) | §12.2 · **TC-11** |
+| 27 | `coverage:dns-aggregation-cap:100rows-5sample` | P2 | **采样上限 = 判定作用域边界** | R1 `2306Z` 批 | **open**(能力债;阻断 TC-10 频次闸) | §12.2 · **TC-12** |
+| 28 | `audit:ssh-audit-no-agent-identity` | P2 | 审计行要能答「谁干的」 | `00:04Z` 窗 | **open**(结构缺口,待 owner 批) | §16.2 · 规则 27 |
+| 29 | `policy:readonly-face-rejects-netdiag` | P2 | 只读闸门过窄会把诊断推到写面 | `00:04Z` 窗 | **open**(待 owner 批) | §16.2 |
+| 30 | `misjudge:audit-ts-utc-as-cst`(alias `false-night-p1:audit-ts-utc` · `ts-caliber:audit-ts-utc`) | **P1 误报 → closed** | 审计 `ts` 是 UTC;判深夜前必须 +8;报头写 CST | 2026-12-12 巡检轮 | **closed**;修复 gate 4/4 | §18.1 · **TC-13** |
+| 31 | `misjudge:receipt-target-mismatch`(alias `receipt:target-mismatch` · `attrib:receipt-target-mismatch`) | 误报(已纠正)+ **口径常驻** | 引用连通性回执先核 `target` 三件 | 2026-12-12 巡检轮 | 判据**即生效**(规则 29);事件面 **closed** | §18.2 + 本节 · **TC-14** |
+
+### 19.2 规则表(合订 **1~29**;全文位置 + 首例)
+
+| # | 规则(一句话) | 首例 / 判例 | 全文 |
+| --- | --- | --- | --- |
+| 1 | 命令行禁拼凭据(`sops exec-env` 使用面终裁) | registry basic auth 行 | §二.1 |
+| 2 | 空 ≠ 干净 | 遥测面母本 | §二.2 |
+| 3 | **差集判据 > 存在性 / 计数差** | glkvm 缺口行 | §二.3 |
+| 4 | 见 0 先查字段 | 遥测计数行 | §二.4(含 19:09 / 13:10 两扩展) |
+| 5 | **ts 书写**:差整 8h 先怀疑 CST 墙钟被加 `Z` | [[ccoe-agent/ts-writing-utc-z-card]] | §二.5 |
+| 6 | 枚举给白名单,不给黑名单 | 读写分类器修复 | §二.6 |
+| 7 | 归因缺面 ≠ 可疑 | `dns:…:unattributed-src` | §二.7 |
+| 8 | 存活性 / 干净性断言**必须带时点 + 面** | 普适 | §二.8 |
+| 9 | 时长量**一律现算** | lan-ubuntu 行 | §二.9 |
+| 10 | 「窗内 0 条」先分安静与缺面 | `cov:ssh-audit-quiet:window` | §二.10 |
+| 11 | 分级靠「面凑齐了没」;缺面不升不降(**反向不适用**) | 主机行七实例 | §二.11 |
+| 12 | 「不在册」与「已登记」只证登记状态 | TC-10 | §二.12 |
+| 13 | 同 MAC 复用 ≠ 可达备路;缓存条目 ≠ 存活 | lan-ubuntu 行 | §二.13 |
+| 14 | 读凭据先分读取面 / 外传面;两键形同实质**禁双记** | TC-06 | §二.14 |
+| 15 | 归档 0 页先分三形 | `cov:patrol-round-gap` | §二.15 |
+| 16 | 采集链活性探针**必须走带审计写入的通道** | TC-02 / 探针行 | §四 |
+| 17 | 同窗同形命令簇先认**作业形态** | `credread` 行 | §5.3 |
+| 18 | 基线被污染时**先验基线再判链路** | TC-07 | §5.3 |
+| 19 | 「零条」先问「**这个面会不会写**」 | `ssh_exec` 面 | §6.3 |
+| 20 | 跨台账指纹**必须单一规范键形**;类段写性质不写外观 | `credread` 拆分 | §6.6.4 + §6.6.8 补条 |
+| 21 | 引擎自动判级**须人工过两校** | TC-04 | §7.3 |
+| 22 | 「干净」只能写在**已接线**的面上 | 第 1 轮口径 | §7.3 |
+| 23 | 「窗口」与「引擎级别」**不得混用** | TC-04 | §8.3 |
+| 24 | 归因先查**作业锚** → 运行形态 → 传输形态 → 属主 | TC-06 | §9.3 |
+| 25 | 高危命令先问「**执行到哪一态**」 | TC-11 | §12.4 |
+| 26 | **缺键 ≠ 零值**(read 不到键 ⇒ `unknown` / 不可判) | 遥测计数行 | §16.3 |
+| 27 | 归属分三层:**主机 → 通道 → 身份** | `audit:…no-agent-identity` | §16.3 |
+| 28 | 因果方向**先比时序**,再谈意图 | `maint:netdiag-wrt`(32h 反转) | §16.3 |
+| **29** | **引用连通性回执前必须核对 `target`**(本节全文下文) | **TC-14** | **本节** |
+
+#### 规则 29 全文(2026-12-12 commander 钉;即生效)
+
+**规则 29 —— 引用连通性回执前必须核对 `target`。** 任何**连通性回执**(`scanNodeListen` / `ping` / `nc` / `ssh` 探活类)在**转正为「目标主机在线」的旁证**之前,必须逐项核对**三件**:①**`target` 主机**(IP / 主机名)②**`profile` / 通道** ③**时点**;**禁凭「`ok`」推断「目标主机在线」** —— `ok` **只对该回执自己的 `target` 成立**。若 `target` ≠ 结论主体 ⇒ 该回执对目标机是**零信息**(既不证在线、**也不证离线**),只能记「未取到」。
+
+- **理由**:与规则 8(断言须带时点 + 面)、规则 27(归属三层)同根,错位 = **「`ok` 是给谁的」** —— 回执主体错配会产出**看起来有证据的假阳性**,并把真因压掉(本批实例:把离线机 `lan-win` 报成在线,并将 P1 真因延迟一轮)。
+- **与「假 `ok`」分工(禁互代)**:§14.3 / **TC-08 边界补条**管「`ok` 是不是**超时被吞**」(恒定 8s 级耗时);本条规定「`ok` 是不是**对着你要的机**给的」;**修一条不抵另一条**。
+- **附带义务**:回执面应在**回执体**内携 `target` / `profile`(否则本条**无法执行**);不得只写在调用参数里(调用方可传错)。
+- **首个实例 / 判例**:**TC-14** [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]]。
+
+### 19.3 类段表(类表;**本节首建**;档案侧维护,按需长)
+
+> **写法纪律(规则 20 补条)**:类段写**判定性质**,**禁写外观**(“外观像什么”不入类段);键形恒为 `类:主体`,**无时间戳 / 无窗次 / 无日期**。
+> **用法**:新指纹入行前先定类段 —— 类段错 = 同一实质在不同判读下裂成两类(会污染复发率与分母)。
+
+| 类段 | 性质(写的是) | 在册键 / 例 | 判例 |
+| --- | --- | --- | --- |
+| `coverage` | **覆盖能力**(面未接 / 截断 / 盲窗 / 缺口集) | `telemetry-host-gap:glkvm` · `ssh-audit-tail-stale` · `dns-aggregation-cap:…` · `telemetry-attr-leg-silent:…` | TC-02 / TC-09 / TC-12 |
+| `cloud` | **云面接线状态** | `native-audit-not-wired` | TC-03 |
+| `defect` | **工程缺陷**(非攻击轴) | `chdb-host-stale:lan-win` · `ssh-audit-test-writes-real-ledger` · `cloud-audit-write-actions-classified-as-read` | TC-07 / TC-08 |
+| `policy` | **策略 / 审批档位 / 闸门粒度** | `destructive-auto-approval` · `autograde-needs-review` · `readonly-face-rejects-netdiag` | TC-04 / TC-05 |
+| `credread` | **凭据读取面**(读取面 / 外传面) | `vuln-db-env-compose` | TC-06 |
+| `host` | **主机面**(停报 / 可达 / 半活) | `lan-ubuntu:telemetry-stop-1d` | TC-01 / TC-08 |
+| `audit` | **审计面**(写入链 / 字段契约 / 探针接线) | `ssh-audit-probe-unwired:face-stall` · `ssh-audit-no-agent-identity` · `sandbox-fs-write-not-merged` | TC-02 / TC-07 |
+| `ssh` | **SSH 通道面**(执行态 / 命令形 / 授权改写) | `dryrun:nmap-top20` · `setfacl:home-traversal` · `cred-materialized-in-cmdline:registry-basic-auth` | TC-11 |
+| `dns` | **DNS 行为面**(归属 / 基线) | `192.168.88.12-13:unattributed-src` · `high-entropy-label:baseline-pending` | — |
+| `dns-egress` | **外部域出站** | `192.168.88.10:mcp-saas` | TC-10 |
+| `maint` | **维护 / 诊断动作** | `netdiag-wrt` | TC-05 |
+| `attrib` | **归因方法论** | `ssh-audit-destructive-credkeys` | TC-06 |
+| `stale-config` | **残留配置**(自造外观,非活跃行为) | `10.10.10.0-24` | —(§6.6.8 专查) |
+| `tool` / `tooling` | **工具面缺陷 / 取数面**(同族两写法,**互为别名**) | `hunt-analysis-telemetry-schema-mismatch` · `nsm-flows:no-output` | TC-09 |
+| **`misjudge`** | **判读口径错(误报源)** —— **2026-12-12 本批入表** | `audit-ts-utc-as-cst` · `receipt-target-mismatch` | **TC-13 / TC-14** |
+| (不合规 / 别名类段) | **只作别名,不入类表** | `cov` · `cov-flows-empty` · `dataplane` · `toolgap` · `hoststop` · `telem-host-stale` · `dns-newface` · `cred-read-cluster` · `lateral-probe` · `receipt` · `false-night-p1` · `ts-caliber` | 按规则 20 归位 |
+
+### 19.4 待批 / 待钉汇总(收口 §5.4 / §8.4 / §10.3 / §12.5 / §13.4 / §16.4 / §18.4;本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `auto` 审批是否收紧 + `exitCode` 落盘 | **open · 待 owner 决策** | commander 自修改流程 + owner |
+| 2 | `hunt_analysis` `day-scope` 窗口切分 + 不因 verdict 加轮 | open(待批) | 引擎侧 ⇒ commander / operator |
+| 3 | `nsm.flows` 出口接线 + **行数分母** | open(待批) | operator / debugman ⇒ owner |
+| 4 | `lan-ubuntu` 资产核销 / tailnet key 吊销 / IP 漂移三选一 + `KNOWN_HOSTS` 摘除 | 待 owner 人面(**禁自行摘**) | owner |
+| 5 | 存量 **492 条**假档案删除 | 待 owner 批(**数据红线**) | owner |
+| 6 | 「四云」API 名单 | 待钉 | threatman / operator |
+| 7 | DNS 聚合输出面(截断标志 / 总数 / 样本规则) | 待补 | operator / debugman |
+| 8 | `exitCode` 是否结构性缺失(三态判别前置) | 待补 | operator |
+| 9 | 审计行补 `agent` / `sessionId` / `runId` | 待 owner 批 | commander 自修改流程 |
+| 10 | `wrt` 只读 allowlist 收**读语义诊断命令** | 待 owner 批 | operator / commander |
+| 11 | `.env` 明文 → custodian / vault 分发 | 待 owner 批 | custodian + operator |
+| 12 | 两机带外检查(glkvm 画面 / 交换机端口 link) | 待 owner 批 | owner / sysops |
+| 13 | 遥测归因腿(`eve_traces`)接线 | 待 commander → operator | operator |
+| 14 | **回执体补 `target` / `profile` 字段**(规则 29 的执行前提) | **新增 · 待 owner 批** | sysops / operator |
+| 15 | `lan-mac` 资产账地址字段更新(§17.2 注记) | 待批(只注记) | 资产账面 |
+| 16 | **页首「末次更新」回填 + 整页重写**(本批改采追加式) | **待下批**(本批无此项能力) | 档案侧 |
+
+### 19.5 边界(本批自约束)
+
+1. **本节不改任何判据列**;**只搬「行 + 级 + 末见 + 状态简写」** —— 长证据 / 补记 / 事实链仍留原节(§四~§十八 = **证据面**,本节 = **索引面**)。
+2. **搬错以原节为准**:本节任何单元格与增量节不一致时,**以增量节原文为真源**,下批修正本节(防「索引反向污染证据」)。
+3. **§一 / §二 一字未改**:作历史基线保留;后续**一律向 §19.1 / §19.2 增量**,不再双写。
+4. **不新增事件计数**;**不占新号**(下一空号 `TC-15`,须 commander 派单)。
+5. **类表只登「性质类」**;外观类段永不入表(规则 20 补条),防同一实质裂类。
+6. 零值纪律不变:只出键名 / 路径 / 资产标识 / 计数 / 时点。
+
+### 19.6 本批关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](规则 29 首例)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](§补记:判据抽出成例)
+- 判例库索引:[[ccoe-agent/judgements/threat-cases/README]] **§七**(TC-14 行 + 双例互指 + §6.4 结办)
+- 同族错位对照(禁互代):TC-08 边界补条(假 `ok`)· 规则 8(时点 + 面)· 规则 27(归属三层)
+- ts 书写侧判据卡(TC-13 互补):[[ccoe-agent/ts-writing-utc-z-card]]
+- 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]]
+- 上游落档页:§四~§十八 各节 · [[ccoe-agent/patrol-2026-12-11T2349Z-threatman-p2-archive]] · [[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]]
+- 开发记录指针:[[ccoe-agent/devlog]]
+
+- **[计数更正 `2026-12-12T00:43Z`,本批自校]** §19.0 末次更新行写的「类段表 16 类」应读作:**§19.3 表共 16 行 = 15 个性质类段 + 1 个「不合规 / 别名类段」行**(其中 `tool` / `tooling` 同行两写法)⇒ **类段数 = 15**,含新类 `misjudge`。本节其余计数(主表 **31 行**、规则 **1~29**)已核无误。
