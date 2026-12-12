@@ -2257,3 +2257,69 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 台账:[[ccoe-agent/known-blind-windows]] **§十一**(本批核验回写;家数第 6 次)
 - 判例索引(本批**未加行**;下一空号仍 `TC-19`):[[ccoe-agent/judgements/threat-cases/README]]
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 三十五、#11 卡行推进批(sysops 只读取证回执 / 归档 `2026-12-12T17:06Z` = CST `2026-12-13 01:06`)—— **0 新行 / 0 新判例 / #11 半闭环(`.12` 闭环 · `.13` 维持 P2)**
+
+> **本节为增量挂载点**(同 §五~§三十四 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入主表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「`#11` 卡行推进 + C-02 定案落档」工单。sysops 已完**只读取证**,证据面齐 ⇒ 本节对 `#11` 行(`dns:192.168.88.12-13:unattributed-src`)**作状态覆盖**(主表原文不改,合表时并入)。
+> **裁定一句话**:**一行卡行拆两半** —— `.12` 侧**正向归因成立 ⇒ `attributed-benign` 闭环归档**;`.13` 侧**属主仍未钉 ⇒ P2 观察维持**,改为「凭据阻塞」。**禁据同窗同域把 `.13` 并入 `.12`**(规则 27,仍是本行硬边界)。
+> **号位**:本节**不占号** ⇒ **下一空号仍为 `TC-19`**(库口径 3)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**;凭据面只记**有无**(本批 = 无),零值。
+
+### 35.1 卡行 `#11`(`dns:192.168.88.12-13:unattributed-src`)本批推进
+
+| 项 | 内容 |
+| --- | --- |
+| 规范键 | `dns:192.168.88.12-13:unattributed-src`(卡 **#11**;别名 `dns-egress:192.168.88.12-13:api.deepseek.com` · 本轮派单形 `dns.egress.192.168.88.12-13:llm-api`) |
+| 首见 → 末见 | `T1109Z` 轮(2026-12-11)· 本轮 `2026-12-13 01:06` CST |
+| 级 | **`.12` 侧 → `attributed-benign`(在册 provider 出站)· 闭环归档**;**`.13` 侧 → P2 待升级观察项维持** |
+| 判例 | **TC-10**(三题分答)§九 本轮对照;边界引 **TC-15** 边界③(`ip neigh` / DHCP 定源属主);规则 7 / 12 / 27 |
+| 事件计数 | **不新增**(归因结论不刷计数;不分拆为两条事件) |
+
+#### 35.1.1 `.12` 侧 —— 正向归因成立,闭环归档
+
+1. **属主层** = `lan-linux`(服务主力 / **`overcast` LLM 网关宿主**),**已钉且两源一致**(见 [[ccoe-agent/asset-conflict-register]] **C-03**;[[ai-ccoe/inventory/network-ip]] LAN 段:`.12 = lan-linux 的 LAN 地址`)。
+2. **目标层(本轮新证,关键)** = `39.106.105.100` 经 **`dig` 双次解析实测**(本地 resolver + `@223.5.5.5`) = **`open.bigmodel.cn` 的解析 IP 之一**(`CNAME` 链 → 阿里云 SLB;同域另有 `47.94.131.76`)⇒ **在册 provider 的解析 IP**,**非未归因目标**。
+3. **判级影响(本节最值钱的一条)**:**TC-10 §五「形态面:出现 egress 实连证据(建连 / TLS 握手 / 会话时长 / 字节数)⇒ 升 P1」候选,被正向归因消解**。该闸的**隐含前提 = 目标未归因**;目标一旦正向归因到**本机在册 provider 的解析 IP**,「有 `TLS` 会话」只证**业务出站**,不构成升格。⇒ **不升 P1、不入事件计数**,记 **`attributed-benign`(在册 provider 出站)**。
+4. **边界(防误用)**:①「在册 provider」**只证目标归属,不证会话内容** —— `flows` 面仍受 **TC-09** 盲面约束,**禁写「无外传」**;②解析 IP **不入指纹键**(域名 / IP 清单属证据面,规则 20);③CDN / SLB 类解析 IP **会漂移** ⇒ 后续见同域新 IP **不新开行、不重开实例**;④「在册」≠「已授权」(规则 12 双题仍在)。
+
+#### 35.1.2 `.13` 侧 —— 维持 P2 观察,归因缺面改为「凭据阻塞」
+
+| 题(TC-10 三题) | 本轮答法 | 边界 |
+| --- | --- | --- |
+| ① 属主 | **未闭环** —— `ip neigh` **三源一致**(`wrt` `eth1` `REACHABLE` / `lan-linux2` `eno1` `STALE` / `lan-pve` `vmbr0` `STALE`)、MAC `70:9c:d1:22:d7:8d`(Intel OUI)⇒ **活跃主机**,但 **IP ↔ MAC ↔ 主机名三绑定未闭环**(`PTR` 反解 `NXDOMAIN`,主机名**未取到**) | 只记「未取到」,**不推定「无主机名」也不推定「无主」** |
+| ② 在册 | **不在**资产账 / 服务登记面([[ai-ccoe/inventory/network-ip]] LAN 段**无此行**) | 「不在册」只证未登记,**不证未授权**(规则 12) |
+| ③ 外联 | **有建连,但目标 = 在册 provider 解析 IP** ⇒ 行为面在册;数据面仍受 **TC-09** 盲面约束 | **禁写「无外传 / 无泄露」**;派单口径「普通对话请求级、无泄露特征」采,但**带作用域** |
+
+- **级**:**P2 待升级观察项维持,不升不降**。升级闸沿用 **TC-10 §五** 两条(**同指纹 ≥ 3 次/小时** · **`flows` 非标端口 / 异常体积**),**两闸均带前置债**(TC-12 采样截断 / TC-09 面状态)⇒ 取数时必须写明是否可观测。
+- **处置**:**每轮巡检同指纹做 24h 去重标注即可,不升级**;不新开行、不新增事件计数。
+- **缺面转移(重要)**:**真属主归因已从「巡检缺面」转为「硬件 / 凭据缺口」** —— DHCPv4 服务端定源 = **MikroTik `192.168.88.1`**(OUI 实证;`wrt` DHCPv4 `disabled`、`lan-pve` dnsmasq `except-interface=vmbr0` 只发 `90/96/97/98/99` 段,均排除)⇒ 需该设备 **RouterOS 凭据**取服务端 lease。**该设备无 SSH profile、无凭据,sysops 按纪律不探**(不猜口令 / 不试默认凭据 / 不扫探)。
+  ⇒ **非巡检可自闭环**,归 **owner**(凭据面经 [[custodian]] 取用);详见 [[ccoe-agent/asset-conflict-register]] **C-02 / §七**。
+- **同案联动**:C-02 **已定案** —— `.13` 与 `lan-linux2` **无关**,`lan-linux2` 册记 `.4` 正确(三条独立证据:本机 `eno1` 实测 + MAC 无重合 + 同 MAC 双地址)⇒ **本行不再携 C-02 的地址歧义**。
+
+### 35.2 段名规则(`R-01` / `R-02` 同族;本批新增实例 `R-04`)
+
+`.13` 的同 MAC(`70:9c:d1:22:d7:8d`)在 `wrt` ARP 表**另持 `10.10.10.12`**(同 L2 双地址)⇒ 后续取数 / 比对**必须带段名**:
+
+- `LAN 192.168.88.13` ≠ `10.10.10.12`(后者属管理段);
+- **禁与 `tailnet 100.64.0.13`(=`ali-bj`,云机)、`100.64.0.12`(=`tc-hk`) 串名** —— 裸写 `.12` 在本域默认指 **LAN 段 = `lan-linux`**(R-01 体例);
+- **同 MAC 双地址 ≠ 两台设备**,也 **≠ 同一段**(并入 [[ccoe-agent/asset-conflict-register]] **R-04**)。
+
+### 35.3 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **`.13` 真属主**(MikroTik `192.168.88.1` 服务端 lease 表) | **待凭据**(无 SSH profile / 无 RouterOS 凭据;不探) | **owner**(凭据经 custodian) |
+| 2 | **`#11` 是否按时效关单** | 建议:**`.12` 侧已可标 `attributed-benign`,但整行不关**(`.13` 未闭环)⇒ 维持 P2+去重标注 | commander |
+| 3 | **TC-10 §五「形态面升 P1」是否明写隐含前提**(= 目标未归因) | **建议立补条**(本批已实例化一次;空着会引后人误用) | commander 钉 |
+| 4 | **卡面 `#11` 主表合表**(本节状态覆盖 → 主表行) | 待合表批(卡面 §四~§三十五 合表债未清) | 档案侧 |
+
+### 35.4 本节关联
+
+- **定案面(同批)**:[[ccoe-agent/asset-conflict-register]] **C-02 / §七**(`.13` 与 `lan-linux2` 无关 · DHCP 服务端定源 · 凭据缺口挂账)· **R-04**(双地址段名)
+- **判例正文(命中)**:[[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] §九(本批对照)· [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]] 边界③
+- **禁互代同族**:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面 ≠ 无外传)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](采样上限)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](`ts` UTC / 「深夜」口径)
+- **前序挂账**:[[ccoe-agent/patrol-2026-12-11T1109Z-threatman-p2-newfaces]] §一 #5(首见)· [[ccoe-agent/patrol-2026-12-11T1303Z-threatman-p2-observation]] §三.3 · [[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]] §三 #3(`.12` 三题 1:1 provider 对应)
+- **证据面**:sysops 只读取证回执(本批**无独立 patrol 页**);`dig` / ARP / MAC 读数均**转记**,curator 未上机
+- **资产真源(只引用)**:[[ai-ccoe/inventory/network-ip]](`.12` 在册 / **`.13` 无行**)· [[herdr-ccoe/reference/asset-inventory]]
+- **本轮不动**:`TC-04`(ssh 日级聚合 → 窗口切片)**维持原待批状态**(索引 §四 / TC-04 §五「引擎面修正」),本批未涉。
