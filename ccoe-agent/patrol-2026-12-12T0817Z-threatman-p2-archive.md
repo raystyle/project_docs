@@ -169,3 +169,50 @@ tags: [patrol, threat, threatman, devlog, p2, ssh-audit, coverage, destructive, 
 - 直接前序页:[[ccoe-agent/patrol-2026-12-12T0748Z-threatman-p2-archive]] · [[ccoe-agent/patrol-2026-12-12T0652Z-threatman-p2-archive]]
 - 同族先验:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](形③ 探针不写账)
 - J 号面:[[ccoe-agent/judgements/README]](J 号真源在仓内;与 TC 链**互不推定**)
+
+
+## 九、闭案批(归档 `2026-12-12T08:40:44Z` / CST `16:40:44`)—— **2 条 P2 闭案 + 3 条待办入账**
+
+> **本节为增量挂载点**:不重写 §一~§八 任何事实与判据,只把两条 P2 的**闭案结论**回填到原位置并附证据链。**闭的是「事件 / 归因面」,不闭「治理轴 / 覆盖缺口轴」**(双轴纪律)。
+> **事实来源**:commander 派单转述的 sysops 实测诊断 + threatman 台账对拍。curator 本面**未上机、未读 `ssh-audit` JSONL 原文** ⇒ 读数按「转述」读。
+
+### 9.1 闭案 1 —— `ssh-audit-gap:lan-linux-sshd-unlogged-20261212` ⇒ **TC-02 形③(探针不写账),非盲窗**
+
+| 项 | 内容 |
+| --- | --- |
+| 原裁定(§3.1) | P2 能力轴;判**形②盲窗候选**;待补「是否经审计通道」一判 |
+| **实测定根因** | `appendAudit`(agent 侧 `lib/ssh-audit.ts`)的**调用方只有 sysops 的 `ssh_read_command` / `ssh_change_with_confirm` 两工具**;threatman 的 **`ssh_exec` 是薄壳 `execFile`,设计上不写审计账** ⇒ **`sshd` 有 `Accepted` 而账静默 = 形③「探针不写账」**,**非链路断、非盲窗** |
+| 链路健康旁证 | **`08:33:33Z`(sysops 会话开跑)起 JSONL 恢复 `53` 条落盘** ⇒ **写入路径始终健康**(探针不开跑就没行,预期行为) |
+| sysops 诊断佐证 | `lan-linux` 侧**无 ssh-audit 写入面**(写入方在 `192.168.88.10` = ccoe 主机本机);盘 / inode / `sshd` / `journal` **全排除** |
+| **闭案定性** | **threatman 误把探针形态读成缺口**;§2.1「引用边界①」(sshd `Accepted` ≠ ssh-audit 应有一行)**正确命中**;**TC-02 §九 补条 A(前置判属序⓪)在本案中正确生效** |
+| 不闭的面(双轴) | ①**探针覆盖面缺口仍 open** —— 薄壳 `ssh_exec` 无独立审计账 ⇒ 巡检「新面孔」判定**只覆盖 sysops 账**(已转 **BW-04**,台账新增);②`defect:ssh-audit-test-writes-real-ledger`(规则 18)**与本案无关**,不抵账 |
+| 报告口径回写 | 改为「**`ssh-audit` 无行 = 该探针不写账(形③),本窗审计面仅覆盖 sysops 工具链**」;**仍禁**写「全窗审计覆盖无异常」 |
+
+### 9.2 闭案 2 —— `ssh-newface-cmds:model-deploy-destructive-20261212` ⇒ **内部部署作业(已归因闭案)**
+
+| 项 | 内容 |
+| --- | --- |
+| 原裁定(§3.2) | P2 观察维持;属主待归因;归因走四序 |
+| **属主已钉** | **ccoe 班组自己发起的模型部署战役**(`ollama v0.40.22` / `llama.cpp` / `embeddinggemma` / `llama-embed` 服务;`2026-12-12 03:53Z`–`07:31Z`) |
+| 证据链 | ① **dev 日志**(`.eve/logs/dev-2026-12-11T22-50-21….log`)同窗有 `hc_run --name ollama-win --on lan-win` 与 `06:28:03Z` 起部署序曲,与 `ssh-audit` JSONL 记录**精确同步**;② JSONL 全批走 **sysops 工具链**,`approval=read-channel` / `auto` 字段完整;③ 主机侧 `ray@192.168.88.10` tty 会话,全舰队共用 key,**非外部** |
+| **TC-06 四序逐序结果** | **①作业锚 ✓**(dev 日志同窗提交 / `hc_run` 作业名)**→ ②运行形态 ✓**(工具链调用一致)**→ ③传输形态 ✓**(JSONL 全批走 sysops 工具链)**→ ④属主 = ccoe 内部部署作业** |
+| **P1 硬闸校** | 四条升格闸(§3.2)逐条未命中 ⇒ **无 P1 硬闸触发** |
+| 闭案标注 | 指纹 `ssh-newface-cmds:model-deploy-destructive-20261212` 标「**已归因闭案**」;规范键 `policy:destructive-auto-approval`(#19)**行为面闭案** |
+| **不闭的面(双轴)** | **治理轴** = `approval=auto` 档位缺口**仍 open**(待 owner 决策),**不因本案后果为零而消解**(TC-05 双轴口径);`executed` 无 `exitCode` 面仍记「成功性不可判」 |
+
+### 9.3 待办入账(3 条;本面零执行)
+
+| # | 待办 | 内容 | 落点 | 归属 |
+| --- | --- | --- | --- | --- |
+| 1 | **巡检覆盖面** | 薄壳探针(`threatman ssh_exec`)无独立审计账 ⇒ 「新面孔」判定当前**只覆盖 sysops 账**;是否给 `ssh_exec` 接 `appendAudit` **或**建独立探针账 | [[ccoe-agent/known-blind-windows]] **BW-04** | **owner 批**(工具面改动) |
+| 2 | **资产登记** | `192.168.88.10`(ccoe 主机本机)**不在 `asset_map` 13 台清单内**(未登记主机) | 同上台账 §七 待办表 + 资产账待登 | **sysops / owner** |
+| 3 | **云原生审计接线排期** | **BW-01 / BW-02 / BW-03** 三家未接 | [[ccoe-agent/known-blind-windows]] §一 | **owner 批** |
+
+> 三条**同批挂 owner 批**,不拆单、不代行。第 1 条属**工具面改动**⇒ 过 commander 自修改流程;第 2 条属**资产账登记**(与盲窗不同面),台账只挂指针。
+
+### 9.4 本节关联
+
+- 判例面回写:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] §十(形③ 闭案)· [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] §十(四序四✓)
+- 指纹卡:[[ccoe-agent/threat-fingerprints]] §二十九(2 行闭案回写 + 待办指针)
+- 台账:[[ccoe-agent/known-blind-windows]] §七(**BW-04** 新增 + 待 owner 批三项)
+- 同族先验:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](形③ 母本卡片)

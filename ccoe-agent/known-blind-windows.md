@@ -71,3 +71,33 @@ tags: [ledger, coverage, blind-window, cloud-audit, threat, ccoe-agent]
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]]
 - 本册首次录入证据页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §四(录入时点 / 来源)
 - 遥测体系台账(邻档,不同面):[[herdr-ccoe/tracking/telemetry-inventory]]
+
+
+## 七、追加登记与待 owner 批(2026-12-12 `08:40:44Z` / CST `16:40:44`)
+
+> **本节为增量挂载点**(不重排 §一 表):新增一条盲面 **BW-04**,并把三条待办集中挂 owner 批。零值纪律不变。
+
+### 7.1 新增条目(接 §一 编号)
+
+| # | 面(不可观测的东西) | 归属家 / 服务 | 状态 | 不可观测范围 | 判据指针 | 录入时点 · 来源 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **BW-04** | **薄壳探针无独立审计账** | threatman `ssh_exec`(薄壳 `execFile`)—— **设计上不写审计账** | **open(待 owner 批)** | 巡检「**新面孔**」判定**当前只覆盖 sysops 账**(`appendAudit` 调用方 = `ssh_read_command` / `ssh_change_with_confirm` 两工具);**非 sysops 通道上的动作在审计面不可见** ⇒ 该面只能记**未覆盖** | **TC-02** 形③ / §十 · 规则 16 / 19;同族卡片 [[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]] | **`2026-12-12T08:40:44Z`** · **本案闭案暴露的上层缺口**(来源:`ssh-audit-gap:lan-linux-sshd-unlogged-20261212` 闭案) |
+
+> **为何单立一行而不归到 BW-01~03**:那三条是**未接的第三方面**;BW-04 是**自家探针的覆盖面缺口** —— 两者处置路径不同(前者接线、后者接 `appendAudit` 或建独立探针账)。
+
+### 7.2 待 owner 批(三项集中挂账;本面零执行)
+
+| # | 待办 | 内容 / 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **巡检覆盖面**(= BW-04) | 是否给 `ssh_exec` 接 `appendAudit` **或**建**独立探针账** ⇒ 属**工具面改动**,过 commander 自修改流程 | **owner 批** |
+| 2 | **资产登记**(非盲窗, **不占 BW 编号**) | **`192.168.88.10`(ccoe 主机本机)不在 `asset_map` 13 台清单内**(未登记主机)⇒ 入资产登记待办 | **sysops / owner** |
+| 3 | **云原生审计接线排期** | **BW-01 阿里 `ActionTrail` / BW-02 腾讯 `CloudAudit` / BW-03 Cloudflare `Audit Log`** 均未接 | **owner 批** |
+
+> **台账边界重申**:第 2 项属**资产账**(与盲窗不同面),本册只挂指针、不建条目;资产账补登后本行改 `closed` 并留时点。
+
+### 7.3 本节关联
+
+- 闭案页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §九(§9.3 待办表)
+- 判例面:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] §十(形③ 定死)
+- 卡面回写:[[ccoe-agent/threat-fingerprints]] §二十九
+- 上节:§一~§六(本册主表与口径)

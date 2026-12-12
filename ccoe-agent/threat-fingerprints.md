@@ -1834,3 +1834,43 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 判例正文:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](补条 A 母本)· [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
 - **新建台账**:[[ccoe-agent/known-blind-windows]]
 - 上批:§二十七(窗 `07:48Z`–`08:03Z`)· §二十六(W11 轮)
+
+
+## 二十九、闭案回写批(2026-12-12 `08:40:44Z` / CST `16:40:44`)—— **2 行闭案 / 0 新行 / 1 条覆盖缺口转台账**
+
+> **本节为增量挂载点**(同 §二十一 / §二十四 / §二十七 / §二十八 约定):只改**状态与去向列**,不改判据列、不重排行号、不新增事件计数。
+> **双轴纪律**:两行均为「**行为 / 事件面闭案**」,**治理轴(`auto` 档位)与覆盖缺口轴均不随闭案消解**。
+
+### 29.1 闭案回写(2 行;§二十八 三行的后续)
+
+| 卡行(规范键) | §二十八 状态 | **本批状态** | 闭案依据(一句话) | 去向 |
+| --- | --- | --- | --- | --- |
+| `coverage:ssh-audit-tail-stale`(TC-02 首立键) | P2 维持 / 形②盲窗候选 | **本条形态闭案 = 形③「探针不写账」** | `appendAudit` 调用方**仅 sysops `ssh_read_command` / `ssh_change_with_confirm`**;threatman 的 `ssh_exec` 是薄壳 `execFile`,**设计上不写审计账** ⇒ `sshd` 有 `Accepted` 而账静默 = **预期行为**,非链路断、非盲窗;`08:33:33Z` 起 JSONL 恢复 `53` 条 | **TC-02 §十**;**覆盖缺口转 BW-04**(台账) |
+| `policy:destructive-auto-approval`(#19;P2 open) | P2 维持 / 治理轴 open | **行为面闭案 = 内部部署作业(已归因)**;**治理轴仍 open** | TC-06 **四序全绿**(作业锚 `hc_run --name ollama-win` ↔ JSONL 精确同步 / 运行形态 / 传输形态 / 属主 = `ray@192.168.88.10` 共用 key 非外部);四条 P1 硬闸**均未命中** | **TC-06 §十**;`auto` 收紧仍待 owner 决策 |
+
+> **两行禁互相消解**:上一行闭的是**探针形态误读**;下一行闭的是**归因面**。二者**都不闭**「巡检覆盖面」与「审批档位缺口」。
+
+### 29.2 新增覆盖缺口行指针(不入本表行号,只在台账)
+
+| 面 | 登记处 | 状态 | 待批 |
+| --- | --- | --- | --- |
+| 薄壳探针(`ssh_exec`)无独立审计账 ⇒ 巡检「新面孔」只覆盖 sysops 账 | [[ccoe-agent/known-blind-windows]] **BW-04** | **open** | **owner 批**(接 `appendAudit` 或建独立探针账) |
+
+### 29.3 待办指针(同批挂 owner 批)
+
+1. **巡检覆盖面**(BW-04)2. **`192.168.88.10` 未入 `asset_map` 13 台清单**(资产登记待办,来源 sysops 巡检发现)3. **BW-01/02/03 云原生审计接线排期**。
+
+### 29.4 待钉 / 待批
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | TC-02 补条 A(前置判属序⓪)**正式规则号** | **待钉**(本案已验证有效) | commander |
+| 2 | `asset_map` 补登 `192.168.88.10` | **待登**(与盲窗不同面) | sysops / owner |
+| 3 | 上两行的**行级末见时点**(仍只窗粒度) | **待补** | threatman |
+
+### 29.5 本节关联
+
+- 闭案页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §九
+- 判例面:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] §十 · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] §十
+- 台账:[[ccoe-agent/known-blind-windows]] §七(BW-04 + 待 owner 批三项)
+- 上批:§二十八(窗 `08:17Z`–`08:32Z`)

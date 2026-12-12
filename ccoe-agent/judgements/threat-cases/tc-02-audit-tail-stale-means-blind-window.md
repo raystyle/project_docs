@@ -154,3 +154,39 @@ tags: [judgement, threat-case, fingerprint, p2, coverage, audit, blind-window, c
 - 指纹卡回写:[[ccoe-agent/threat-fingerprints]] **§二十八**
 - 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] **§十四**
 - 同族先验:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]](形③)· 规则 10(合法安静)· 规则 16 / 19(探针不写账)· TC-06(归因四序)
+
+
+## 十、闭案回写(2026-12-12 `08:40:44Z` / CST `16:40:44`)—— **形③「探针不写账」定死;补条 A 正确生效;不闭探针覆盖面**
+
+> **本节不改 §一~§九 任何事实与判据**,只把 §9.1(形②盲窗候选)按实测结果**定形为形③并结案**。零值纪律不变。
+
+### 10.1 闭案依据(实测,转述)
+
+| 项 | 值 |
+| --- | --- |
+| 事件 / 指纹 | `ssh-audit-gap:lan-linux-sshd-unlogged-20261212`(别名)/ 规范键 `coverage:ssh-audit-tail-stale` |
+| **根因(实测)** | `appendAudit`(**agent 侧 `lib/ssh-audit.ts`**)**调用方仅 sysops 的 `ssh_read_command` / `ssh_change_with_confirm` 两工具**;threatman 的 **`ssh_exec` 是薄壳 `execFile`,设计上不写审计账** |
+| **定形** | **形③「探针不写账」(结构性恒零)** —— **不是**形②采集停写 / 盲窗,**不是**链路断 |
+| 链路健康旁证 | **`2026-12-12T08:33:33Z`(sysops 会话开跑)起 JSONL 恢复 `53` 条落盘** ⇒ 写入路径**始终健康**;未开跑即无行 = 预期行为 |
+| sysops 诊断佐证 | `lan-linux` 侧**无 ssh-audit 写入面**(写入方在 `192.168.88.10` = ccoe 主机本机);盘 / inode / `sshd` / `journal` **全排除** |
+| 归错环节 | threatman **把探针形态读成落盘缺口**;§9.2 补条 A 的序⓪(先判是否经审计通道)正是防这一步 |
+| **补条 A 效果** | **正确生效**:先判属 ⇒ 直接落入形③,不再进形②盲窗分支;建议正式占号(号仍待 commander 钉) |
+
+### 10.2 结案口径(写入报告时照此写)
+
+1. **可以写**「`ssh-audit` 本窗 0 行 **因为该探针不写审计账**(形③);本窗审计面**仅覆盖 sysops 工具链**」。
+2. **禁写**「审计链路断 / 丢数据 / 审计面异常」——尾条与写入侧均为健康(规则 10 反向禁止 + 规则 22 作用域)。
+3. **禁写**「全窗审计覆盖无异常」——覆盖面缺口仍在(下节)。
+
+### 10.3 **不闭的面**:探针覆盖面缺口(转台账 BW-04)
+
+- 薄壳 `ssh_exec` 无独立审计账 ⇒ 巡检「新面孔」判定**只覆盖 sysops 账**,**非 sysops 通道上的动作在审计面上不可见**。
+- 属**结构性盲面**(同族于规则 16 / 19),**不是本案的残留**,而是**本案暴露的上层缺口** ⇒ 已登 [[ccoe-agent/known-blind-windows]] **BW-04**,待 **owner 批**(接 `appendAudit` 或建独立探针账)。
+- **禁互代**:本条目(探针不写账)**不抵** `defect:ssh-audit-test-writes-real-ledger`(规则 18,写入侧污染),两条不同面。
+
+### 10.4 本节关联
+
+- 闭案页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §九.1
+- 台账:[[ccoe-agent/known-blind-windows]] §七(**BW-04**)
+- 卡面回写:[[ccoe-agent/threat-fingerprints]] §二十九
+- 形③ 母本:[[ccoe-agent/case-ssh-audit-face-stall-probe-unwired-2026-12-11]] · 规则 16 / 19(探针不写账)· 规则 10(合法安静)· TC-06(归因四序)

@@ -134,3 +134,41 @@ tags: [judgement, threat-case, fingerprint, attribution, audit, ssh, credread, c
 | 本轮提问已闭合 | 派单问「**前轮是否已判定待查**」⇒ **答复:已判定**(§二 六步归因链 + 本判例 §八 对照);**后续轮次不再重问、不重跑**(重跑只耗核实带宽) |
 
 **证据页**:[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]] §四 · 卡行回写见 [[ccoe-agent/threat-fingerprints]] §十三。
+
+
+## 十、本轮对照(闭案回写)(2026-12-12,事件窗 `03:53Z`–`07:31Z`;闭案 `08:40:44Z` / CST `16:40:44`)
+
+> **本节只追加对照,不改上文判据 / 边界一字**(同 §八 / §九 体例)。**本节是四序首次「四序全绿」的完整实例**。
+
+### 10.1 四序归因结果(逐序)
+
+| 序 | 面 | 本轮取值 | 结果 |
+| --- | --- | --- | --- |
+| **①** | **作业锚** | dev 日志 `.eve/logs/dev-2026-12-11T22-50-21….log` 同窗有 `hc_run --name ollama-win --on lan-win`,`06:28:03Z` 起部署序曲,**与 `ssh-audit` JSONL 精确同步** | ✓ |
+| **②** | **运行形态** | `ollama v0.40.22` / `llama.cpp` / `embeddinggemma` / `llama-embed` 服务部署(`03:53Z`–`07:31Z`);本面不依赖 in-process 目录时间,以作业序曲对拍 | ✓ |
+| **③** | **传输形态** | JSONL 全批走 **sysops 工具链**,`approval=read-channel` / `auto` 字段完整 ⇒ **认证数 ≠ 命令数** 口径不被误用(本轮**未**拿认证数当命令数) | ✓ |
+| **④** | **属主** | 主机侧 `ray@192.168.88.10` tty 会话,全舰队共用 key,**非外部**;定性 = **ccoe 班组自己发起的模型部署战役** | ✓ |
+
+### 10.2 结论与结案
+
+| 项 | 值 |
+| --- | --- |
+| 定性 | **内部部署作业(自家作业)**,非入侵 |
+| P1 硬闸校(§五四条) | 作业锚找不到 ✗ / 时间内容对不上 ✗ / argv 或输出出凭据值 ✗ / 目标超自家仓 ✗ ⇒ **无 P1 硬闸触发** |
+| 指纹标注 | 派单串 `ssh-newface-cmds:model-deploy-destructive-20261212` 标「**已归因闭案**」 |
+| 双轴边界(不闭的面) | **治理轴 `approval=auto` 档位缺口仍 open**(待 owner 决策),**不因本案后果为零而消解**(TC-05 双轴口径);`executed` 无 `exitCode` ⇒ 成功性仍记「不可判」(TC-11 / 规则 25) |
+| 不回改历史 | §一 事件簇(凭据键名形)**与本案无关**,不起回改;`credread:vuln-db-env-compose`(P3)不动 |
+
+### 10.3 方法论增量(本批唯一,不入号)
+
+1. **「同窗 `hc_run --name` 作业名 + 部署序曲」可作①作业锚的直接形** —— 不必等到 in-process 目录对拍;它比 commit 描述更贴命令面。
+2. **四序全绿时应在回单里逐序列 ✓** —— 先例多轮只写「已归因内部」,下游无法区分哪一序缺证据;本节表体建议后续沿用。
+3. **归因闭案 ≠ 治理闭案**:`destructive` × `auto` 的档位缺口由卡行 #19 承载,**不随个案闭合**(同 §八 双轴边界)。
+
+### 10.4 本节关联
+
+- 闭案页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §九.2
+- 卡面回写:[[ccoe-agent/threat-fingerprints]] §二十九
+- 台账:[[ccoe-agent/known-blind-windows]](§七 等 owner 批三项)
+- 同族判例:[[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]](双轴)· [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]](执行三态)
+- 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] §十四
