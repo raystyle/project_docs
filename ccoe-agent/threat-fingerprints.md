@@ -2369,3 +2369,14 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 命中先例:[[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]](两校 / 母本)· [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]
 - 上批:§三十四(`2026-12-12T1522Z` 收口批)
+
+
+### 35.6 号位勘误(本批自校;`2026-12-12T17:35Z`;不改判据 / 不改结论 / 不产生事件计数)
+
+| # | 项 | 正确读法 |
+| --- | --- | --- |
+| 1 | **节号** | 本批追加节正文写作「**§三十五**」,但卡面 **§三十五 已为既有批占用**(provider 出站宿主 / `#11` 半闭环批)⇒ **本批正确节号 = §三十六**;内部 `35.1`~`35.5` 读作 `36.1`~`36.5`,事实 / 判据 / 读数一字不变 |
+| 2 | **新行行号** | 本批新行 `#41` 为**预拟行号**:若与既有行号冲突,一律以**指纹键 `misjudge:aggregation-window-scope` 为唯一标识**,合表批按顺序统一重编(**不重排行号、不改历史行**) |
+| 3 | **外部指针** | TC 库 §十八 / 判例 TC-19 正文中写作「卡面 §三十五」的指针,读作「**卡面本批追加节(即 §三十六)**」 |
+
+> 本节为**号位自校**(同 §7 / §8 「号位以本节为准」惯例);合表时按本节录入。
