@@ -2108,3 +2108,35 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 台账:[[ccoe-agent/known-blind-windows]] **§九**(BW-01~03 核验,状态不变)
 - 同节前序:§31.2(`lan-ubuntu` 两集法)· §30.1 / §30.2(TTL 到期 / 补记 B)· §27.2(静默三形次序)· §24.4 补记 A(假 `ok` 第 5-6 例)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+
+## 回写·判例 TC-18 新立批(归档 `2026-12-12T13:32Z` / CST `21:32`)—— **1 新行(TC-18)+ 新类段 `exposure:` 首用 + 本轮 0 新行对照**
+
+> **本节为追加挂载点**(同 §二十一 / §二十四 / §三十一 体例):**本节即生效**;**未取节号、未取行号** —— 待下批合表时按下一节号并入 **§一 主表**,新行按当时下一行号编入(不预占号,避免号位说谎)。**不重排历史行、不改历史事实**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**;公钥只记**枚数 + 账号键名**。
+
+### 一、新行(TC-18;待合表编号)
+
+| 指纹(唯一真键) | 级 / 状态 | 一句话判据 | 末见 | 判例 |
+| --- | --- | --- | --- | --- |
+| **`exposure:vulhub-host:lan-unaccounted`**(新类段 **`exposure:` = 暴露面性质**;别名 `coverage:vulhub-lan-reachable` · `exposure:vulhub-host:lan-reachable`) | **P1(观察级)· open**(派单 P2 项入册,实测定为 P1 观察) | 「**资产账盘外 + 未入账宽放行 + 防火墙层全灭**」三合一时,暴露面**只能实测定级**(另一点实测 ICMP × TCP 面 × 服务面);**禁**凭 `running` / 桥名 / `tag` / 「tailnet 不可达」推定隔离;**未取到面只写「未取到」**;处置属**变更面待 owner** | 2026-12-12(sysops 只读实测) | [[ccoe-agent/judgements/threat-cases/tc-18-vulhub-host-lan-unaccounted-exposure]] |
+
+**实例锚(只记标识 / 计数)**:`lan-pve` VM **106**(`vulhub-suite-base` 快照子代)· `vmbr1` / `tag96` · cloud-init **2** 枚公钥(账号 `lab`)· `pve-firewall` `disabled` + `/etc/pve/firewall` 空目录 + 无 `firewall=1` · `iptables FORWARD` 首条 `ACCEPT 192.168.88.0/24→192.168.96.0/22`(**440K** pkts)· 未入账(不在 `/etc/network/interfaces`)· 源自 `lan-linux2` `ping 4/4` / `22` banner / `80` refused · tailnet 面 100% loss。**未取到**:`hex-sw` `ether4` 端口隔离 / VM 内监听面 / 其余节点静态路由。
+
+### 二、本轮其余两条:**0 新行**(命中既有行 / 判例;不重数、不增行)
+
+| 本轮 finding | 既有行 / 判例 | 判形 / 口径 |
+| --- | --- | --- |
+| `ssh-audit` 缺口 | **`coverage:ssh-audit-tail-stale`** / **TC-02 形③「探针不写账」**(§十 已闭案) | **本轮已对照归档**;报告只能写「该探针不写审计账」,**禁写链路断 / 丢数据**,也**禁写全窗审计覆盖无异常**(BW-04 覆盖面缺口仍在) |
+| `destructive` × `approval=auto` | **#19 `policy:destructive-auto-approval`**(open)| **本轮已对照归档**;治理轴 **open 维持**,不因后果轻而消解;**禁套 TC-05 「三无」**;`executed=true` 无 `exitCode` ⇒ **态②** |
+
+### 三、类段表待合
+
+- **`exposure:` 首用**(规则 20 补条:类段写**判定后的性质**,类表预先建库 / 按需长)⇒ 合表时并入类段表;`coverage`(覆盖能力)与 `exposure`(暴露面)**不同面禁互代**。
+
+### 四、本节关联
+
+- 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] **§十七**(TC-18 行 + 2 条对照归档 + 资产账待同步 + 新 open 项 + 下一空号 `TC-19`)
+- 判例正文:[[ccoe-agent/judgements/threat-cases/tc-18-vulhub-host-lan-unaccounted-exposure]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]](**同段不同面**)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]
+- 待同步落点:[[herdr-ccoe/reference/asset-inventory]] **§1 盘外线索** + **§7 待决策**(他域,本岗不越面写)

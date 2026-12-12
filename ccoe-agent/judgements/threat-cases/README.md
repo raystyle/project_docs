@@ -731,3 +731,87 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]
 - 在册资产 / 端口实测面:[[herdr-ccoe/tracking/tracking-fleet-drift]](`tc-hk` xray 登记 `8443` → 实测 `2053`)
 - 上批:§十五(窗 `09:14Z`–`09:29Z`)· §十四(窗 `08:17Z`–`08:32Z`)
+
+
+## 十七、判例 TC-18 新立批(commander 批准新立;归档 `2026-12-12T13:32Z` / CST `21:32`;
+本犯无独立 patrol 页)—— **1 新立 + 2 条本轮对照归档 + 1 条资产账待同步 + 1 条新 open 项**
+
+> **本节为增量挂载点**(同 §五~§十六 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「本轮威胁巡检新判例立档」工单 —— 治 threatman 巡检 **P2 项③(`vulhub-host` 暴露面)**;前序先例查询已确认**无先例**,sysops 已完只读实测、结论已定性 ⇒ 本批**批准新立 TC-18**。
+> **号位**:§十六 已占 `TC-17` ⇒ **本批接 `TC-18`**(commander 授权);**下一空号改为 `TC-19`**(§5.5 / §6 / §7 / §8/ §16 原文不改,号位以本节为准)。
+> **编号口径(防串号,第八次)**:本库**不接 J 号**(`J-01`~`J-05` 已映射 `TC-01`~`TC-05`;`J-06`~`J-08` 由 dev 面占用;`J-16` 已占、`J-17` 号位记载不一致)⇒ 若日后要正式占 J 号,**新号从 `J-18` 起且待 owner 钉**;J 号与 TC 号互不推定。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**;公钥与凭据**只记键名与枚数**。
+
+### 17.1 新增判例(1 条,等效入 §一 对照表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-18** | `exposure:vulhub-host:lan-unaccounted`(**新类段 `exposure:` 首用**,规则 20 补条「类表按需长」;别名 `coverage:vulhub-lan-reachable` · `exposure:vulhub-host:lan-reachable`) | 「**资产账盘外 + 未入账宽放行 + 防火墙层全灭**」三合一时,暴露面定级**只能靠实测**(LAN 内**另一点**实测 ICMP × TCP 面 × 服务面);**禁**凭 `running` / 桥名 / `tag` / 「tailnet 不可达」单面推定隔离;**未取到面只写「未取到」**;处置属**变更面须 owner** | **P1(观察级)**(派单 P2 项入册,实测定为 P1 观察;两面并记) | `96/22` 出现陌生源认证(非 `lab` / 非在册 key)· 新增 DNAT / 公网可达路径 · 该面出现外联实证 ⇒ **升 P0 路径**;owner 批处置后按新增证据改状态列 | 2026-12-12 巡检本轮(sysops 只读实测) | [[ccoe-agent/judgements/threat-cases/tc-18-vulhub-host-lan-unaccounted-exposure]] |
+
+**实例锚(只记标识 / 计数)**:`lan-pve` VM **106**(32G 靶场,`vulhub-suite-base` 快照子代)· `net0` = `vmbr1` / `tag96` · cloud-init 注入 **2** 枚公钥(账号 `lab`,**不贴值**)· `pve-firewall` `status=disabled` + `/etc/pve/firewall` **空目录** + VM 级无 `firewall=1`(三层全灭)· `iptables FORWARD` **首条** `ACCEPT 192.168.88.0/24→192.168.96.0/22`(**440K** pkts / 其后 `DROP` 被架空)· 该宽放行**不在** `/etc/network/interfaces`(账面只有 `96.200/29` / `96.208/28` 窄放行 + 全段 `DROP`)= **未入账手工规则**· `wrt` 静态路由 `192.168.96.0/22 via 192.168.88.88` · 源自 `lan-linux2` 实测 `ping 4/4` / `22` 收 banner / `80` refused · tailnet 面 `table 52` 未广告 ⇒ `tc-bj` 100% loss。
+
+**未取到面(禁推定)**:`hex-sw` `ether4` 端口隔离 · VM 内监听面 · 其余节点静态路由。
+
+### 17.2 别名 / 键形归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本批派单 / 候选键形 | 归位依据 |
+| --- | --- | --- |
+| `exposure:vulhub-host:lan-unaccounted` | `coverage:vulhub-lan-reachable` | 类段 `coverage` 写的是**覆盖能力缺口**(监控看不见),本条面是**暴露面**(资产盘外 + 未入账放行)⇒ 性质不同,只作别名;规范类段 = `exposure` |
+| 同上 | `exposure:vulhub-host:lan-reachable` | 类段合规,但主体尾段 `lan-reachable` 是**状态**不是性质 ⇒ 只作别名(状态入状态列 / 状态面描述) |
+
+> **类段表待合表**:`exposure:` 为**本批首用**(已登载于卡面本批追加节);入卡面类段表待合表批,**本行不自行改类段主表**。
+
+### 17.3 本轮 findings 对照归档(2 条;**本轮已对照归档**,均**不新立**)
+
+| # | 本轮 finding | 规范键 / 卡行 | 命中先例 | 落法 / 标注 |
+| --- | --- | --- | --- | --- |
+| 1 | **P2-① `ssh-audit` 缺口** | `coverage:ssh-audit-tail-stale`(TC-02 首立键) | **TC-02 形③「探针不写账」**(结构性恒零;已于 TC-02 **§十 闭案**,母本 = `case-ssh-audit-face-stall-probe-unwired-2026-12-11`) | **本轮已对照归档**;**不新立,不新开指纹行**;报告口径照 TC-02 §10.2 写「本窗 0 行 **因为该探针不写审计账**」,**禁写「审计链路断 / 丢数据 / 审计面异常」**,也**禁写「全窗审计覆盖无异常」**(覆盖面缺口仍在,已登 [[ccoe-agent/known-blind-windows]] **BW-04**) |
+| 2 | **P2-② `destructive` × `approval=auto` 审批缺口**(卡 #19 **open**) | `policy:destructive-auto-approval`(卡 §19.1 **#19**) | **TC-05**(诊断类「三无」留观,**禁套用**;动作类 ≠ 诊断类)· **TC-06**(归因四序)· **TC-11 / 规则 25**(执行三态)· 卡 §12.3 **立判建议仍待裁** | **本轮已对照归档**;**不新立条目、不新开行、不新增计数**;治理轴(auto 档位缺口)**open 维持**,**不因后果轻微消解**;判级轴按 TC-05 边界⑤ + TC-06 归因四序走;`executed=true` 无 `exitCode` ⇒ **态②,禁写「已执行成功 / 已零变更」** |
+
+### 17.4 资产账待同步(**本岗写面不及**;待他域落笔)
+
+| 项 | 现值(资产账) | 应改为 | 落点(他域,本岗**不越面写**) |
+| --- | --- | --- | --- |
+| **`lan-pve` VM 106 / `vulhub-host`** | **§1 末行「盘外线索(未取数,仅记)」**:`routeos` / `hex-sw` / `vulhub-host` 非 tailnet 节点、不在 13 台内 | **「LAN 侧可达(`22/TCP`,收 SSH banner;sysops 实测 `2026-12-12`)· tailnet 不可达」**;仍**不计入 13 台 tailnet 在册** | [[herdr-ccoe/reference/asset-inventory]] **§1**(表下「盘外线索」句)+ **§7 待决策表**(新增行) —— **herdr-ccoe 域,非 curator 写面**;建议由该域 librarian / commander 落笔,或 commander 另派 |
+
+> **本岗只记:**「**资产账待同步**」这一行事实 + 落点;不动他域正文、不另立第二资产账(避免双口径)。
+
+### 17.5 新增 open 项(运维立项用;**本面零执行**)
+
+| # | open 项 | 事实 / 风险 | 归谁 |
+| --- | --- | --- | --- |
+| 1 | **`lan-linux` docker 网桥 `br-053b28bc46f7` 占 `192.168.96.1/20`(linkdown),与靶场网段 `192.168.96.0/22` 重叠** | 从该机排查 `96/22` 会得到 **假阴性**「`Destination Host Unreachable`」(本机网桥抢段 / 本地路由优先)⇒ 易把「本机网桥挡住」读成「靶场不可达」;**待运维立项整改**(改网桥地址池或收敛到不冲突段),整改前**探测源须避开该机**(用 `lan-linux2` 等旁证点) | **运维 / commander 立项**(属网络变更) |
+
+### 17.6 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | 删宽 `ACCEPT` / 收紧到窄放行 / 启用 `pve-firewall` + VM 级 `firewall=1` | **待 owner 决**(变更面;`440K` pkts 在跑,不得擅自回滚;变更前留 `iptables -S FORWARD` + pkts 快照) | owner |
+| 2 | 该资产**是否入册**(资产账 / 服务登记)与用途定性(靶场 vs 遗留) | **待钉**(需 commander / 资产账属主) | commander / herdr-ccoe 资产账 |
+| 3 | `hex-sw` `ether4` 端口隔离面 | **未取到**(不影响本条已取面定级;但影响「可推广到 LAN 全段」) | sysops 只读 |
+| 4 | VM 内监听面(逐端口) | **未取到**(当前只到 `22` / `80` 两面) | sysops 只读 |
+| 5 | `lan-linux` 网桥 `br-053b28bc46f7` 重角归属与整改排期 | **待立项**(见 §17.5) | 运维 / commander |
+| 6 | 卡面新类段 `exposure:` 入类段表 + TC-18 行入 §一 主表 | **待合表批**(卡面本批已出追加节) | 档案侧(下批) |
+
+### 17.7 本节关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-18-vulhub-host-lan-unaccounted-exposure]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **本批追加节**(TC-18 行 + 新类段 `exposure:` + 本轮 0 新行对照)
+- 命中先例(本轮对照):[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](形③ / §十 闭案)· [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]](边界⑤)· [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)· [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]](执行三态)
+- 方法论母本:[[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]]
+- **同段不同面(禁双记)**:[[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]]
+- 台账:[[ccoe-agent/known-blind-windows]](**BW-04** 探针覆盖面缺口;与本条**不同面**)
+- 资产账落点:[[herdr-ccoe/reference/asset-inventory]] **§1 盘外线索** + **§7 待决策**
+- 上批:§十六(TC-17 新立批)· §十五(窗 `09:14Z`–`09:29Z`)
+
+**下一空号:`TC-19`**(本节已占至 TC-18;新立仍须 commander 派单,本库不自行占号)。
+
+
+### 17.8 本节勘误(自校;不动任何事实与判据)
+
+| # | 位置 | 笔误 / 正确读法 |
+| --- | --- | --- |
+| 1 | §十七 标题块第二行 | 笔误「**本犯**无独立 patrol 页」⇒ 正确读法 = 「**本批**无独立 patrol 页」 |
+
+> 本节为**格式自校**,**不改判据 / 不改结论 / 不产生事件计数**;合表时按本节录入。
