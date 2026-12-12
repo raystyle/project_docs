@@ -1291,3 +1291,83 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 开发记录指针:[[ccoe-agent/devlog]]
 
 > **【字符自校 `2026-12-12T03:29Z`】**本节 §21.6.2 **补条 E 末句**有一处**字符乱码**(两个替换符,原文读作「仅当□□时差……」),正确读法:**「仅当事件时点差在采样精度内,才允许「统一单点故障」假设入列(且仍需探针面证据,规则 16)」**。**语义不受影响,不作事实更改**;合表(§21.6.4 #2)时按本行录入。
+
+
+
+## 二十二、威胁巡检轮归档批(窗 `2026-12-12T03:33:52Z`→`03:48:52Z` / CST `12-12 11:33:52`–`11:48:52`;归档 `03:57Z`)—— **2 行回写 + 2 新行 + 2 行同族补记 + 附注 1/2 + 候选规则 31**
+
+> **本节为增量挂载点**(同 §四~§二十一 约定):待下批整理时并入 §19.1 主表 / §19.2 规则表 —— **不重排历史行、不改历史事实**。
+> **本节内对既有行的状态回写以此节为准**;**页首「末次更新」行本批不改**(同前批口径:待合并时一次回写)。
+> **本批结论**:P0 = 0 · **P1 = 2 项**(`lan-win` / `lan-ubuntu` 停报)**根因定案 = 主机侧离线,非采集故障**;P2×3;**零新增派单**。
+> **本节最重要的三句(给下轮用)**:①**「主机离线」模式**已登记为 24h 去重键 ⇒ 下轮**不得再按新面孔报**;②`scanNodeListen` 假 `ok` 的**代码根因已钉**(`catch` 静默吞 + 固定 `ConnectTimeout=8`)= fail-silent ⇒ 修复前**一律不采**;③`cc_telemetry` 是**多流先后停写**(stale 时差跨度 ≈75.6h),**不是**一次 org 级故障。
+> **事实来源**:commander 派单转述的 threatman 回执 + P1 处置记录。本面**未上机、未读台账、未复跑**。证据正文见 [[ccoe-agent/patrol-2026-12-12T0333Z-threatman-offline-rootcause]];零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 22.1 本批对既有四行的回写(状态列,**判据列 / 误判边界列一字未动**)
+
+| 指纹(规范键 / 别名摘要) | 级 | 末见 | **状态列(本节口径)** |
+| --- | --- | --- | --- |
+| `defect:chdb-host-stale:lan-win`(`host-silent:lan-win` · `host-stop-report:lan-win` · `host-metrics-missing-lan-win-glkvm` · `telemetry|host-stopreport|lan-win`) | **P1**(§15.1 落定,不得回退) | `03:20:39Z` 窗(**不刷**:末样本未推进) | **根因定案:主机侧离线(非采集故障、非 agent 单点故障)**。①末样本 `2026-12-11T19:29:01Z`;停报现算至本窗末 = **`8h19m51s`**(归档点 `03:55:52Z` = `8h26m51s`)。②**新增独立面**:**herdr 失联时刻与末样本逐秒一致** ⇒ 同一实例锚 + 主机侧同源。③**排除面**:防火墙拦截 / DHCP 换 IP 两形排除;虚拟化面转阴(**非 PVE 客户机**)。④**采集端面**:`openobserve /healthz` ok · `chdb /ping` ok ⇒ **采集故障形不成立**。⑤**24h 去重 = 「主机离线」模式**(下轮不得按新面孔报;模式级键不入主表、不作分母 —— 附注 1)。⑥待决:glkvm 带外上电(`192.168.88.99` 唯一在线入口;KVM console / 电源 = **高危变更须 owner 批**;agent **不自治上电**)。⑦零处置、不摘 `KNOWN_HOSTS`、不以 `scanNodeListen` `ok` 作恢复证据。 |
+| `host:lan-ubuntu:telemetry-stop-1d`(`host-stopreport:lan-ubuntu` · `telem-host-stale:lan-ubuntu` · `host-metric-stale:lan-ubuntu` · `hoststop:lan-ubuntu` · `hoststop:lan-ubuntu:2026-12-11` · `host-coverage-gap:lan-ubuntu-dark` · `telemetry|host-stopreport|lan-ubuntu`) | **P1**(规则 11 第十实例口径不变) | `03:20:39Z` 窗(**不刷**) | **根因定案:主机侧离线(同上)**。①末样本 `2026-12-10T09:15:55Z`;停报现算至本窗末 = **`42h32m57s`**(归档点 = `42h39m57s`;离网 `09:32:30Z` 口径另算,**两口径分开引用**)。②herdr 失联**逐秒一致**为**新面**;但与既有「两段式(末样本 → 离网差 `16m35s`)」**并存,不互相覆盖**(见旁注 V2)。③**TTL 面(唯一硬时限)**:`ops.metrics_host` 2 天 TTL **今日 CST `17:15`(=`09:15Z`)到期**;至本窗末余量 **≈`5h26m`**;到期后**最后遥测证据不可回看**(取证面);**锚点面仍待钉**;**禁因 TTL 到期降级 / 结案**(规则 11)。④恢复判据不变;零处置。 |
+| `policy:autograde-needs-review`(判例 **TC-04**) | P2 | `03:48:52Z` 窗 | **非事件 / 不升 P1(第二校命中:失败为护栏拒绝类)**。①**ssh 审批门拒绝 23 次**(今日 CST `08:00`–`11:27`),**全部 `executed=false`**、**只读意图** ⇒ **拒即未落地 = 写动作零、变更零** = **护栏生效**;**不入事件计数、不作复发率分母**。②**窗口归属**:止点 CST `11:27` **早于窗首 `6m52s`** ⇒ **全部在窗外**,按规则 23 + 补条 C 措辞**一律写「当日日面」**;与上一轮同日面口径 **20 → 23(+3)** = **日面累计,非新事件**。③**升级闸入档**:**同指纹深夜再现 ⇒ 升 P1**(此为唯一升级条件;不得因计数涨而升)。 |
+| `policy:readonly-face-rejects-netdiag`(同判据族) | P2 | `03:48:52Z` 窗 | **同判据第三实例(不新开行)**。主体仍为**agent 命令面**拒读语义命令(`grep` / `cat` / `ls` / `docker` 为主);**判据同一条**:只读集边界过窄 ⇒ 读语义动作被拒;**修法仍为「只读动作正向枚举」,不放宽为黑名单 / 前缀兜底**(规则 6)。与上行**禁双记**;与 `policy:destructive-auto-approval`(审批档位)**双轴分管、禁互消解**。 |
+
+**旁注 V2(不占号,但引用必读)**:**「逐秒一致」只对 herdr 面成立**。`lan-ubuntu` 三面时点 = 遥测末样本 `2026-12-10T09:15:55Z` · herdr 失联 **同秒** · 整机离网 / tailnet `LastSeen` `09:32:30.52Z`(**晚 `16m35s`**,卡 §6.6.6 / §6.6.7 既有)⇒ **禁把「逐秒一致」扩写成「停报与整机离网同秒」**;若有回执称后者,按**规则 8 / 29** 核该时点的**面归属**再采。
+
+### 22.2 新增两行(本节即生效;下批并入 §19.1 主表)
+
+| # | 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | `defect:scannodelisten-fail-silent:inventory`(派单无键形;**同族见证**:§14.3 假 `ok` 附注条 / §21.2 补条 A) | **P2** | **异常缺席 ≠ 面正常**:`agent/lib/inventory.ts:100` 的 `catch` **静默吞 SSH 失败** + 固定 `ConnectTimeout=8` ⇒ **恒 ~8s 后返回空 listen**,调用方把「**无异常返回空**」读成「**节点在线**」⇒ `ok` 语义失真。**可达性必须由读数生成路径显式给 `reachable` 标志**,不由「没抛错」推 | ①**恒定 `8s` 级耗时 + `ok` = 假 `ok`**(三实例 `8011` / `8013` / `8014` 已坐实,§21.2 补条 A)⇒ **修复前一律不采**作在线 / 恢复 / 「主机在跑」证据(§14.3 / TC-08 边界补条 / 候选规则 30)。②**「空 listen」既不证「无监听」也不证「主机在线」**;**不得**用其对侧推断任一方向。③与 `tool:hunt-analysis-telemetry-schema-mismatch`(缺键当零值,规则 26)· `tooling:nsm-flows:no-output`(出口缺键,TC-09)**同为 fail-silent 族、错位各不同,禁互代**:本条错在**吞异常**,规则 26 错在**读缺键**,TC-09 错在**出口缺席**。④修法 = **fail-loud**(超时报错 / 空返回不吐 `ok` / `reachable` 标志),属**工具面改动**⇒ commander 自修改流程 + **owner 批**;本面零执行。⑤**代码行号属证据锚**,不构成「已修复」声明。 | 2026-12-12(本批;代码根因定案) | 同 | **open(根因已定,修复待批)** —— 本次是**第二实例**(前例 `hunt_analysis` `count=0`)⇒ 已按「**一族**」记(附注 2)。修复前巡检判定**不得**把空-`ok` 当在线证据。 | §22.4 附注 2 · 轮次页 §三 #1 |
+| 33 | `coverage:telemetry-org-stop:cc_telemetry` | **P2 观察项(覆盖能力轴,非攻击)** | **同 org 多流停写先分三形**:①上游发送侧整体停 ②org / 项目侧写入链断(权限 / 配额 / 端点) ③**配置漂移**(流被改指向 / 停用 / 无人认领)。**区分面 = 各流 `stale` 时差分布 + 同 org 其他面(`chdb` 直采)是否健康**;「巡检路不受影响」只证**巡检不依赖此 org**,**不证该项无害** | ①`stale` 时长**只证「多久没写」**,不证原因(规则 8 / 9:逐流带时点、现算)。②**各流时差悬殊 ⇒ 不是单次同时断**:`default` `892` min / `claude_code_*` `502` min / `eve_ops_tools` `5041` min(**最短与最长差 ≈75.6h**)⇒ 措词**改「多流先后停写」**;派单总的「自 `12-11` ~`12:58Z` 起」**只对得上 `default` 一条**。③**「巡检路通」不得消掉本项**(不同面,规则 22);④与 `coverage:telemetry-attr-leg-silent:eve-traces`(归因腿静默)**同族不同错位,禁互代**;⑤**「无人认领」= 归属缺面,不等于无害**(规则 7 反向)。 | 2026-12-12(本批) | 同 | **open(无人认领)** —— **归属认领优先交 debugman 日巡(明日 `09:07`)**;本面零处置。假设候选已列三形,**未定**。 | 轮次页 §三 #2 / §四 V4 |
+
+### 22.3 本批不刷末见 / 不代判(记账,防「缺读数当维持 / 当降级」)
+
+| 指纹 | 为何不动 | 下批口径 |
+| --- | --- | --- |
+| `cloud:native-audit-not-wired`(TC-03) | 本轮**未报云面读数**(无尾条时点、无窗内条数、无家数口径) | 下轮必取**尾条对时 + 窗内条数 + 家数**;仍只能写「无落地记录」;「三云 / 四云」名单继续待钉 |
+| `tooling:nsm-flows:no-output`(TC-09) · `coverage:dns-aggregation-cap:100rows-5sample`(TC-12) | 本轮未报流量面 / 聚合面读数 | 维持既有观察;**禁**在盲面 / 截断面上凑「无外传 / 无横向 / 无激增」 |
+| `coverage:ssh-audit-tail-stale`(TC-02) · `cov:ssh-audit-quiet:window` | 本轮只给**日面 23 条拒绝**,**未给审计 JSONL 尾条时点** ⇒ 盲窗 / 安静**两形不可分** | 下轮必取**尾条对时**;尾条跟上墙钟 + 差分 0 才可判「安静」 |
+| DNS 三行(`dns-egress:192.168.88.10:mcp-saas` · `dns:192.168.88.12-13:unattributed-src` · `dns:high-entropy-label:baseline-pending`) | 本轮未报 DNS 面 | 7 天频次 / 熵分布 / 解析链未建前**不得判「新面孔」**;`attributed-benign` 不得无限期沿用(§21.2 补条 B) |
+| `credread:vuln-db-env-compose` · `policy:destructive-auto-approval` · `maint:netdiag-wrt` · `ssh:dryrun:nmap-top20` · `stale-config:10.10.10.0-24` · `ssh:setfacl:home-traversal` · `audit:ssh-audit-no-agent-identity` · `tool:hunt-analysis-telemetry-schema-mismatch` · `coverage:telemetry-host-gap:glkvm` | 本轮均**未报读数** | 维持既有状态;`auto` 审批收紧 / `exitCode` 落盘**仍 open · 待 owner 决策** |
+
+### 22.4 附注两条(即生效,**不占规则号**)+ 候选规则 31(待钉)
+
+**附注 1 —— 模式级去重键 ≠ 指纹行。** 「**主机离线**」这类**模式级键**只作 **24h 去重 + 聚合检索**用:**不入主表、不新增事件计数、不作复发率分母**;具体主机仍按**各自行**分记(本例 = `defect:chdb-host-stale:lan-win` / `host:lan-ubuntu:telemetry-stop-1d`),**两机禁合并计数**(形态不同、末样本不同)。理由:模式级是**归类轴**,指纹行是**计数轴**;把归类轴当计数轴会直接把 2 起算成 1 起(或反之),污染复发率与分母 —— 与规则 14 补② / 规则 20 同根。若要给模式级**立行 / 立判例**,取下一空号 **`TC-16`**,**须 commander 派单**(库口径 3)。
+
+**附注 2 —— fail-silent 是「一族」不是一个 bug。** 本批第二实例(`scanNodeListen` 空-`ok`)+ 既有例(`hunt_analysis` `count=0`)= **同一族**:`异常缺席 / 缺键 / 出口缺席` 被当作「面正常」。⇒ 巡检侧**统一执行口径**:凡「**无异常返回**」类读数,**先问它有没有给出「达成语义」的显式字段**(`ok` 的定义 / `reachable` / `exitCode` / 行数分母),**没有则该读数只能记 `unknown` / 不可判**。与规则 19(先问会不会写)、规则 26(缺键 ≠ 零值)、规则 18(先验基线)同根,**错位不同,禁互代**。
+
+**候选规则 31(判据已即时生效;号待 commander 钉,暂不占号)—— 「异常缺席 ≠ 读数正常」**:任何以「**没抛错 / 没报异常 / 返回了对象**」为成功证据的接口,必须同时给出**是否达成目标语义**的显式字段(如 `reachable` / `ok` 的**定义** / `exitCode` / 结果集计数);调用方**不得**以「无异常」推「成功 / 在线 / 有数据」。**判别法(秒认)**:固定耗时 + 恒定返回码 / 恒 `0` / 空集合 —— 三者任一且**耗时呈常量** ⇒ 判**结构性 fail-silent**。**理由**:「异常」是**失败通道**,不是**成功通道**;把失败通道的安静当成成功,等于用「没报警」证明「没出事」。**首个实例** = `defect:scannodelisten-fail-silent:inventory`(§22.2 #32);**同族先例** = 规则 26 / 19 / 18。
+
+### 22.5 待钉 / 待批(本批新增;本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **采集模型口径**(派单称「**拉取式**」vs 卡 §21.6.2 补条 D「**push / `vector` agent**」) | **待钉** —— 影响补条 D 措辞 + §21.6.3 #4 待办(改补核**采集端拉取目标 / 回填队列**) | threatman / operator |
+| 2 | **`lan-ubuntu` herdr 失联时点的面归属**(会话通道最后活动?接管自 tailscale?) | **待钉**(直接决定「逐秒一致」成立与否;若为后者则不成立) | operator / herdr 面 |
+| 3 | **`ops.metrics_host` 2 天 TTL 锚点 + 是否延长**(今 CST `17:15` 到期) | **待钉 + 待 owner 批** | owner / operator |
+| 4 | **glkvm 带外上电批**(`192.168.88.99` 唯一在线入口;console / 电源 = 高危变更) | **待 owner 批** | owner |
+| 5 | `scanNodeListen` **fail-loud 修复**(`reachable` 标志 / 超时报错 / 空返回不吐 `ok`) | **待批**(工具面改动) | commander 自修改流程 + owner |
+| 6 | `cc_telemetry` **停写归属认领**(三形假设未定) | **待 debugman 日巡(明日 `09:07`)优先接手** | debugman |
+| 7 | 「主机离线」**模式级**是否立行 / 立判例(`TC-16`) | **待 commander 钉**(本批按附注 1 处理,不占号) | commander |
+| 8 | ssh 审批门「**同指纹深夜再现 ⇒ 升 P1**」升级闸 | **已按派单入档**(§22.1),待 commander 确认口径 | commander |
+| 9 | **合表债**(§四~§二十一 + 本节)+ 页首「末次更新」回填 | **仍未并**(需整页重写) | owner 批一次合表批 |
+
+> 其余待批项(**`auto` 审批收紧 · `exitCode` 落盘 · `nsm.flows` 接线 + 行数分母 · DNS 聚合输出面 · `lan-ubuntu` 三选一 + `KNOWN_HOSTS` · 492 条假档案删除 · 审计行补 `agent` 字段 · 四云名单 · 回执体补 `target`** 等)**延续 §19.4 原号不变**,本批不重复列。
+
+### 22.6 下批合并 TODO(记账,防丢)
+
+1. §19.1 主表 **#24 / #8** 状态简写改为「**主机侧离线 · 根因已定**(带外劈形待 owner 批);P1 维持;24h 去重 = 『主机离线』模式」;**#22 / #29** 状态简写并入 §22.1 末两行补记。
+2. 把 **§22.2 两行(#32 / #33)** 并入 §19.1 主表;**#32 类段 `defect`、#33 类段 `coverage`** 均在 §19.3 类表在册类内(`coverage` 例可补 `telemetry-org-stop:cc_telemetry`)。
+3. **候选规则 31 + 附注 1 / 2** 并入 §19.2 / 类表说明(**待 commander 钉后占号**;附注条暂不占号)。
+4. **判例号位不变**:下一空号仍 **`TC-16`**(§21.6.2 与本批 §22.5 #7 同指一号)⇒ **本库不自行占号**。
+5. 「主机离线」**模式级键**若要入表,先取得 commander 裁定(附注 1),**不与指纹行混记**。
+
+### 22.7 本节关联
+
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0333Z-threatman-offline-rootcause]]
+- 上轮同两机页:[[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]](§七 sysops 只读复核 = 本批根因的直接前序)
+- 判例面(均**已存在**,本批不占号):[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]]
+- 索引:[[ccoe-agent/judgements/threat-cases/README]](**本批未加行**;下一空号 `TC-16`)· [[ccoe-agent/judgements/README]](J 号链与本库**互不推定**)
+- 同节前序:§21.6(两机状态上一版 + 候选规则 30 + 补条 D / E)· §21.2(补条 A / B / C)· §14.3(假 `ok` 首记)· §6.6.6 / §6.6.7(两段式 + 漂移排除)
+- 同族禁互代:规则 18 / 19 / 26 / 27(先问「这一行是谁写的、怎么给的,再谈它说了什么」)
+- 开发记录指针:[[ccoe-agent/devlog]]
