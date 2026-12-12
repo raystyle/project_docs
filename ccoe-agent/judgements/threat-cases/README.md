@@ -503,3 +503,52 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面 ≠ 无外传)· [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)
 - 同事件前序(`.env` 键名族):[[ccoe-agent/patrol-2026-12-12T0527Z-threatman-p2-archive]] §2.3(首档)· 本页 §八.1 / §八.2 · §十一.7.2(#34 降 P3 并档)
 - J 号面:[[ccoe-agent/judgements/README]](J 号真源在仓内;**与 TC 链互不推定**)
+
+## 十三、威胁巡检轮归档批(窗 `2026-12-12T07:48:55Z`→`08:03:55Z` / CST `2026-12-12 15:48:55`–`16:03:55`;归档 `08:06Z`)—— **0 新立 / 2 同指纹对照 / 号位不变**
+
+> **本节为增量挂载点**(同 §五~§十二 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「本轮威胁巡检 2 条 P2 观察项归档」工单。P0 = 0 / P1 = 0 / P2 = 2。派单口径:条目 1 为「**新面孔**、建议立判例」、条目 2 为「**静默、不立判例、仅记台账**」。
+> **本面重校结果**:**2/2 均直命中既有判例正文** ⇒ **条目 1 不是新面孔**(子域串与 TC-15 实例锚**逐字相同**)、条目 2 = **TC-02 形①合法安静** ⇒ **本批不新立档、不新占号**;**下一空号仍为 `TC-17`**(库口径 3:本库不自行占号)。
+> **编号口径(防串号,第四次)**:派单要求「按 **判例 J-01+** 体系顺延」⇒ **本库不接 J 号**。`J-01`~`J-05` 已映射 `TC-01`~`TC-05`;`J-06` / `J-07` / `J-08` 已由 dev 面判例占用([[ccoe-agent/judgements/README]]);`J-16` 已占、`J-17` 号位记载不一致;若日后真要正式占 J 号,**新号从 `J-18` 起且待 owner 钉**。**本轮更进一步:连 TC 新号都不占**(两条都有直接先例)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 13.1 两条 × 先例对照(派单键形 → 规范键 → 判例 → 结论)
+
+| # | 派单键形(原样保留) | 规范键 / 卡行 | 命中判例 | 有无先例 | 对照结论 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **`dns:vercel-dns-013-random-sub:192.168.88.10`** | `dns:high-entropy-label:baseline-pending`(卡行既有;状态挂 `attributed-benign`) | **TC-15**(高熵子域先归因再定级)· 禁互代 TC-10 / TC-12 / TC-09 · 规则 7 / 12 / 24 / 27 | **有(直接;同实例锚)** | **P2 维持**;子域 **`a5a0de4e3add4334.vercel-dns-013.com`** 与 TC-15 §一 观察形**逐字相同** ⇒ **同实例第 2 现**(距首例约 `4h43m`),**不新开档、不新增事件计数**;**`AAAA` 面解析 IP 集未取 ⇒ TC-15 §四 重开条件①「IP 集变化」记不可判**;升级闸以**补记**入 TC-15 §七 |
+| 2 | **`coverage:ssh-audit-silent`** | `coverage:ssh-audit-tail-stale`(TC-02 首立键)+ 同族 `cov:ssh-audit-quiet:window`(规则 10) | **TC-02**(尾条对时 = 盲窗必声明)· 规则 10 / 16 / 19 · 属主面 TC-06 | **有(直接)** | **P2 维持**;**判形①合法安静**:尾条 `07:30:58.763Z` **早于窗首 `17m56.237s`** + 窗后 `1min`(`08:04Z`)有 `2` 条 `Accepted publickey`(属主 = 本岗自身只读会话,已核)⇒ **采集链存活**,停写不成立;**窗内调用面未取 ⇒ 不结案**;报告只能写「**无记录**」 |
+
+### 13.2 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本轮派单键形 | 归位依据 |
+| --- | --- | --- |
+| `dns:high-entropy-label:baseline-pending` | `dns:vercel-dns-013-random-sub:192.168.88.10` | 类段合规,但主体写**外观描述**(`random-sub`)+ 源 IP 入键 ⇒ 主体应为性质面;与 TC-15 既有别名 `dns:dga-shape:vercel-dns-013` **同族** |
+| `coverage:ssh-audit-tail-stale` | `coverage:ssh-audit-silent` | 类段合规,主语写**现象名**(`silent`)⇒ 语义近 `cov:ssh-audit-quiet:window`;「静默」是**观察现象**,判据面仍是「尾条对时 + 三形判别」 |
+
+> **键形漂移提醒**:两条派单键**均与归档形不同** ⇒ 若入台账则**去重面结构上不命中**(`suppressed` 恒 `0`);派单**未给 `recorded` / `suppressed`** ⇒ 本面**不代读去重态**(卡 §13.3 附注条)。
+
+### 13.3 补记 / 补条(已落地,均不占号)
+
+| 落点 | 内容 |
+| --- | --- |
+| **TC-15 §七 补记** | 同实例第 2 现 + **DNS 隧道量化升级闸**(`15min` 内同基域 ≥`3` 次 **或** 大流量 `TXT` / `NULL` ⇒ **P1** + 隧道形态核查)+ `AAAA` 缺面 + 「实例锚字串比形状更重要」方法论增量 |
+| **TC-02 §八 本轮对照** | 「静默」**三形判别次序**(尾条 vs **窗首** → 窗后最近写入 → 工具是否写审计)+ 两条硬口径(形①不放宽报告口径;属主已核 ≠ 窗内无人操作)+ 待补口径三件 |
+
+### 13.4 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `AAAA` 面解析 IP 集(与 `A` 面原锚 `64.239.109.1` / `64.239.123.1` 是否同集) | **待补**(决定 TC-15 §四 重开条件①) | threatman |
+| 2 | 条目 1 是否被 commander 判「独立成例」 | **本面不占号**;若立,候选 `TC-17`,键形候选 `dns:tunnel-quant-gate:192.168.88.10` | commander 派单 |
+| 3 | `ssh-audit` 窗内有无工具调用 | **待补**(决定 TC-02 形①/形②) | threatman |
+| 4 | 每轮「尾条时点 + 窗后首次写入时点 + 窗内调用数」三件同记 | **建议采纳**(三件齐可一次定形) | threatman / commander 钉口径 |
+| 5 | DNS 7 天基线三面(频次 / 熵分布 / `NS`·`SOA`) | **仍缺**(本例不抵基线面) | threatman / operator |
+
+### 13.5 本节关联
+
+- 轮次证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0748Z-threatman-p2-archive]]
+- 判例正文(本批补记):[[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§二十七**
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]](出站三题)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面 ≠ 无外传)· [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)· [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]](无记录 ≠ 无动作)
+- 上批:§十二(W11 轮;TC-17 立判建议仍待裁)· §十一.7(TC-16 落号批)

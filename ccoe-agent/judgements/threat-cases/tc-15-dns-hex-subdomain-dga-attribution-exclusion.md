@@ -73,3 +73,48 @@ tags: [judgement, threat-case, fingerprint, dns, dga, cname, attribution, false-
 - 误报代价先例(同类):[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](假阳性占复核带宽)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](未对拍先定性)
 - 判例库索引:[[ccoe-agent/judgements/threat-cases/README]](本批挂 §八)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 七、补记 —— 同实例第 2 现 + 量化升级闸(2026-12-12 巡检轮,窗 `07:48:55Z`–`08:03:55Z`;归档 `08:06Z`)
+
+> **本节不改 §一~§六 任何事实与判据**,只做三件事:①记一次**同实例重现**;②补一条**可当场执行的量化升级闸**(§四 原为定性条件);③挂一处**缺面**。零值纪律不变。
+
+### 7.1 本轮事实(转述)
+
+| 项 | 值 |
+| --- | --- |
+| 时点 / 归属 | **`2026-12-12T08:03:50Z` = CST `16:03:50`**;窗内(窗末前 `5s`) |
+| 子域串 | **`a5a0de4e3add4334.vercel-dns-013.com`** —— **与 §一 观察形逐字相同**(字串 / 基域 / 十六进制标签全同) |
+| 查询形 | `192.168.88.10` 发起,**`qtype=AAAA`**,`rcode=OK`;**单次**;**无同基域重复**;**无配对出站流量** |
+| 距首例时差 | 首例窗 `03:05:39Z`–`03:20:39Z` ⇒ 本轮约 **`4h43m`** 后 |
+| 判级 | **P2 观察维持**;**`attributed-benign` 不重启升级**(§三.4);亦**不因「已良性」而免检** |
+
+### 7.2 量化升级闸(本节新增,即生效;接 §四 条件面)
+
+| 闸 | 条件(任一命中即触发) | 处置 |
+| --- | --- | --- |
+| **频次闸** | **`15min` 内同基域 ≥ `3` 次** | 升 **P1** 报 commander,做 **DNS 隧道形态核查** |
+| **隧道形态闸** | 出现**大流量 `TXT` / `NULL` 查询** | 同上;**`TXT` / `NULL` 是隧道包型,与「高熵标签」正交** |
+
+- **两闸独立**:任一命中即升,不必等两闸叠加;两闸均不命中 ⇒ 维持 P2,**不得**以「形状像 DGA」升格(§五.2)。
+- **数字不入指纹键**(规则 20):`15min` / `3` / 「大流量」阈值只存在于轮次页与本补记,卡面键形仍为 `dns:high-entropy-label:baseline-pending`。
+- **截断面限制(禁互代)**:频次闸在采样上限面(TC-12,`100rows-5sample`)下**只能记「不可判」**;**`TXT` / `NULL` 面未接线** ⇒ 只能写「未覆盖」,**不得**写「无隧道」。
+
+### 7.3 缺面(待补,不结案)
+
+| # | 缺口 | 影响 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **`AAAA` 面解析 IP 集未转记**(只给 `rcode=OK`) | §四 重开条件①「**解析 IP 集变化**」**不可判**(`A` 面原锚 `64.239.109.1` / `64.239.123.1`;`AAAA` 面集未知)⇒ **双栈下 A/AAAA 是两面,不能拿 A 面老锚充数** | threatman |
+| 2 | 7 天基线三面(频次 / 熵分布 / `NS`·`SOA`) | 仍缺;本位仍是**实例结论**,不是基线结论(§五.4) | operator / threatman |
+
+### 7.4 本节的方法论增量(给后续归档读)
+
+- **实例锚字串比形状更重要**:本例之所以被一次认出,就因为 §三.2「实例锚必带」在本档里存了**子域全串**。⇒ 后续新立高熵子域档时,**子域全串必存原文**;归档侧拿串回搜即可秒判「同实例 / 新实例」。
+- **「同实例第 2 现」的正确写法**:只回写末见 + 时点,**不新增事件计数**(同实例不刷复发率分母);若要计「该基域出现几次」,属**频次闸面**,记在轮次页。
+- **不能反过来做白名单**:`attributed-benign` 只结**该实例该时点**,不构成「`*.vercel-dns-0xx.com` 一律安全」—— 新标签(同基域不同十六进制串)仍是**新实例**,按 §二 四步重跑。
+
+### 7.5 本节关联
+
+- 轮次证据页:[[ccoe-agent/patrol-2026-12-12T0748Z-threatman-p2-archive]](§2.1 / §三 V1 / §六 验收)
+- 指纹卡回写:[[ccoe-agent/threat-fingerprints]] **§二十七**
+- 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] **§十三**
+- 禁互代:[[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](flows 盲面)· [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]](出站三题)
