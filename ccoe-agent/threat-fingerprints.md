@@ -2189,3 +2189,71 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 同节前序:§31.1(轴2 销项首立)· §31.2(两集法)· §31.4(`egress:` 类段首用)· §32.1 / §32.2(新锚 + 补记 A)
 - 判例索引(本批**未加行**;下一空号仍 `TC-19`):[[ccoe-agent/judgements/threat-cases/README]]
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+## 三十四、终局收口批(窗 `2026-12-12T15:22Z`–`15:37Z` / CST `23:22`–`23:37`;归档 `15:50Z`)—— **2 销项 + 2 归位 + 2 行补记 + 4 新行(#37–#40)+ owner 决策 4 项**,**0 新判例号**
+
+> **本节为增量挂载点**(同 §二十一 / §二十四 / §三十一~§三十三 约定):销项 / 归位 / 新行 / 待批先挂本节,**即时生效**;待合表时并入 §19.1 主表 / §19.2 规则表 / §19.3 类表。**不重排行号、不改历史行、不改任何判据列 / 误判边界列、不新增事件计数**。
+> **覆盖声明(重要)**:①§33.2 的两条**候选**销项键本批**落定**(`egress:lan-mac:tc-bj-rustdesk-21116` 转正为销项条目;`egress:wrt:tc-hk-xray-2053` **源层补齐**后沿用);②`#8` / `#24` **只补状态(级不动、末见不刷)**;③`#19` / `#34` / `#22` / `#29` / `#35` / `#36` 等本批**未报读数、不刷**。
+> **事实来源**:commander 派单转述的 **threatman / sysops / tcops / aliops 回执**。本面**未上机、未复跑、未取云 API、未读台账**。零值纪律:只出**键名 / 路径 / 资产标识 / 实例 ID / recordId / 计数 / 时点 / 指纹串 / 判例号**。
+> **同期证据页**:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-closeout]](裁定面)· [[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]](台账快照 / 判据面)。
+
+### 34.1 销项 / 归位(2 销项 + 2 归位;**不入事件计数、不新开行号**)
+
+| # | 项 | 裁定 | 依据(回执转记) | 落法 |
+| --- | --- | --- | --- | --- |
+| 1 | `flows.egress.192.168.88.10:21116` → `62.234.186.128:21116/UDP` | **销项落定** | 目标 = **`tc-bj`(实例 `lhins-a4h9r36u`)`rustdesk hbbs`**,`2026-12-07` 起**资产 / 服务 / 防火墙三账在册**;发起侧 `88.10` / `88.170` **同 MAC** = `lan-mac`(TC-10 在册)的 RustDesk 客户端;证据 = **tcops 实例 ID** + **DNSPod `raystyle.cn` A 记录(`recordId 2353913293` / `2353913294`)** | 入 **`egress:lan-mac:tc-bj-rustdesk-21116`**(候选键 **转正**),状态 `attributed-benign`(在册服务);与 `egress:wrt:tc-hk-xray-2053` **并列**为 `egress:` 类段销项条目 |
+| 2 | `flows.egress.43.161.248.154:2053` | **源层补齐,销项闭合** | 目标 = **`tc-hk`(实例 `lhins-94fpho0b`)`xray`**(`2026-12-07` 端口轮换 `8443`→`2053` 在册);**源 = `192.168.88.2` = `wrt`**(网关透明代理客户端) | 与 **§31.1 #1 `egress:wrt:tc-hk-xray-2053`** **完全同面** ⇒ 沿用销项,**不新开行、不新开判例** |
+| 3 | `flows.stun.47.112.201.254:3478` | **归位到主机层(`glkvm`),不销项** | 归因 = **`192.168.88.99` = `glkvm`**(资产在册;**MAC `94:83:c4:e4:80:37` 双向吻合**;tsnet `100.64.0.14`);形态 = **云 P2P NAT 穿透 keepalive**(UDP `3478`/`3479`、`UNREPLIED`、周期刷新);**疑似 GoodCloud / AstroWarp(推断未实证)**;`aliops` 证 **`47.112.201.254` 非自有资产**(第三方阿里云租户) | 落**新行 #37**;**P2 观察 + owner 确认项**;**不整体销项**(派单原为两目标并写,现拆两主体) |
+| 4 | `flows.stun.62.234.186.128:3478` | **归位 = 在册基线** | `tc-bj` 内嵌 **embedded DERP** 的 STUN 口,防火墙放行清单内(维持 §33.2 口径) | **不新行**;与 #37 **两主体不互消**(同属 STUN 族 ≠ 同案) |
+
+> **同机另两面(归入 #37 / #38,禁合并)**:→ `47.112.18.104:3479`(**3 条同形**)= **同指纹多目标**(并入 #37,不按目标数计事件);→ `120.76.178.211:28883`(**TCP / `ESTABLISHED` / 14.6k 包 / 967KB**,未归因)= **另立 #38**。
+
+### 34.2 行回写(2 行;**只补记,级不动、末见不刷**)
+
+| 卡行 | 级 | 末见 | **状态补记(本节口径)** |
+| --- | --- | --- | --- |
+| **#8** `host:lan-ubuntu:telemetry-stop-1d` | **P1 维持**(规则 11 第十四实例) | **不刷**(集 B `2026-12-12T10:18:01Z` 未推进) | **新增 L2 实证面(sysops 三视角:`lan-pve` / `lan-linux` / `wrt`)**:`ping` **100% 丢** · ARP **`FAILED` / `INCOMPLETE` 且无 `lladdr`** · **PVE 无对应运行客机** · **「换 IP 在线」假设已证伪**(`10.10.10.x` 仅历史残留)= **漂移支第三证关闭** ⇒ 定性 = **整机不在网**,非服务层失联;停报起点 CST `18:18` 与「下班后关机 / 睡眠」形态**相容**;**禁写「已关机 / 已断电」**(关机 / 断电 / 硬挂三形未被本轮劈开,带外 glkvm 画面仍待 owner 批);零处置、不自治重启、不摘 `KNOWN_HOSTS`。 |
+| **#24** `defect:chdb-host-stale:lan-win` | **P1 维持**(§15.1 落定,**不得回退**) | **不刷**(新锚 `2026-12-12T11:05:20Z` 未推进) | 同上三视角 / 同四件证据面同向(本轮两机并测,不并计);停报起点 CST `19:05` 同「下班关机」形态相容;**形态定性仍为「主机侧离线 · 整机不在网」,细分未劈**;会话面(`herdr-app` / 十项目)双面记账维持;两机**禁合并计数**。 |
+
+> **两机纪律重申**:①形态不同、末样本 / 末回程不同 ⇒ **禁互为复发率分母**;②**禁写「全窗干净」**(规则 22);③`scanNodeListen` 类 `8.0s ± 少量毫秒 + ok` **一律不采**(假 `ok` 已坐实,常量带 `8011`–`8019`)。
+
+### 34.3 新增四行(本节即生效;下批并入 §19.1 主表)
+
+| # | 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 37 | `egress:glkvm:cloud-p2p-stun-keepalive`(alias `flows.stun.47.112.201.254:3478` · `egress-unattributed:47.112.201.254:3478`) | **P2 观察项 + owner 确认项**(确认非本人启用 ⇒ **P1**) | **自有带外设备向第三方云 STUN 周期刷新**固定三序:①**主机层**(资产在册 + MAC 双向吻合 + tailnet 端点)②**用途层**(云远程访问 / 厂商 P2P 穿透 keepalive 候选)③**授权层**(是否本人启用)。**前两层闭合 ≠ 第三层闭合** | ①`UNREPLIED` 只证**观测面无回包**,不证「隧道未建立」(可走其他路径);②同形多目标(`47.112.18.104:3479` 3 条)= **同指纹多目标**,不按目标数计事件;③厂牌云服务(**GoodCloud / AstroWarp**)为**推断未实证** ⇒ 引用必带「推断」,禁写「已确认」;④**资产在册 ≠ 该云服务被授权启用**(规则 12 双题);⑤**唯一升格闸** = owner 确认**非本人启用** ⇒ P1;⑥与 #38 **同主机不同形,禁互消解**;⑦与 `egress:wrt:tc-hk-xray-2053`(已销项)**主体不同**:那条是**自家网关代理**,本条是**带外设备的厂商云通道** | 2026-12-12(本窗) | `2026-12-12T15:37Z` | **open(P2 观察;owner 确认中)** —— 零处置;确认后可两条路:本人启用 ⇒ 销项级观察/关单;非本人启用 ⇒ P1 并派取证 | §34.1 #3 · closeout §2.1 |
+| 38 | `egress:glkvm:unattributed-tcp-longconn:120.76.178.211-28883` | **P2 观察项(未归因)** | **同主机出现与已知云 P2P 形不同的 TCP 长连时,「同机」≠「同案」**:①**主机层**(已钉 `glkvm`)②**目标层**(第三方云租户 / 厂商服务 / 未知)③**内容面**(有无外传证据)。三层**各自回答** | ①`ESTABLISHED` + 字节量(**14.6k 包 / 967KB**)只证**确有过双向数据**,不证「已外传敏感内容」,也不证「未授权」(内容面缺面);②体积读数只在**已接线面**成立,flows 面未通(TC-09)前不外推;③**非标端口 `28883` = 升格闸候选**,但**须先归因**;④**禁与 #37 合并**成「一次云访问事件」;⑤归因到厂商云 / owner 自有服务 ⇒ 并 #37 或销项;归因不明且持续 ⇒ 报 commander | 2026-12-12(本窗) | `2026-12-12T15:37Z` | **open(未归因)** —— 零处置;待取目标层(第三方云归属)与内容面 | §34.1 同机另两面 · closeout §2.1 |
+| 39 | `defect:headscale-derp-stun-placeholder:tc-bj`(alias `flows.stun.198.51.100.1:3478` · `defect:derp-stun-placeholder`) | **P2(配置缺陷,非威胁)** | **全舰队多台同 `sport` STUN 探测 RFC5737 不可路由占位地址** = **配置占位符未替换**,三证合一:①目标落 **`TEST-NET-2`(198.51.100.0/24)** ②与 **DERP map `Region 999` 的 `IPv4 = 198.51.100.1`** 逐值吻合 ③跨多台**同 `sport`(41641)** | ①包量(十几万)**不构成外联 / 外传证据**,**禁写「异常外联 / 可疑」**;②「不可路由」⇒ 无实际对端,**安全面影响低、判读面影响高**(污染 flows 基线 / 抬高噪声);③修复 = `tc-bj` headscale 配置(**服务面变更 ⇒ owner 批 + 变更窗**),本面零执行;④修完须复核 DERP map `Region 999` 与 STUN 实测口;⑤与 `egress:` 销项**不同面**(自伤型噪声 ≠ 出站链路);⑥修复前该段流量**不得计入 flows 基线分母** | 2026-12-12(本窗) | `2026-12-12T15:37Z` | **open(修复线待批)** —— 建议开修复线;零处置 | closeout §3.1 |
+| 40 | `coverage:tcops-api-gap:lighthouse-swas` | **P3 观察项(工具面能力债,非威胁)** | 云资产清点面「**`lhins-` 实例 ID 查不到**」时,先判**工具面 API 缺位**(Lighthouse / SWAS 未接),**不判「资产不存在」**;面缺只记**未判** | ①「查不到」≠「不存在」≠「未在册」(三题分开,规则 7 / 12);②命中的 `lhins-` 实例已在 **tcops 资产面在册**(`tc-bj` / `tc-hk`)⇒ 本条**只证取数面缺口**;③补 `tc_lighthouse` = **工具面改动** ⇒ commander 自修改流程 + owner 批;④与 **#10 `cloud:native-audit-not-wired`** **不同面**:那条管**写动作可见性**,本条管**资源清点取数**,**禁互代** | 2026-12-12(本窗) | `2026-12-12T15:37Z` | **open(待批)** —— 零处置;**不得**据此写「云面已清点完整」 | closeout §3.2 |
+
+### 34.4 owner 决策清单(本面零执行;与 closeout §五 同表,**单一真源=本节**)
+
+| # | 项 | 现状 / 前置 | 若判「否 / 不批」 | 归属 |
+| --- | --- | --- | --- | --- |
+| 1 | **glkvm 云远程访问是否 owner 本人启用** | **待确认**(归因已到主机层,授权面未答) | **升 P1**;同时左右 #38 长连归因 | **owner** |
+| 2 | **云原生审计 API 接面立项** | 已在 [[ccoe-agent/known-blind-windows]] **§十** 在册(BW-01~03 open);**家数 6 次不一致未钉** | 云控制面写动作继续**不可判** ⇒ 只能写「有限覆盖」 | **owner**(云侧配置 + 工具面) |
+| 3 | **`tc-bj` RustDesk 限源评估**(`21115-21119` 公网暴露 + `raystyle.cn` 同机) | **待评估 / 待批**(写面) | 暴露面**维持现状**(既有设计,非本轮新增) | **owner** → operator / tcops |
+| 4 | **可选两项**:①headscale DERP 占位符修复(#39)②`tc_lighthouse` 工具补缺(#40) | ①污染 flows 基线 ②云资产清点缺一面 | ①噪声持续 ②`lhins-` 实例继续「查不到」 | **owner / commander 排期** |
+
+**持续挂账(不计入本批)**:①**云审计家数第 6 次不一致**(派单四家 vs 在册三家)⇒ **名单仍待钉**;②**合表债**(§四~§三十三 + 本节);③两机带外劈形(glkvm 画面 / 交换机端口 link)仍待 owner 批。
+
+### 34.5 下批合并 TODO(记账,防丢)
+
+1. **#37–#40 四行**并入 §19.1 主表;类段 `egress`(已在册 §31.4)/ `defect` / `coverage` **均无需新增类行**。
+2. **销项条目转正**:`egress:lan-mac:tc-bj-rustdesk-21116` 正式入 `egress:` 类段销项清单(与 `egress:wrt:tc-hk-xray-2053` 并列);**不入事件计数**。
+3. **#8 / #24 状态简写**补「**L2 三视角实证(`lan-pve` / `lan-linux` / `wrt`);换 IP 假设证伪;关停形态与下班关机相容;末见不刷;P1 维持**」;**级列一字不改**。
+4. **#12 `dns-egress:192.168.88.10:mcp-saas` 的「IP↔MAC↔主机名三绑定」项**改指 **[[ccoe-agent/asset-conflict-register]] C-01**(`lan-mac` `.169` / `.10` / `.170`),**不重复登记**;`lan-linux2` 地址冲突见 C-02。
+5. 合表时**不得回退** #8 / #24 的 P1,也**不得**把 #37(归因到主机层)写成「已销项」——**授权面未答就仍是观察项**。
+
+### 34.6 本节关联
+
+- 裁定面(同窗):[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-closeout]](销项 / 归位 / owner 决策全文)
+- 台账面(同窗):[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]](本条结掉其 §六 待钉 #1 `47.112.201.254` 归属 / #3 轴2 源层 / #7 两机可达面)
+- **新建台账**:[[ccoe-agent/asset-conflict-register]](C-01 `lan-mac` · C-02 `lan-linux2` · C-04 `glkvm` 备用 `.172` · R-01~R-03 地址易混)
+- 命中判例:[[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面)**·** [[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]](残留作业)**·** [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界)
+- 前序销项 / 类段:§31.1(`egress:wrt:tc-hk-xray-2053` 首立)· §31.4(`egress` / `stale-job` 类段)· §33.2(`tc-bj` 两服务同机并存 / `tc-hk` 目标层先例)· §33.3 补记 A(先查登记口段)/ 补记 B(同目标不同源)
+- 资产 / 服务真源(只引用):[[ai-ccoe/inventory/services]] · [[ai-ccoe/inventory/network-ip]] · [[herdr-ccoe/tracking/tracking-tailnet-domains]] · [[herdr-ccoe/tracking/tracking-fleet-drift]]
+- 台账:[[ccoe-agent/known-blind-windows]] **§十一**(本批核验回写;家数第 6 次)
+- 判例索引(本批**未加行**;下一空号仍 `TC-19`):[[ccoe-agent/judgements/threat-cases/README]]
+- 开发记录指针:[[ccoe-agent/devlog]]
