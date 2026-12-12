@@ -105,3 +105,14 @@ tags: [judgement, index, ccoe-agent]
 - **本批落档**:**TC-16**(停报归因必须实测可达性 —— 历史 inventory 回执不得作「主机在线」旁证)→ [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]];**不新开指纹行**(挂具 §21.6.2 候选规则 30 + 假 `ok` 系列)。
 - **号位现状(本节为准)**:**已占至 `TC-16` ⇒ 下一空号 `TC-17`**(上方「下一空号 `TC-16`」行自此作废,不再引用);J 号口径不变:若日后要正式占 J 号,新号仍**从 `J-18` 起且待 owner 钉**。
 - **检索提醒不变**:J 链(仓内正文真源)与 TC 链(威胁巡检面)**互不推定**。
+
+
+## 威胁判例库追加(2026-12-12 窗归档批;只修号位,不改 J 号表)
+
+> 本节延续上方各段,**不改 J 号表、不改历史行**;只把号位口径拉回真实。
+
+- **本批落档**:**TC-17**(「删痕遗留脚本指向未在册网段空转」= 只读归因、不处置不升级;终止属变更须 owner)→ [[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]];**同批新开指纹行**(卡面 **§31.3 / #36** `stale-job:lan-pve:nacos-race-leftover`)。
+- **同批不立档两条**:①`egress:wrt:tc-hk-xray-2053`(wrt sing-box 网关级出站 → `tc-hk` xray `2053` **在册资产**)⇒ **归因销项条目**;②`host:lan-ubuntu:telemetry-stop-1d`(派单形 `host-dark:…`)⇒ **既有行别名归位**。两者**不占号、不新增事件计数**。
+- **号位现状(本节为准)**:**已占至 `TC-17` ⇒ 下一空号 `TC-18`**(上方「下一空号 `TC-17`」行自此作废,不再引用);J 号口径不变:若日后要正式占 J 号,新号仍**从 `J-18` 起且待 owner 钉**。
+- **落档面**:卡面回写 = [[ccoe-agent/threat-fingerprints]] **§三十一**;TC 库索引 = [[ccoe-agent/judgements/threat-cases/README]] **§十六**。
+- **检索提醒不变**:J 链(仓内正文真源)与 TC 链(威胁巡检面)**互不推定**。

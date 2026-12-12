@@ -671,3 +671,63 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§三十**
 - 台账:[[ccoe-agent/known-blind-windows]] **§八**(BW-01~03 核验时点)
 - 上批:§十四(窗 `08:17Z`–`08:32Z`)· §十三(窗 `07:48Z`–`08:03Z`)· §十二(W11 轮)
+
+
+## 十六、威胁巡检窗归档批(窗 `2026-12-12 18:39`–`18:54 CST` / `2026-12-12T10:39Z`–`10:54Z`;归档 `2026-12-12T11:01Z`)—— **1 新立(TC-17)+ 2 条归因不动档(销项 / 别名归位)**
+
+> **本节为增量挂载点**(同 §五~§十五 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 授权的窗收口工单(只写判例库 / 指纹卡):3 条归因结论中 **1 条新形立判(TC-17)**、**1 条在册资产销项(不立档)**、**1 条既有行别名归位(不立档)**。
+> **号位**:§十五 后空号 = `TC-17` ⇒ **本批占用**(commander 授权);**下一空号改为 `TC-18`**。
+> **编号口径(防串号,第七次)**:本库**不接 J 号** —— `J-01`~`J-05` 已映射 `TC-01`~`TC-05`;`J-06`~`J-08` 由 dev 面占用(`J-16` 已占、`J-17` 号位记载不一致)⇒ 若日后要正式占 J 号,**新号从 `J-18` 起且待 owner 钉**;**J 号与 TC 号互不推定**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 16.1 新增判例(1 条,等效入 §一 对照表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级 / 重开条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-17** | `stale-job:lan-pve:nacos-race-leftover`(卡行 **#36**;新类段 `stale-job` = 残留作业;别名 `probe-scan:lan-pve:pid1593923:192.168.96.22:8848` · `attrib:leftover-job-idle-probe`) | **「删痕遗留脚本指向未在册网段空转」= 空转,不是横向」**:固定四序 —— ①**进程面**(`argv` / `PPID` / `cwd` / 启动时点)②**目标面**(在不在册 / 可不可路由 / 是否 docker 网桥段)③**连接面**(`SYN-SENT` 计数 / 有无 `ESTABLISHED` / 目标集扇出)④**路径面**(脚本 / `cwd` / 日志三处)。**只读归因、不处置、不升级**;**终止 / 清理属变更须 owner** | **P2 观察项(已归因 · 零影响面)** | 出现 `ESTABLISHED` · 目标集扇出(子网扫 / 多端口)· 叠凭据面 ⇒ **升 P1**;owner 批终止后记结案 | 2026-12-12 巡检窗(`18:39`–`18:54` CST) | [[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]] |
+
+### 16.2 归因不动档(2 条;本批**不新立**,理由记明)
+
+| # | 派单键形(原样) | 落点 | 处置理由 |
+| --- | --- | --- | --- |
+| 1 | `egress-unattributed:43.161.248.154:2053:192.168.88.2` | 卡面 **`egress:wrt:tc-hk-xray-2053`**(归因销项条目,**不新开指纹行、不新开判例档**) | 已归因为 **`wrt` 上 sing-box(pid `15869`)网关级出站代理** → 目标 `43.161.248.154:2053` = **`tc-hk` xray `2053` 在册资产** ⇒ **无未归因、无异常面**,按**口径 6**(卡行已有不重开档)+ **规则 20**(类段写性质、主体去 IP:port)走**别名归位**;**不入事件计数** |
+| 3 | `host-dark:lan-ubuntu:100.64.0.6:2026-12-12` | 既有 **TC-01** / 卡 **#8** `host:lan-ubuntu:telemetry-stop-1d` | 同主机面、同形态(整机离网);本窗 sysops 三查同向:3 源 L2 不可达(ARP `incomplete` + `No route to host`)· headscale offline `rx=0` 自 **`2026-12-12 18:18:01 CST`** · 无维护迹象 · 非 PVE 客体 · 失陷无前兆 ⇒ **P1 维持**;**别名归位,不新开行、不新开档** |
+
+### 16.3 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本窗派单键形 | 归位依据 |
+| --- | --- | --- |
+| `stale-job:lan-pve:nacos-race-leftover` | `probe-scan:lan-pve:pid1593923:192.168.96.22:8848` | 类段写**外观**(`probe-scan`)+ **pid** + **目标 IP:port** 入键 ⇒ 违规形;规范类段 = **性质** `stale-job`(残留作业),主体 = 主机 + 脚本名(去 pid / 去目标 / 去日期) |
+| `egress:wrt:tc-hk-xray-2053` | `egress-unattributed:43.161.248.154:2053:192.168.88.2` | 类段写**归因状态外观**(`unattributed`)+ 目标 IP:port + 源 IP 入键 ⇒ 违规形;规范类段 = 性质 `egress`(出站链路),主体 = 源主机 + 目标资产标识 |
+| `host:lan-ubuntu:telemetry-stop-1d` | `host-dark:lan-ubuntu:100.64.0.6:2026-12-12` | 类段写**现象**(`host-dark`)+ tailnet IP + 日期尾段 ⇒ 违规形;同主体、同形态 ⇒ 入原行;**日期尾段另使去重面结构上不命中**(卡 §13.3 附注条) |
+
+> **键形漂移提醒**:第三条派单键**带日期尾段**、第二条带 **pid + 双 IP:port** ⇒ 若直接入台账,**24h 去重结构上不命中**(`suppressed` 恒 `0`);本窗派单**未给 `recorded` / `suppressed`** ⇒ 本面**不代读去重态**。
+
+### 16.4 同指纹对照(TC-01:两集分开记;不新开档)
+
+| 判例 | 本窗内容 | 落法 |
+| --- | --- | --- |
+| **TC-01** / `host:lan-ubuntu:telemetry-stop-1d` | 卡面旧末样本 `2026-12-10T09:15:55Z` 与本窗实测**末回程 `2026-12-12 18:18:01 CST`** 两说 ⇒ **以 sysops 实测为准** | **两集分开记**(卡 §31.2):集 A 时间线止于 `18:18:01 CST` 前(**恢复时点缺面**)、**连续停报时长不得再外推**;集 B 自该时点起 `rx=0` + L2 不可达;**P1 维持、不回退**;两集**禁合并计时** |
+
+### 16.5 既有口径核对(结论:**本库无需改**)
+
+- `lan-ubuntu` **P1 不回退** · **恢复 = glkvm OOB** · **处置 = 资产核销 / tailnet key 吊销二选一** —— 与 TC-01 行 / §一 对照表现状**一致**,本批**未改一字、无需改**;若 owner 批「三选一」或 TTL 延长,按合表批一次回写。
+
+### 16.6 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `nacos_race.py`(pid `1593923`)**终止 / 清理** | **待 owner 批**(变更;清理前保留 `/proc/<pid>` 证据面) | owner |
+| 2 | `wrt` sing-box(pid `15869`)**服务 / 资产面登记** | **建议登记**(本库只记销项) | 资产账面 + commander |
+| 3 | `lan-ubuntu` **集 A 恢复 / 在线区间** | **缺面待补**(不作判级依据) | threatman / sysops |
+| 4 | `lan-ubuntu` **集 B 带外劈形**(断电 / 硬挂 / carrier) | **待 owner 批**(glkvm / 交换机端口 link) | owner / sysops |
+
+### 16.7 本节关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§三十一**(三条归因结论 / #36 新行 / 两集分开记 / 新类段 `egress` · `stale-job`)
+- 命中既有判例:[[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]
+- 在册资产 / 端口实测面:[[herdr-ccoe/tracking/tracking-fleet-drift]](`tc-hk` xray 登记 `8443` → 实测 `2053`)
+- 上批:§十五(窗 `09:14Z`–`09:29Z`)· §十四(窗 `08:17Z`–`08:32Z`)
