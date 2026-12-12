@@ -815,3 +815,72 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 | 1 | §十七 标题块第二行 | 笔误「**本犯**无独立 patrol 页」⇒ 正确读法 = 「**本批**无独立 patrol 页」 |
 
 > 本节为**格式自校**,**不改判据 / 不改结论 / 不产生事件计数**;合表时按本节录入。
+
+## 十八、威胁巡检轮归档批(窗 `2026-12-12T17:15Z`–`17:35Z` / CST `2026-12-13 01:15`–`01:35`;归档 `2026-12-12T17:33Z` / CST `01:33`)—— **1 新立(TC-19)+ 4 条 P2 观察归档 / 号位 `TC-20`**
+
+> **本节为增量挂载点**(同 §五~§十七 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「威胁巡检 P2 归档 + 新判例立档」工单:P1 ��报 1 条(→ **新立 TC-19**)+ P2 观察 4 条。
+> **号位**:§十七 已占 `TC-18` ⇒ **本批接 `TC-19`**(commander 派单授权占号);**下一空号改为 `TC-20`**(§5.5 / §6 / §7 / §8 / §16 / §十七 原文不改,号位以本节为准)。
+> **编号口径(防串号,第九次)**:派单要求「在 J 系列所在笔记追加、编号顺延」⇒ **本库不接 J 号**(`J-01`~`J-05` 已映射 `TC-01`~`TC-05`;`J-06`~`J-08` 由 dev 面判例占用;`J-16` 已占、`J-17` 号位记载不一致;本库口径 3:不向仓内 `docs/judgements.md` 写号)。**J 链与 TC 链互不推定**;J 号面已在 [[ccoe-agent/judgements/README]] 同批追加段记明。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 18.1 新增判例(1 条,等效入 §一 对照表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级 / 重开条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-19** | `misjudge:aggregation-window-scope`(类段 `misjudge:` 在册;别名 `tooling:hunt-analysis-window-scope` · `false-window-p1:aggregation-dayscope` · `coverage:aggregation-not-window-filtered`) | **聚合读数先定窗、再定级**:工具聚合(按 `sshByLevel` / `cloudByPostAction` 等总数)未按 `windowMinutes` 过滤时,**先拿「原始审计文件尾时间戳 vs 窗口起点」定窗** —— 尾条**早于**窗首 ⇒ 该面窗内**恒零**,聚合值只属整日面 ⇒ **驳回 P 级、降工具面台账 P2**,且**修复前不得作 P 级判级主链** | **P1 误报 → 驳回**;工具缺陷 **P2 · open** | 尾条**晚于**窗首且窗内确有对应条数 ⇒ **回正常判级链**(TC-04 / TC-05);工具切窗修复后**未回验**即复用其输出 ⇒ 记口径回退 | 2026-12-13 `01:15`–`01:35` CST 巡检轮 | [[ccoe-agent/judgements/threat-cases/tc-19-aggregation-false-window-boundary-first]] |
+
+**实例锚(只记读数 / 时点)**:`hunt_analysis` auto-verdict 报 P1「深夜已执行且失败命令 **152** 条」· `sshByLevel` = **`728`**(整日总数)· `cloudByPostAction` = **`60`**(整日总数)· `ssh-audit` **文件尾 `17:05:33Z`** < 窗首 `17:15Z` ⇒ **窗内 SSH 记录 `0`**。
+
+**工具面待办(不在本条判据内)**:`hunt_analysis` **增加 `windowMinutes` 过滤** —— **未修复**,归 **debugman / 修复工单池**;工具面改动属 commander 自修改流程,本库零执行。
+
+### 18.2 4 条 P2 观察归档(均不新立、不新开指纹行、不新增事件计数)
+
+| # | 派单题面(原样保留) | 规范键 / 判例 | 有无先例 | 归档结论 |
+| --- | --- | --- | --- | --- |
+| 1 | **主机停报盲区**:`lan-ubuntu` 末样本 `10:18:01Z`(≈`6h57m` 前)· `lan-win` 末样本 `11:05:20Z`(≈`6h10m` 前);均在 `KNOWN_HOSTS` 内,样本量 **`37w` / `33w`** | `host:lan-ubuntu:telemetry-stop-1d`(卡 **#8** / 集 B)· `defect:chdb-host-stale:lan-win`(卡 **#24**) / **TC-01**(整机不可达形)· **TC-08**(半活形 / 假 `ok` 边界)· **TC-16**(停报须实测可达) | **有(直命中)** | **P1 维持,不入新行**。两末样本与既有档**逐值相同** ⇒ **末样本未推进**:不刷 `末见`、不新增事件计数、**两机禁合并计时**;停报时长只能按**集 B 口径**(自各机末样本起算至窗末),**禁**回推成新的连续时长;「长期间歇在线」可写,**禁写「已关机 / 已断电 / 无异常」**;遥测面记**盲区(缺面)**,不作清白 |
+| 2 | **深夜 LLM / MCP SaaS 外联**:`open.bigmodel.cn` · `api.deepseek.com` 自 `192.168.88.12` `.13`;`mcp.ext.prod.honeycomb.io` · `mcp.datadoghq.com` 自 `192.168.88.10`;**属主已钉 = 自营 embedding / llama 工作流**(`gguf` / `llama-embed` 取证链同主机) | `dns-egress:192.168.88.10:mcp-saas`(**TC-10** 三题分答)+ **TC-15**(高熵子域归因排除法) | **有(同族)** | **P2 观察维持**。域并集**扩大**(新增 `open.bigmodel.cn` / `api.deepseek.com` 两枚,**不写「新面孔」**,7 天基线未建前禁判);三题分答:属主 = **作业层已钉**(自营嵌入工作流)**不外推授权层**;在册 = **不在册**;外联 = **未证**(解析成功只证行为面,TC-10 §一);**flows 盲面下禁写「无外传」**(TC-09) |
+| 3 | **属主未钉出向**:`192.168.88.2` → `43.161.248.154:2053/tcp`(双向 `5923B` / `32pkt`) | `egress:wrt:tc-hk-xray-2053`(卡 **§31.1 #1**,`attributed-benign`) | **有(同案,已销项)** | **派单「待下轮复核归属」项已结**:该五元组于 `2026-12-12T1522Z` 收口批已闭合 —— 源 `192.168.88.2` = **`wrt` 网关透明代理客户端**,目标 = **`tc-hk` xray**(`8443`→`2053` 轮换已在册,见 [[herdr-ccoe/tracking/tracking-fleet-drift]])⇒ **同案复现,销项维持**;**不新开行、不新开判例、不入事件计数**;`32pkt` 小流量与代理握手形态相容;边界:端口引用**必带两面**(登记 `8443` / 实测 `2053`),且「**在册 ≠ 已授权**」(规则 12) |
+| 4 | **工具面口径缺陷**:`hunt_analysis` 的 SSH / cloud 聚合不按窗口过滤 | `misjudge:aggregation-window-scope` / **TC-19**(本节 §18.1)+ 卡面本批新行 **#41** | **本批新立** | **即 §18.1 本体**;**不重复计数**;工具缺陷 `open`,与判级面**两列分开记**,禁互相消解;与同工具既有行 `tool:hunt-analysis-telemetry-schema-mismatch`(字段集无 `count`)是**不同面**(一个缺字段 / 一个错范围),**禁合并统计** |
+
+### 18.3 别名 / 键形归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本批派单形 | 归位依据 |
+| --- | --- | --- |
+| `misjudge:aggregation-window-scope` | `tooling:hunt-analysis-window-scope` | 类段写**面名**(工具)**⇒ 只作别名**;规范类段 = 判定性质 `misjudge:`(与 TC-13 / TC-14 同段) |
+| 同上 | `false-window-p1:aggregation-dayscope` · `coverage:aggregation-not-window-filtered` | 前者写**结论形**、后者写**能力缺口形** ⇒ 均只作别名;不新开行 |
+| `egress:wrt:tc-hk-xray-2053` | (无键形,仅描述「`192.168.88.2` → `43.161.248.154:2053`」) | 源 / 目标**不入键**(由主体与目标字段承载);**同案复现不新开行** |
+
+> **键形漂移提醒**:本批 4 条派单均为**描述形、无规范键** ⇒ 去重面不可对拍;派单**未给 `recorded` / `suppressed`** ⇒ 本面**不代读去重态**(卡 §13.3 附注条)。
+
+### 18.4 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **`hunt_analysis` 增加 `windowMinutes` 过滤** | **未修复 · open**(修复前其聚合输出**不得作 P 级判级主链**) | **debugman / 修复工单池** |
+| 2 | 该工具**其他聚合面**(`sshByLevel` / `cloudByPostAction` / 计数总和)是否**同缺陷** | **待验**(本条只证本轮所报两面) | debugman / threatman |
+| 3 | `open.bigmodel.cn` / `api.deepseek.com` 的**域面在册化**与 7 天 DNS 基线(频次 / 熵分布 / `NS`·`SOA`) | **待补**(基线缺口仍在,TC-15 `attributed-benign` **不抵**基线面) | threatman / operator |
+| 4 | 两机停报的**带外劈形**(关机 / 断电 / 硬挂)+ `ops.metrics_host` 证据面 | **待 owner 批**(glkvm 画面 / TTL);不作降级理由 | owner / sysops |
+| 5 | 本节新行入 §一 主表 + 卡面类段表补记 | **待合表批** | 档案侧(下批) |
+
+### 18.5 本节关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-19-aggregation-false-window-boundary-first]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§三十五**(新行 **#41** + `#8` / `#24` 末见未推进 + 域并集扩 + `2053` 销项复核)
+- 本批命中的先例正文:[[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]](两校 / 本条母本)· [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时间轴)· [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](尾条对时)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面 ≠ 无外传)· [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]](无记录 ≠ 无动作)· [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]](执行三态)
+- `2053` 销项真源:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-closeout]] **§2.3**
+- 台账:[[ccoe-agent/known-blind-windows]](盲窗族,本批不新开行)· [[ccoe-agent/asset-conflict-register]](地址冲突未定禁当实体键)
+- J 号口径(本批第九次记):[[ccoe-agent/judgements/README]] 本批追加段;**J 链与 TC 链互不推定**
+- 上批:§十七(TC-18 新立批)· §十六(TC-17 新立批)
+
+**下一空号:`TC-20`**(本节已占至 TC-19;新立仍须 commander 派单,本库不自行占号)。
+
+
+### 18.6 本节勘误(自校;不动任何事实与判据)
+
+| # | 位置 | 笔误 / 正确读法 |
+| --- | --- | --- |
+| 1 | §十八 标题块「本批性质」行 | 笔误「P1 **口口**报 1 条」(乱码字节)⇒ 正确读法 = 「P1 **误**报 1 条」;语义与事实不变 |
+
+> 本节为**格式自校**,**不改判据 / 不改结论 / 不产生事件计数**;合表时按本节录入。
