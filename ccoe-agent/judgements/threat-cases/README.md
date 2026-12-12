@@ -452,3 +452,54 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 上批:§十一(五指纹全命中批)· §九(sysops 复核回写批,本判据母本)· §八(TC-15 新立批)
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区) · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)
 - 证据页(本批无新增):沿用 §11.1 事实来源 + [[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]] §七
+
+## 十二、威胁巡检 W11 轮归档批(窗 `2026-12-12T06:52:17Z`→`07:07:17Z` / CST `12-12 14:52:17`–`15:07:17`;归档 `07:14Z`)—— **0 新立 / 3 同指纹对照 / 1 立判建议(待裁,不占号)**
+
+> **本节为增量挂载点**(同 §五~§十一 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「W11 轮 P2 findings 归档 + 先例对照」工单。P0 = 0 / P1 = 0 / P2 = 3。
+> **本面重校结果**:**3/3 全部命中既有行 / 既有判例** ⇒ **本批不新立档、不新占号**;**下一空号仍为 `TC-17`**(库口径 3:本库不自行占号)。
+> **编号口径(防串号,又一次)**:派单称「判例 **J-01+**(含后续)」⇒ **本库不接 J 号**。理由不变:①`J-01`~`J-05` 已映射 `TC-01`~`TC-05`;②`J-06` / `J-07` / `J-08` 已由 **dev 面**判例占用([[ccoe-agent/judgements/README]]);③`J-16` 已占、`J-17` 号位记载不一致;④本库**口径 3**:不向仓内 `docs/judgements.md` 写号;若日后正式占 J 号,新号**从 `J-18` 起且待 owner 钉**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 12.1 三指纹 × 先例对照(派单键形 → 规范键 → 判例 → 结论)
+
+| # | 派单键形(原样保留) | 规范键 / 卡行 | 命中判例 / 判据 | 有无先例 | 对照结论 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **`ssh:destructive-auto:pkill-docker-pull`** | `policy:destructive-auto-approval`(卡 §19.1 **#19**);拆行候选主体 `destructive-auto:pkill-own-job`(待钉) | **TC-05**(诊断类 destructive「三无」留观;夜间只定优先级 —— **边界⑤**,但「三无」本体**禁套用**)· **TC-11**(执行三态)· **TC-06**(归因四序)· 规则 **25** / **28** | **卡行命中 / 判例正文未命中** | **P2 采纳,治理缺口维持 open**;判级依据 = **时序**(`06:35:58Z` 启动 → `06:53:14Z` 撤销 = 自撤销)+ **目标所有权**(自家 `docker pull`)+ **后果域**(无对外连接**按派单口径** · 白天单次 · 无数据删除);`executed=true` 无 `exitCode` ⇒ 态②,**禁写「已执行成功 / 已零变更」**;**建议补判例正文(TC-17,见 §12.3)** |
+| 2 | **`ssh:read-channel:env-keyname-vuln-db`** | `credread:env-keyname-enum:lan-linux`(卡 **§24.2 #34**,**P3**;已按 §24.8.1 并入 `credread:vuln-db-env-compose` 族) | **TC-06**(归因四序)· 规则 **14**(读取面 / 外传面)· **24** / **27**(归属三层) | **有(直接 + 同族卡行)** | **同事件第 2 现(四项全同:时点 `08:09` CST / `cut -d= -f1` + `stat` / `.env` 路径 / `read-channel`)** ⇒ **不新开、不重数**;**P3 维持**;读取面仍不命中、外传面仍未判;归属**只推进到资产层**(owner 自有仓),**身份层缺 ⇒ 禁填岗位名** |
+| 3 | **`ssh:day-scope:failed-executed-62`** | `policy:autograde-needs-review`(卡 **#22**)+ 同判据族 `policy:readonly-face-rejects-netdiag`(卡 **#29**) | **TC-04**(引擎自动判级两校)· 规则 **21** / **23** / **25** | **有(直接)** | **非事件 / 不升 P1**(第二校命中:失败为护栏拒结类);日面 `62` **不入本轮判级**;`sudo-su 5` **不计入 #29**(错位不同)但**必取 `executed` 面**(任一 `true` ⇒ #22 升格闸 P1 触发) |
+
+### 12.2 判例面结论(一句话)
+
+**3/3 有先例可引 —— 2 条直命中判例正文(TC-06 / TC-04)、1 条只有卡行无判例正文(#19)** ⇒ **本批 0 新立、不占号**;下一空号 **`TC-17`**。
+
+### 12.3 立新判建议(交 commander 裁;本库不自行占号)
+
+| 项 | 内容 |
+| --- | --- |
+| 建议号 | **`TC-17`**(本面**不占号**;新立须 commander 派单) |
+| 类型 | **补判例正文** —— 卡行 **#19 已有、判例正文未有** ⇒ 合**库口径 6**(先例:TC-07 / TC-08 / TC-09 均为「卡行已有、只补正文」) |
+| 建议指纹键 | `policy:destructive-auto-approval`(沿用卡行规范键,**不新造键**) |
+| 建议一句话判据 | **`destructive` × `approval=auto` 先分两轴**:①**治理轴** —— 档位缺口本体(**不因本次后果轻微而消解**);②**判级轴** —— 后果域三件(**时序 → 目标所有权 → 有无对外连接**,加时段与次数)。**判级轴只降事件级别,不降治理缺口** |
+| 建议升级条件(任一命中 ⇒ P1) | ①**目标非自家作业**(他方进程 / 服务进程 / 数据面)②**后果不可撤销**(数据删除 / 服务中断 / 凭据面)③出现**对外连接实证**④**非单次**(同形重复) |
+| 建议边界(四条) | ①**禁套 TC-05「三无」**(动作类 ≠ 诊断类)②`executed=true` 无 `exitCode` ⇒ **成功性不可判**(TC-11 / 规则 25)③「无对外连接」在 flows 盲面(TC-09)下**只能按派单口径引用**④`auto` 是否收紧属**工具面策略**,与本判例(判级口径)**分管禁互代** |
+| 理由 | 该轴**已 4 实例**(§9.1 / §10.1 / §12.1 + 本轮)、判据成熟且边界齐全;失败机制与 TC-05(诊断留观)/ TC-11(执行三态)/ TC-06(归因)**正交** ⇒ 合 **§7.2 分例口径**(机制正交 + 会复发 ⇒ 可独立成例) |
+| 备选(不与此案互代) | 若 commander 判「**自撤销判定法**」与档位治理机制正交 ⇒ 单立 **`TC-18`**:`maint:self-reversal:own-job`(自家作业自撤销的判级三件),**TC-17 仍留给 #19 正文** |
+
+### 12.4 待钉(本批新增;本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **候选 `TC-17` 是否立**(#19 判例正文 + 自撤销边界) | **建议·待钉** | commander 派单 |
+| 2 | 「自撤销判定法」**是否独立成 `TC-18`** | **待钉**(仅在驳回 TC-17 首选时才需) | commander |
+| 3 | #19 **是否拆行**(`destructive-auto:pkill-own-job` vs 档位缺口轴) | **待钉**;本批按同判据入原行**不双计** | commander |
+| 4 | `sudo-su 5` 的 `executed` 面 | **待补**(决定 #22 升格闸) | threatman |
+
+### 12.5 本节关联
+
+- 档案页(本批证据面):[[ccoe-agent/patrol-2026-12-12T0652Z-threatman-p2-archive]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§二十六**
+- 命中判例正文:[[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]](**只引边界⑤,禁套「三无」**)
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](盲面 ≠ 无外传)· [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)
+- 同事件前序(`.env` 键名族):[[ccoe-agent/patrol-2026-12-12T0527Z-threatman-p2-archive]] §2.3(首档)· 本页 §八.1 / §八.2 · §十一.7.2(#34 降 P3 并档)
+- J 号面:[[ccoe-agent/judgements/README]](J 号真源在仓内;**与 TC 链互不推定**)
