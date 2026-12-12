@@ -562,3 +562,5 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **#34 并档**:`credread:env-keyname-enum:lan-linux` **P2 ➜ P3**,并入 `credread:vuln-db-env-compose` 同族;**保留为别名行不删**、不双计(升格闸不变:值读取 / 外传 ⇒ P1)。
 - **跨通道语义分歧维持待钉**:`read-channel` 放行 vs `allowlist` 拒 的归因未定(通道 vs 分类器)⇒ 不立判、不结案,待根派专项核查;禁写口径维持(禁「闸门坏了」、禁「放行 = 已授权」)。
 - **零值纪律**:本节只出键名 / 路径 / 判例号 / 时点,零值。
+
+- **2026-12-12** W21.1 收口:brain RAG 方案 B 落地(lan-linux `:8091` `embeddinggemma-300m` Q8,2902 chunks,四件全绿,中文语义命中);J-08 闭环;判例两条(断点续传 SIGBUS / `lastError` 粘性);DHCP 漂移挂账。
