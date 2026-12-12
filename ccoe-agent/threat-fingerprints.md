@@ -1153,3 +1153,82 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 前批:§十四 / §十五(两机 P1 落定与观察窗)· §十六 / §十七 / §十九(主表 / 规则表 / 类表合订)
 - 资产 / 归因面(只引用):[[herdr-ccoe/reference/asset-inventory]] §4(`nsm` 库表)· §7 #12(`.10` ↔ `lan-mac`)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+
+## 二十一、威胁巡检轮归档批(窗 `2026-12-12T03:05:39Z`→`03:20:39Z` / CST `12-12 11:05:39`–`11:20:39`;归档 `03:22Z`)—— **5 行回写 + 1 判例新立(TC-15)+ 3 条判据补条**,**0 新指纹行**
+
+> **本节为增量挂载点**(同 §四~§二十 约定):待下批整理时并入 §19.1 主表 / §19.2 规则表 —— **不重排历史行、不改历史事实**。
+> **本节内对既有行的末见 / 状态回写以此节为准**;页首「末次更新」行**本批不改**(同前批口径:待合并时一次回写)。
+> **本批结论**:窗干净(P0/P1 = 0);P2×4 = **2 条停报同实例推进 + 1 条 DNS 归因排除 + 1 条 allowlist 护栏生效** ⇒ **全部命中既有行,不新开行**;判例面新增 **TC-15**(索引 [[ccoe-agent/judgements/threat-cases/README]] §八)。
+> **本节最重要的三条(给下轮用)**:①`8014ms` `ok` = **假 `ok` 第三实例**(常量带坐实)⇒ 一律不可采;②`attributed-benign` = **实例结论**,不抵基线 / 截断面;③「窗内」措词前**先核窗口与时钟口径**。
+> **事实来源**:commander 派单转述的 threatman 回执。本面**未上机、未读台账、未复跑**。证据正文见 [[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]];零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 21.1 本批对既有五行的回写(只改末见 + 状态补记,**判据列未动**)
+
+| 指纹 | 末见(本批) | 状态补记 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win`(别名 `host-silent:lan-win` · `host-stop-report:lan-win` · `host-metrics-missing-lan-win-glkvm` · 本轮新形 `telemetry|host-stopreport|lan-win`) | **`2026-12-12T03:20:39Z` 窗** | **P1 维持;派单「采集面缺口非失联」不采纳**。①**同一实例锚**:尾样本 `2026-12-11T19:29:01Z`(与前四轮同毫秒)⇒ 非新事件;停报**现算至窗末 = `7h51m38s`**(归档时点 `03:22:32Z` = `7h53m31s`);**派单「~11.9h」反推参考时刻 ≈ `07:23:01Z`(晚于窗末 `4h02m22s`)⇒ 时长口径待钉,按现算入档**(规则 9)。②**旁证三重失效**(逐条已入档案页 §三 V2):**窗外**(`08:06` CST = `00:06Z`,早于窗首 `2h59m39s`)· **假 `ok`**(`8014ms` 落在 `8011` / `8013` / `8014` 常量带,§14.3 形)· **`target` 面待核**(疑同 TC-14 回执 `lan-linux`,规则 29)⇒ **不得作「主机可达」旁证**。③**级别不得回退**:§15.1 落定「P2 ➜ P1」**维持**;8h 观察窗(`23:33Z` 起)**已过**但**关单仍只认读数**(采集恢复 + `ops.metrics_host` 补齐),**不认计时器**。④零处置、不自治重启、不摘 `KNOWN_HOSTS`。**判例**:同指纹命中 **TC-08**(半活形)+ TC-01(整机不可达形)。 |
+| `host:lan-ubuntu:telemetry-stop-1d`(别名六个,见 §14.1;本轮新形 `telemetry|host-stopreport|lan-ubuntu`) | **`2026-12-12T03:20:39Z` 窗** | **P1 维持,不降**(规则 11 **第十实例**)。①末样本 `2026-12-10T09:15:55Z` ⇒ 停报**现算 `42h04m44s`**;按离网 `09:32:30Z` 起 = `41h48m09s`(两口径**分开引用**);派单「~42h」与现算**同向**(规则 9)。②**「逼近 `ops.metrics_host` 2 天 TTL」= 新增影响面(取证面),不是判级依据**:距 48h 余量现算 `5h55m16s`,但 **TTL 锚点面未标**(末样本 / 入库时点 / 保留策略)⇒ **待钉**;**禁因计时器到期结案 / 降级**(§12.1 ② / §19.4 #4 口径不变)。③「再停则数据不可回看」记入状态列 ⇒ 下轮取证**优先取本机读数**。④恢复判据不变;**禁自行摘 `KNOWN_HOSTS`**(摘 = 改差集分母)。**判例**:同指纹命中 **TC-01**;**两机禁合并计数**(形态不同、末样本不同,不得互为复发率分母)。 |
+| `dns:high-entropy-label:baseline-pending`(本轮新形 `dns|attributed-benign|192.168.88.10→ai-gateway.vercel.sh`;别名候选 `dns:dga-shape:vercel-dns-013`) | **`2026-12-12T03:20:39Z` 窗** | **本例状态推进 = `attributed-benign`(归因排除,不升级、禁后续轮重报 P1)**;**判据列未动**,基线缺口**未结**。①**实例锚(必带,规则 8)**:子域全串 `a5a0de4e3add4334.vercel-dns-013.com` · 同解析 `64.239.109.1` / `64.239.123.1` · 源 `192.168.88.10`(=`lan-mac`)/ MAC `d0:11:e5:b4:13:f1`。②**归因链**:`getent ahosts` exit 0 同解析 ⇒ CDN / 网关 **CNAME 目标**(`ai-gateway.vercel.sh`);`ip neigh` `REACHABLE`;`auth.log` **1755 Accepted / 2 Failed password** + `ED25519` ⇒ 管理员工位、低失败率、**无爆破无 C2** ⇒ 良性。③**本例闭 ≠ 基线建**:7 天频次 / 熵分布 / `NS`·`SOA` 三面**仍缺**;频次闸(≥ 3 次 / 小时)受 **TC-12** 采样上限约束 ⇒ 截断面仍记**不可判**(禁互代)。④**与 §20.1 ⑤ 的关系**:上轮已判「非 C2、疑 LLM 网关」;本批**新增**同解析比对 + 源端认证计数 ⇒ 由「当前判读」升为「**归因排除(带证据面)**」,但**未取得 `dig` 的 CNAME 字串面** ⇒ 边界保留。⑤判例正文首立 = **TC-15**。 |
+| `policy:autograde-needs-review`(判例 **TC-04**;本轮派单形 `ssh-audit|allowlist-refusal|agent-cmd`) | **`2026-12-12T03:20:39Z` 窗** | **非事件 / 不升 P1**(第二校命中:失败为**护栏拒绝类**)。①当日 allowlist 拒绝 **20** 条(`grep` 12 / `cat` 2 / `ls` 2 / `docker` 1 / **未分类 3**)⇒ **拒而不执行 = 零变更 = 防护生效**;**不入事件计数、不作复发率分母**。②**口径纠正**:**「全部在窗内 08:05–09:30」与窗口 CST `11:05:39`–`11:20:39` 不自洽**(早于窗首 `2h35m`;若为 UTC 则更晚)⇒ 措辞改「**当日日面**」,按规则 23 **不入本轮判级**;记「窗口口径待钉」。③**小债(不占号)**:**「未分类 3」应可枚举出动作名** —— 属规则 6 正向枚举的**正常多计**(不是漏判),但不可分项会降低识别度。④**拆行待钉**:是否单立 `policy:allowlist-narrow:agent-cmd`(本批按**同判据入本行,不双计**)。 |
+| `policy:readonly-face-rejects-netdiag`(同判据族补记) | 同上窗 | **同判据不同主体的第二实例(本批不新开行)**:上例主体 = `wrt` 只读面拒读语义诊断命令;本例主体 = **agent 命令面**拒读语义命令(`grep` / `cat` / `ls` / `docker`)。**判据同一条**:只读集边界过窄 ⇒ 读语义动作被拒;**修法仍为「只读动作正向枚举」,不放宽为黑名单 / 前缀兜底**(规则 6)。⇒ 本批只记同族 **待 commander 钉拆行**;两者**禁互消解**。 |
+
+**本批不刷末见(记账,防「缺读数当维持 / 当降级」)**
+
+| 指纹 | 为何不刷 | 下批口径 |
+| --- | --- | --- |
+| `cloud:native-audit-not-wired`(TC-03) | 本轮为「**云审计路通但结构性薄 + 窗内 0 云岗调用**」——**无尾条时点、无家数口径**;仅能记「无落地记录」 | 下轮必取**尾条对时 + 窗内条数 + 家数口径**;「三云 / 四云」名单仍待钉 |
+| `tooling:nsm-flows:no-output`(TC-09) · `coverage:dns-aggregation-cap:100rows-5sample`(TC-12) | 本轮未报读数(仅有 DNS 单例子域,无聚合面 / 无截断标志) | 维持既有观察;**禁**在盲面 / 截断面上凑「无外传 / 无横向 / 无激增」 |
+| `coverage:ssh-audit-tail-stale`(TC-02) · `cov:ssh-audit-quiet:window` | 本轮只给「窗内无新事件」+ 日面 20 条,**未给审计 JSONL 尾条时点** ⇒ 盲窗 / 安静**两形不可分** | 下轮必取**尾条对时**;尾条跟上墙钟 + 差分 0 才可判「安静」 |
+| `credread:vuln-db-env-compose` · `policy:destructive-auto-approval` · `maint:netdiag-wrt` · `ssh:dryrun:nmap-top20` · `stale-config:10.10.10.0-24` · `ssh:setfacl:home-traversal` · `dns-egress:192.168.88.10:mcp-saas` · `dns:192.168.88.12-13:unattributed-src` · `audit:ssh-audit-no-agent-identity` · `coverage:telemetry-attr-leg-silent:eve-traces` · `tool:hunt-analysis-telemetry-schema-mismatch` · `coverage:telemetry-host-gap:glkvm` | 本轮均**未报读数** | 维持既有状态;审批档位 `auto` 收紧 / `exitCode` 落盘**仍 open · 待 owner 决策** |
+
+### 21.2 判据补条(即生效;不占规则号,待 commander 钉后归并入 §19.2)
+
+**补条 A —— 假 `ok` 判据**由「特征形」升为「**已坐实的常量口**」**(第三实例)**
+
+- 已有三例耗时:**`8011` / `8013` / `8014` ms**,均回吐 **`ok`**;而独立面(ARP / ICMP / TCP)**全无响应**。
+- ⇒ **判别法不依赖单侧举证**:`8.0s ± 少量毫秒` 且回 `ok` ⇒ **直接判假 `ok`**,不必再等「三面同向」才取证。
+- ⇒ **执行口径**:修复前,**不得**以其 `ok` 作**任何主机**的恢复 / 在线 / 「主机在跑」证据(§14.3 / TC-08 边界补条);引用历史 `ok` 的句子**一律标注「旁证作废」**。
+- 本条错位 = **「读数是谁给的、怎么给的」**(与规则 18 / 19 同族),修在**工具面**,不在判据面。
+
+**补条 B —— `attributed-benign` 是「状态」不是「类段」,也不是「基线」**
+
+- 记账形 = **指纹键 + 状态列 `attributed-benign` + 实例锚**(子域全串 / 解析 IP 集 / 源 MAC / 时点)+ 证据面三件。
+- **禁**:①把它写进键位或当新类段(类段写**性质**,规则 20 补条);②把它当**白名单**无限期沿用(无实例锚 = 每轮重新论证);③用它**消掉**基线缺口与截断面(与 TC-12 禁互代)。
+- 若要类段化,候选 = `benign:`(性质 = 已归因排除),须 commander 钉后入 §19.3 类表。
+
+**补条 C —— 「窗内」措词前先核窗口与时钟口径**
+
+- 本轮实例:派单称 allowlist 拒绝「**全部在窗内** 08:05–09:30」,而窗口 = CST `11:05:39`–`11:20:39` ⇒ **两种时区口径都不在窗内**。
+- 判据:凡写「**窗内**」,必须先过三校 —— ①窗口**起止时点**(CST 报头 / `ts` 底层 UTC,TC-13)②读数**所属时区**③是否为**日面聚合**(规则 21 / 23)。
+- 错位分工:TC-13 管「**`ts` 误读**」,规则 23 管「**窗外近因带入不改判级**」,**本条管「措词把日面写成窗内」** —— 三条禁互代。
+
+### 21.3 待钉 / 待批(本批新增;本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | `lan-win` 停报时长的「~11.9h」口径(反推参考时刻 ≈ `07:23:01Z`) | **待钉**(卡面按现算入档) | threatman 台账 |
+| 2 | `08:06` `scanNodeListen` 回执 ↔ TC-14 回执是否同一条 | **待钉**(本批第三佐证:同工具 + 同时点 + 常量带) | threatman / sysops |
+| 3 | `lan-ubuntu` **「2 天 TTL」锚点面**(末样本 / 入库时点 / 保留策略) | **待钉**(禁因计时器结案) | owner / operator |
+| 4 | `policy:allowlist-narrow:agent-cmd` **是否拆行** + 「未分类 3」动作名枚举 | **待钉 / 待补** | commander / threatman |
+| 5 | `attributed-benign` **是否类段化**(候选 `benign:`) | **待钉** | commander |
+| 6 | 假 `ok` **工具面修复**(超时语义 / 失败上报) | **待批**(commander 自修改流程) | commander / operator |
+| 7 | `grep -c` 三项计数(`5014` / `1755` / `2`)**多面映射** | **待钉** | threatman |
+
+> 其余待批项(**`auto` 审批收紧 · `exitCode` 落盘 · `nsm.flows` 接线 + 行数分母 · DNS 聚合输出面 · `lan-ubuntu` 三选一 + `KNOWN_HOSTS` · 492 条假档案删除 · 审计行补 `agent` 字段 · 四云名单**等)**延续 §19.4 原号不变**,本批不重复列。
+
+### 21.4 下批合并 TODO(记账,防丢)
+
+1. §19.1 主表五行(§21.1 列及者)**末见**回写为 `2026-12-12T03:20:39Z` 窗;状态括简并入本节。
+2. `dns:high-entropy-label:baseline-pending` 状态补为「**本例 `attributed-benign`;7 天频次 / 熵分布 / 解析链仍缺**」;`lan-ubuntu` 行补「**距 48h 余量 `5h55m16s`(锚点待钉)**」。
+3. 补条 A 并入 §14.3 / TC-08 边界补条(**待 commander 钉**);补条 B 入 §19.3 类表说明(**待钉**);补条 C 归入 §19.2(待钉,暂不占规则号)。
+4. 例行债仍在(§四~§二十 + 本节),**待 owner 批一次合表批**;页首「末次更新」仍待整页重写时回填。
+
+### 21.5 本节关联
+
+- 证据页:[[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]]
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]] · 索引 §八:[[ccoe-agent/judgements/threat-cases/README]]
+- 同指纹命中:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](回执 `target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区口径)· [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]](出站三题)· [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]](截断面)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](flows 盲面)
+- 前批:§十四 / §十五(两机 P1 落定与观察窗)· §十九(主表 / 规则表 / 类表合订)· §二十(上轮五行回写与 DNS 基线首推)
+- 开发记录指针:[[ccoe-agent/devlog]]
