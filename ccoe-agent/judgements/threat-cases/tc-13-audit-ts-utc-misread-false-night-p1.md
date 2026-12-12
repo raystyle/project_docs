@@ -96,3 +96,15 @@ tags: [judgement, threat-case, fingerprint, misjudge, timezone, utc, cst, audit,
 - 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](mission 图 = 多节点派单图真源)
 - 云面同窗既有读数:[[ccoe-agent/threat-fingerprints]] §8.1(`cloud:native-audit-not-wired`:**CST `08:40`–`09:54`、无深夜写**)—— 本档误报即与该行直接矛盾
 - 规则:5(ts 书写)· 8(断言带时点 + 面)· 9(时长现算)· 11(缺面不升不降;反向不适用)· 12(双题分答)· 20(键形)· 23(窗口与引擎级别不混用)· 27(归属三层)
+
+## 补记(2026-12-12 裁定落钉批;commander 钉)—— **§6.2 的附带判据已抽出独立成例**
+
+> 本节只记**口径落位**,不改 §一~§七 正文事实与判据主干;§6.2 原文**保留不改**,口径以本节为准(同卡面覆盖法)。
+
+| 项 | 裁定 / 落位 |
+| --- | --- |
+| 独立成例 | 「回执 `target` 核对」**从本档 §6.2 抽出独立成例** = **TC-14** [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](指纹键 `misjudge:receipt-target-mismatch`)⇒ §6.2 自此**降为指针**;本档与 TC-14 **双向互指** |
+| 独立理由(commander 给定) | ①**失败机制正交**(本档 = 时间轴口径 ts 误读;TC-14 = 证据主体回执对象)②**会复发**(任何按 `target` 出回执的工具面都适用) |
+| 规则号 | **规则 29** 落号即生效(全文 = [[ccoe-agent/threat-fingerprints]] §19.2);§6.2 原先的「候选规则 29 / 需 commander 钉」**已结** |
+| 类段 | `misjudge:` 入**类段表**(卡面 §19.3,即首建);本档与 TC-14 **同类段、禁互相消解** |
+| 不变项 | 本档裁定级别(**P1 误报 → closed**)、判据三序、边界 1~7、§6.1 两机离线对照**全部不变**;不新开事件计数 |

@@ -158,3 +158,40 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - ts 书写侧判据卡(与本档互补:书写侧 vs 读数侧):[[ccoe-agent/ts-writing-utc-z-card]]
 - 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](mission 图 = 多节点派单图真源)
 - 同窗既有读数(本误报的直接矛盾面):[[ccoe-agent/threat-fingerprints]] §8.1
+
+## 七、裁定落钉批(2026-12-12 commander 钉)—— **TC-14 独立成例 + 规则 29 落号**
+
+> **本节为增量挂载点**(同 §五 / §六 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:结掉 §6.4 两项待钉(①规则号 ②是否独立成例)+ 新增一条判例正文(TC-14)。
+> **号位**:§6 已占 `TC-13` ⇒ 本批接 **`TC-14`**;**下一空号改为 `TC-15`**(§5.5 / §6 原文不改,号位以本节为准)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 7.1 新增判例(1 条,等效入 §一 对照表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-14** | `misjudge:receipt-target-mismatch`(与 TC-13 **同类段、失败机制正交**) | 引用连通性回执前核对**三件**(`target` / `profile`·通道 / 时点);**`ok` 只对回执自己的 `target` 成立**,禁凭 `ok` 推断目标主机在线;**错配 ⇒ 对目标机零信息**(既不证在线也不证离线,只能记「未取到」) | **误报(已纠正)**;口径面**即生效常驻**(规则 29) | 回执面**结构上不携 `target`** ⇒ 升 P2 能力债(工具面补字段,待 owner 批);错配 `ok` 抑制真因并延迟 P1 定形 ⇒ 记误报一笔 | 2026-12-12 巡检轮(sysops `00:06` 回执 target=`lan-linux`) | [[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]] |
+
+### 7.2 双例互指(本批批准的分例口径)
+
+| 判例 | 指纹键 | 错位 | 互指 |
+| --- | --- | --- | --- |
+| **TC-13** | `misjudge:audit-ts-utc-as-cst` | **时间轴口径**(ts UTC 未 +8 ⇒ 白天误作深夜) | 本页 §6 → 本文 §7;TC-13 「补记」节 → TC-14 |
+| **TC-14** | `misjudge:receipt-target-mismatch` | **证据主体**(回执 `target` ≠ 结论主体) | 同上(双向) |
+
+**分例口径(commander 钉)**:失败机制**正交**(时区 vs 主体)+ **会复发** ⇒ **独立成例**;**同类段不并例**。⇒ 两条**禁互相消解**:治好一条**不抵**另一条;任一复现时按各自指纹键入行。
+
+### 7.3 §6.4 待钉项结办
+
+| # | 原项 | 结果 |
+| --- | --- | --- |
+| 1 | 「回执 `target` 核对」的规则号 | **已钉 = 规则 29**(全文 = [[ccoe-agent/threat-fingerprints]] §19.2) |
+| 2 | 是否独立成判例(`TC-14`) | **已批**:TC-14 已立档(本文 §7.1),与 TC-13 双向互指 |
+| 3 | `misjudge:` 类段入类表 | **已落**:卡面 §19.3 **类段表首建**,`misjudge:` 在册 |
+
+### 7.4 本节关联
+
+- 判例正文(本批新增):[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]]
+- 互指判例:[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](§补记)
+- 指纹卡:[[ccoe-agent/threat-fingerprints]](新行 / 规则 29 / 类表 均在 **§十九 合表批**)
+- 同族错位对照:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)
