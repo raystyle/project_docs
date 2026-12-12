@@ -410,3 +410,45 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 同指纹命中判例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]] · [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · [[ccoe-agent/judgements/threat-cases/tc-11-ssh-dryrun-execution-face-trichotomy]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
 - 上批:§十(窗 `04:02Z`–`04:17Z`)· §九(sysops 复核回写批)· §八(TC-15 新立批)
+
+
+### 11.7 根裁定回执批(2026-12-12 `05:47Z` / CST `13:47`;归档 = 本面)**—— TC-16 准立 + #34 并档 + 跨通道维持待钉**
+
+> **本节为 §十一 内追加节**(同 §21.6 体例),不重排 §11.1~§11.6;**覆盖声明**:本节对 §11.4 #1 / §11.5 #1 #2 / §11.3 #2 做**结办 / 挂账更新**,原文事实保留不重写。
+> **裁定来源**:**根裁定回执**(三项钉案),经 commander 转下;**本面零执行**:未上机、未改他档判据。零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+#### 11.7.1 TC-16 立判落号(§11.4 #1 结;等效入 §一 对照表 / 后续入 §19.1 主表面)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级 / 重开条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-16** | `attrib:hoststop-attribution:require-live-reachability`(别名 `hoststop-attribution:require-live-reachability` · `attrib:stopreport-needs-live-probe`) | **停报归因必须先实测可达性**:≥2 个独立面交叉(L2 ICMP × 网关邻居表 × SSH/TCP × 端口扫描)且时点同窗;**历史 inventory 回执(尤其 `scanNodeListen` 类 `ok` + 恒定 ~8s 耗时)一律不得**作「主机在线」旁证;未实测**只能写「未取到 / 不可判」,禁写「采集面缺口、可达」** | **方法论面(不刷级)**;两机级别由各自行承载(P1 维持) | 回执面结构上不携 `target` ⇒ 转 TC-14 口径;恒定耗时 `ok` ⇒ 转 TC-08 边界补条;实测面**未过 ≥2 独立面**则只能记缺面 | 2026-12-12 巡检轮(sysops `03:27Z` 复核) | [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] |
+
+- **立判理由(根给定)**:误判源**第 4 次**被当证据用;失败机制与时区(TC-13)、`target` 错配(TC-14)、假 `ok`(TC-08 补条)**正交** ⇒ 合 §7.2 分例口径(机制正交 + 会复发 ⇒ 可独立成例)。
+- **判据全文位置**:[[ccoe-agent/threat-fingerprints]] **§21.6.2**(规则全文 + 附带义务四件 + 补条 D / E);卡面规则表占号随**合表批**并入(合表时按 **TC-16** 全篇引用)。
+- **号位**:本节占 **TC-16** ⇒ **下一空号改为 `TC-17`**(§八 §8.5 / §九 §9.3 / §十 §10.4 / §十一 §11.4 原文不改,号位以本节为准)。
+
+#### 11.7.2 行 #34 并档(§11.5 #1 #2 结)
+
+| 项 | 裁定 |
+| --- | --- |
+| 并入 | `credread:env-keyname-enum:lan-linux`(卡 §24.2 #34)**并入既有 P3 同族行** `credread:vuln-db-env-compose`(一族) |
+| 行位 | **#34 保留为别名行,不删**(不重排行号、不新增事件计数) |
+| 级别 | **P2 ➜ P3**(依 TC-06 归因四序下仅**键名枚举**、**无值读取、无外传** ⇒ 与同族卡行严重度对齐) |
+| 依据 | TC-06(归因四序)+ 规则 14(读取面 / 外传面)+ 规则 24 / 27(归属三层);键名枚举**不构成值的暴露面**,故不进 P2 族 |
+| 双计纪律 | 两行**同族只计一族**;禁双记(规则 14 补② / 规则 20);升格闸不变:`.env` **值读取** 或 **外传(curl / rsync 出站)⇒ P1** |
+| 后续 | 卡面 §19.1 主表合表时按「#4 行 + 别名」入装(不入新行号) |
+
+#### 11.7.3 跨通道语义分歧:维持待钉,不结案(§11.3 #2 不改结论)
+
+- **事实形不变**:同一轮内 `cut -d= -f1` + `stat`(读语义)经 **`read-channel` 放行**;`grep` / `ls` / `curl`(同读语义)被 **`allowlist` 拒**。
+- **裁定**:**归因未定(通道差异 vs 分类器差异)前不立判、不结案**;后续由**根派专项核查**,**不在本轮闭环**。
+- **禁写口径(维持且即生效)**:①**禁写「闸门坏了」**(可能是设计分工);②**禁写「放行 = 已授权」**(规则 12 双题)。
+- **修法不变**:只读动作**正向枚举**(规则 6),不放宽为黑名单 / 前缀兜底;待钉面 = 两条命令各走哪条通道(`profile` / `classifier` 字段可答)。
+
+#### 11.7.4 本节关联
+
+- 判例正文(本节新增):[[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]]
+- 指纹卡(本节回写):[[ccoe-agent/threat-fingerprints]] **§24.8**(#34 降 P3 + 并档 + fail-loud 待办上调 + 待钉更新)
+- 上批:§十一(五指纹全命中批)· §九(sysops 复核回写批,本判据母本)· §八(TC-15 新立批)
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区) · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)
+- 证据页(本批无新增):沿用 §11.1 事实来源 + [[ccoe-agent/patrol-2026-12-12T0305Z-threatman-clean-window]] §七

@@ -553,3 +553,12 @@ owner 裁定「金库是 age sops 和 Vault 结合」,附通用参考方案两�
 - **零值纪律**:本节只出键名 / 路径 / 资产标识 / 计数 / 时点
 
 - **2026-12-12** RAG_DISABLED 归因收口:brain(lan-linux2:3000)服务正常,RAG 开关从未开(`enabled:false` 实测,`/api/rag/status`),非故障非回归;开启与否 = owner 决策件(挂账 W21.1);归档判例见 [[ccoe-agent/judgements/j-08-rag-disabled-attribution]]。
+
+
+### 2026-12-12 根裁定回执压针(TC-16 立判 · #34 降 P3 · fail-loud 上调待办)
+
+- **fail-loud 修复(假 `ok` 误判源)优先级已由根上调为待办,待 owner 排期** —— `scanNodeListen` 恒定 ~8s 耗时回 `ok`(常量带现 `8011`–`8019` ms;误用第 5-6 例),修前**一律不采**作在线 / 恢复 / 「主机在跑」证据;修复归 commander 自修改流程 + owner 批,**本面零执行**。
+- **TC-16 已立判**:`attrib:hoststop-attribution:require-live-reachability`(停报归因必须实测可达性,不得用历史 inventory 回执作旁证)⇒ 正文 `ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability`;索引 `judgements/threat-cases/README` **§11.7**;指纹卡 **§24.8**。下一空号 = `TC-17`。
+- **#34 并档**:`credread:env-keyname-enum:lan-linux` **P2 ➜ P3**,并入 `credread:vuln-db-env-compose` 同族;**保留为别名行不删**、不双计(升格闸不变:值读取 / 外传 ⇒ P1)。
+- **跨通道语义分歧维持待钉**:`read-channel` 放行 vs `allowlist` 拒 的归因未定(通道 vs 分类器)⇒ 不立判、不结案,待根派专项核查;禁写口径维持(禁「闸门坏了」、禁「放行 = 已授权」)。
+- **零值纪律**:本节只出键名 / 路径 / 判例号 / 时点,零值。

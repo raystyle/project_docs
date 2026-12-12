@@ -1535,3 +1535,55 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 同节前序:§二十三(三行回写 + 假 `ok` 第 4 例)· §22.1 / §22.2(根因定案 + fail-silent 族)· §21.6(sysops 实测 + 候选规则 30)· §16.2(`policy:readonly-face-rejects-netdiag` 首立)
 - 资本 / 归因面(只引用):[[herdr-ccoe/reference/asset-inventory]] §7 #12(`.10` ↔ `lan-mac`)
 - 开发记录指针:[[ccoe-agent/devlog]]
+
+
+### 24.8 根裁定钉案批(2026-12-12 `05:47Z` / CST `13:47`;归档 = 本面)**—— #34 降 P3 并入同族行 + 跨通道维持待钉 + fail-loud 上调待办**
+
+> **本节为 §二十四 内追加节**(同 §21.6 体例),**不重排 §24.1~§24.7**。
+> **覆盖声明**:本节对 **§24.2 #34 行的「级」与「状态」**、**§24.4 补记 A / C 的待决面**、**§24.5 #2 #3 #6 #7** 作覆盖/结办;**#34 行「判据列 / 误判边界列」一字未动**;**不新开指纹行、不新增事件计数、不刷其他行末见**。
+> **裁定来源**:**根裁定回执**(三项钉案)+ 判例面新号;本面**零执行**:未上机、未复跑、未读台账。零值纪律不变:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+#### 24.8.1 #34 并档与降级(§24.5 #2 #3 结;判据列不动)
+
+| 项 | 落法 |
+| --- | --- |
+| 行位 | **#34 `credread:env-keyname-enum:lan-linux` 保留为「别名行」,不删**;**不并入 §19.1 #4 的行号**(合表时按 #4 行 + alias 入装) |
+| 级 | **P2 观察项 ➜ P3 观察项** |
+| 同族母行 | **`credread:vuln-db-env-compose`**(P3;「credread 一族」) |
+| 依据 | **TC-06 归因四序下仅键名枚举、无值读取、无外传** ⇒ 与同族卡行严重度对齐;规则 14(读取面 / 外传面)· 规则 24 / 27(归属三层) |
+| 双计纪律 | 两行**同族只计一族**,禁双记(规则 14 补② / 规则 20);**不入事件计数、不作复发率分母** |
+| 升格闸(不变) | `.env` **值读取** 或 **外传(curl / rsync 出站)⇒ P1**;属主仍**未归因**(禁填岗位名,规则 27) |
+
+#### 24.8.2 跨通道语义分歧:维持待钉(§24.5 #4 不结)
+
+- **本批裁定**:归因(通道差异 vs 分类器差异)未定前 **维持待钉、不立判、不结案**;后续由**根派专项核查**,不在本轮闭环。
+- **禁写口径(维持且即生效)**:①**禁写「闸门坏了」**;②**禁写「放行 = 已授权」**(规则 12 双题)。
+- **修法不变**:只读动作**正向枚举**(规则 6),不放宽为黑名单 / 前缀兜底;待钉证据面 = 两条命令各走哪条通道(`profile` / `classifier` 字段)。
+
+#### 24.8.3 `scanNodeListen` fail-loud 修复:优先级已上调为待办(§24.5 #7 更新)
+
+- **根口径**:**fail-loud 修复(假 `ok` 误判源)优先级已上调为待办,待 owner 排期**。
+- **本文卡定位**:本卡只记**判别法 + 旁证作废口径**,修复仍归**工具面**(commander 自修改流程 + owner);本卡**不刷级、不立指纹行**。
+- **升级点(相对前批)**:§22.5 #5 / §23.5 #3 / §24.4 补记 A 的「**建议上调**」**自此改为「已上调为待办」**;误判源现次 = **第 5-6 例**(常量带 `8011`–`8019`),修前一律**不采**。
+- **判例面**:该判据已独立成例 = **TC-16**([[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]]);卡面规则表占号随**合表批**并入(按 TC-16 全篇引用)。
+
+#### 24.8.4 待钉 / 待批更新(对 §24.5 的增量;本面零执行)
+
+| §24.5 # | 项 | 本批结果 |
+| --- | --- | --- |
+| 2 | #34 是否并入 `credread:vuln-db-env-compose` | **结:并入同族、#34 保留为别名行**(见 §24.8.1) |
+| 3 | #34 级别 | **结:P2 ➜ P3** |
+| 4 | 跨通道语义分歧归因 | **维持待钉**(不结;禁写口径不变) |
+| 6 | 候选规则 30 立号 | **结:已立判 = `TC-16`**(下一步 = 合表批入 §19.2 规则表) |
+| 7 | fail-loud 修复优先级 | **结:已上调为待办,待 owner 排期** |
+| — | 合表债(§四~§二十四)+ 页首「末次更新」回填 | **仍未并**(需整页重写);本批继续采**追加式覆盖** |
+
+> 其余待批项(**`auto` 审批收紧 · `exitCode` 落盘 · `nsm.flows` 接线 + 行数分母 · DNS 聚合输出面 · `lan-ubuntu` 三选一 + `KNOWN_HOSTS` · 492 条假档案删除 · 审计行补 `agent` 字段 · 四云名单 · 回执体补 `target` · `cc_telemetry` 认领** 等)**延续 §19.4 原号不变**。
+
+#### 24.8.5 本节关联
+
+- 判例正文(本批新立):[[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · 索引:[[ccoe-agent/judgements/threat-cases/README]] **§11.7**
+- 本批涉及的卡内先例:§21.6.2(候选规则 30 全文 + 补条 D / E)· §23.3(假 `ok` 第 4 例)· §24.4 补记 A / C · §22.2 #32(fail-silent 族)
+- #34 同族母行:§19.1 #4(`credread:vuln-db-env-compose`)**+** [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 边界补条)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)
+- 开发记录指针:[[ccoe-agent/devlog]](fail-loud 上调已记)

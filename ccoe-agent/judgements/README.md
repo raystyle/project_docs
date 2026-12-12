@@ -96,3 +96,12 @@ tags: [judgement, index, ccoe-agent]
 - **本批落档**:**TC-15**(十六进制 / 随机子域「DGA 形态」误报的归因排除法)→ [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]];**不新开指纹行**(挂既有行 `dns:high-entropy-label:baseline-pending` 的状态列 `attributed-benign`)。
 - **号位现状**:已占至 **TC-15** ⇒ **下一空号 `TC-16`**;若日后要为威胁判例正式占 J 号,新号仍**从 `J-18` 起且待 owner 钉**(同上方段)。
 - **检索提醒**:搜「判例」时**先分别看待两套链** —— J 链(仓内正文真源)→ 本页上方表;**TC 链**(威胁巡检面)→ [[ccoe-agent/judgements/threat-cases/README]]。两套**互不推定**(同上方边界 3)。
+
+
+## 威胁判例库追加(2026-12-12 根裁定回执批;**只修号位,不改 J 号表**)
+
+> 本节延续上方各段,**不改 J 号表、不改历史行**;只把号位口径拉回真实。
+
+- **本批落档**:**TC-16**(停报归因必须实测可达性 —— 历史 inventory 回执不得作「主机在线」旁证)→ [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]];**不新开指纹行**(挂具 §21.6.2 候选规则 30 + 假 `ok` 系列)。
+- **号位现状(本节为准)**:**已占至 `TC-16` ⇒ 下一空号 `TC-17`**(上方「下一空号 `TC-16`」行自此作废,不再引用);J 号口径不变:若日后要正式占 J 号,新号仍**从 `J-18` 起且待 owner 钉**。
+- **检索提醒不变**:J 链(仓内正文真源)与 TC 链(威胁巡检面)**互不推定**。
