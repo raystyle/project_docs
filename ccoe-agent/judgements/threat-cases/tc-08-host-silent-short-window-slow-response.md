@@ -116,3 +116,13 @@ tags: [judgement, threat-case, fingerprint, p2, telemetry, host, chdb, ccoe-agen
 6. **落点**:工具面缺陷本身归**指挥官自修改流程**(超时语义 / 失败上报),**不在本档或指纹卡刷级**。
 
 **证据页**:[[ccoe-agent/patrol-2026-12-11T2333Z-threatman-p2-archive]] · [[ccoe-agent/threat-fingerprints]] §14.3 / §15.2
+
+## 补记(2026-12-12 威胁巡检轮 commander 复核;归档 `2026-12-12T00:38Z`)—— **只补指针,不改本档判据主干 / 边界列**
+
+| 项 | 内容 |
+| --- | --- |
+| 本档两机复核结论重申 | `lan-win` / `lan-ubuntu` 停报 = **主机离线**(LAN `ping` **100% 丢包** + `tailscale` **offline**);起点 `lan-win` **12-12 `03:29` CST**(=`19:29:01Z`,与本档末样本同毫秒)· `lan-ubuntu` **12-10 `17:16` CST**(末样本 `09:15:55Z`;离网时点另记 `09:32:30Z`)⇒ 与本档「补记 / 边界补条」节**同向不矛盾**,**不刷级、不新开档、不新增事件计数** |
+| 新增同族错位(指针) | **「引用连通性回执必须核对 `target`」** —— 同轮回执误用形:传作「`lan-win` 在线」旁证的回执,`actual target` = `lan-linux`(`192.168.88.12`)。**与本档边界补条(假 `ok`)错位不同**:那条管「`ok` 是不是超时被吞」,这条管「`ok` 是否对着你要的那台机给的」,**禁互代** |
+| 落点 | 判据全文 / 附带事实:[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] §6.1–§6.2 · 卡面 [[ccoe-agent/threat-fingerprints]] **§18.2**(判据补条即生效;规则号待 commander 钉,候选规则 29) |
+
+**边界不变**:两机形态不同(桌面机睡眠 / 断电 × 断电 / `eth1` carrier down)⇒ **禁合并计数**;恢复只认 `ops.metrics_host` 补齐;修复前**禁**以 `scanNodeListen` 的 `ok` 作恢复证据(超时假 ok,本档边界补条仍有效)。

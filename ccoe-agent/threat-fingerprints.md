@@ -895,3 +895,50 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 1. **不并合表债**:§四~§十六 多批增量仍待 owner 批一次合表批;本批不重排 §一 表 / §二 规则表。
 2. 不生新指纹行、不改判据列 / 误判边界列、不动 TC 号位。
 3. 本节两条裁定只作**口径落钉**,不产生新事件计数。
+
+## 十八、误报复核批(2026-12-12 威胁巡检轮 commander 复核;归档 `2026-12-12T00:38Z` / CST `08:38`)—— 1 新行 + 1 判据补条 + 2 行对照
+
+> **本节为增量挂载点**(同 §四~§十七 约定):行与规则先挂本节,**判据即时生效**;待下批整理时并入 §一 表 / §二 规则表 —— **不重排历史行、不改历史事实**。
+> **本批性质**:**两项误报复核** —— ①审计 `ts` 时区口径误读 → 深夜写误报 P1 ⇒ **新立行 + 判例 TC-13**;②`lan-win` / `lan-ubuntu` 停报 = **主机离线** ⇒ **命中既有两行,只对照、不刷级**。
+> **页首「末次更新」行本批不改**(与前批同口径:待合并时一次回写)。
+> **事实来源**:commander 复核回执(时区归一 + mission 图工序对拍 + `ping` / `tailscale` 实测 + 修复 gate)。本面**未上机、未重跑查询、未取台账**。零值纪律:只出**键名 / 路径 / 资产标识 / 计数 / 时点**。
+
+### 18.1 新增一行(本节即生效;下批并入 §一 表)
+
+| 指纹 | 级 | 一句话判据 | 误判边界 | 首见 | 末见 | 状态 | 证据页 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `misjudge:audit-ts-utc-as-cst`(别名 `false-night-p1:audit-ts-utc` · `ts-caliber:audit-ts-utc`;**新类段** `misjudge:` = 判定性质,不写外观) | **P1 误报 → closed(已撤回)** | **审计 `ts` 是 UTC(`Z`)** —— 判「深夜写(CST `00:00`–`07:59`)」前**必须先 +8 转 CST**;`UTC 00–07` = **CST 08–15 = 白天**;**报头窗口时间一律写 CST**;深夜高危写 P1 定性前**先对拍 mission 图工序留痕**(ADR-0013 图 = 变更单真源) | ①`Z` **不得**直读作 CST(本条错位 = **读数侧漏 +8**;规则 5 管**书写侧假 `Z`**,方向相反、同一根,禁互相消解) ②「白天」**不构成清白**:只否掉「深夜」这个定性前提,授权合法性由 mission 图 / 变更留痕单独回答(规则 12 双题) ③深夜只定**处置优先级**,不入级别判据(同 TC-05 边界 5 / TC-08 理由 5) ④**落盘时区禁改 CST**(为便于人读也不行);`tsCst` 只作派生展示 ⑤非「自家人」即无罪:须留痕对拍,不得以「都是 operator」结案(规则 7 反向) | 2026-12-12 巡检轮 | 同(closed) | **closed(误报已撤回)** —— 原报「12-11 `00:40`–`01:54` CST 深夜写 10 笔 P1」;ts 真值 `00:40Z`–`01:54Z` ⇒ **CST `08:40`–`09:54` 白天**;10 笔全归 operator 岗,动词与 **mission 图 `pier-adopt-l2`**(owner 六项裁定)的 `adopt-*` 节点 + `p2-stack-bind-patch2` 工序逐一吻合;**无新 accesskey / 无安全组放开**;失败重试与已知 `pier-containers-500`(已修)吻合。**与本卡 §8.1 既有读数直接矛盾**(该行早已记 CST `08:40`–`09:54` 无深夜写)⇒ 「结论前与同窗既有读数对拍」为硬步骤。**修复已落 gate 4/4**:`instructions.md` 补时区口径两处 · `cloud_audit_scan.ts` `brief` 增 `tsCst`(+8 派生)+ `tsNote` · 真调用验过 · mdlint 32/0/0 · 单测 90/90 · typecheck 绿 · 热载无失败(**本面 `doc_forge lint` 复验 = 全树 0 违规**,同向)。判例正文 = **TC-13** | [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · §8.1(同窗既有读数)
+
+### 18.2 判据补条(即生效;**号待钉:候选 规则 29**)—— 引用连通性回执必须核对 `target`
+
+- **本批实例(误报成因)**:同轮另一项报告引 **sysops `00:06` 回执**作为「`lan-win` 在线」的旁证,而该回执的实际 `target` = **`lan-linux`(`192.168.88.12`)** —— **回执与结论主体不是同一台机**;`ok` 只证明了「另一台机可连」。
+- **判据**:引用任何**连通性回执**前,逐项核对 **①`target` 主机 ②`profile` / 通道 ③时点**;**禁凭「`ok`」推断「目标主机在线」**。
+- **与既有条款关系**:规则 8(断言带「时点 + 面」)· 规则 27(归属三层:主机 → 通道 → 身份)· **§14.3 / TC-08 边界补条(假 `ok`:恒定耗时 + 逾时吐 ok)** —— **三条错位各不同** : 本条规定「`ok` 是不是**对着你要的那台机**给的」,§14.3 管「`ok` 是不是**超时被吞**」,规则 8 管「断言有没有带面」;**禁互代**。
+- **落点**:本条**不占指纹行、不占 TC 号**;若日后独立成判例,取下一空号 **`TC-14`**,须 **commander 派单**(库口径 3)。
+
+### 18.3 两行对照(不新开行、不新增事件计数、**不刷级别**)
+
+| 指纹 | 本批复核(只对照) | 级 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win`(别名 `host-silent:lan-win` / `host-stop-report:lan-win` / `host-metrics-missing-lan-win-glkvm`) | **主机离线实测**,不是「采集面停报」:LAN `ping` **100% 丢包** + `tailscale` **offline**;起点 **12-12 `03:29` CST**(=`2026-12-11T19:29:01Z`,与 §14.1 末样本**同毫秒**,同一实例锚) | **P1 维持**(§15.1 已落定,**不得回退**);末样本未变 ⇒ **末见不刷** |
+| `host:lan-ubuntu:telemetry-stop-1d`(别名 `host-stopreport:lan-ubuntu` / `telem-host-stale:lan-ubuntu` / `host-metric-stale:lan-ubuntu` / `hoststop:lan-ubuntu` / `hoststop:lan-ubuntu:2026-12-11` / `host-coverage-gap:lan-ubuntu-dark`) | 同向:主机离线;起点 **12-10 `17:16` CST**(末样本 `2026-12-10T09:15:55Z`;卡面另记离网 `09:32:30Z` = CST `17:32:30` —— **两口径分开引用**) | **P1 维持**(规则 11 第八实例口径不变);末样本未变 ⇒ **末见不刷** |
+
+**禁合并计数**:两机形态不同(桌面机睡眠 / 断电 × 断电 / `eth1` carrier down)⇒ 只算「两项 P1」,不得当「同一事件多机」记,也不得互为复发率分母。恢复只认 `ops.metrics_host` 补齐,不认「已派人 / 已开单」。
+
+### 18.4 待钉 / 待批(本面零执行)
+
+| # | 项 | 状态 | 归属 |
+| --- | --- | --- | --- |
+| 1 | 回执 `target` 核对**规则号**(候选 规则 29) | 判据已生效,**号未钉** | commander |
+| 2 | 该判据是否独立成判例(`TC-14`) | 未占号 | commander 派单 |
+| 3 | `misjudge:` 类段入类表 | 档案侧首用,已记 | 档案侧 |
+| 4 | 合表债(§四~§十七 多批未并 §一 / §二) | **本批又添一节,债加大** | 待 owner 批一次合表批 |
+
+### 18.5 本节关联
+
+- 判例正文(本批新立):[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · 判例库索引 §六:[[ccoe-agent/judgements/threat-cases/README]]
+- ts 书写侧判据卡(与本行互补):[[ccoe-agent/ts-writing-utc-z-card]](规则 5 母本)
+- 同族判例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]](假 `ok` 补条 / 两机离线)· [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]](归因四序)· [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]](级别须人工过校)· [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]](深夜只定优先级)
+- 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]]
+- 同窗既有读数对照面:§8.1 · §14.1 / §15.1(两机离线)
+- 开发记录指针:[[ccoe-agent/devlog]]
