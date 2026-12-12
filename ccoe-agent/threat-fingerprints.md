@@ -2140,3 +2140,52 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 判例正文:[[ccoe-agent/judgements/threat-cases/tc-18-vulhub-host-lan-unaccounted-exposure]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-17-leftover-job-idle-probe-readonly-attribution]](**同段不同面**)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]
 - 待同步落点:[[herdr-ccoe/reference/asset-inventory]] **§1 盘外线索** + **§7 待决策**(他域,本岗不越面写)
+
+## 三十三、威胁巡检轮回写批(窗 `2026-12-12T15:22Z`–`15:37Z` / CST `2026-12-12 23:22`–`23:37`;归档 `15:40Z`)—— **5 行状态回写 + 2 条销项归位 + 两条补记**,**0 新行、0 新号**
+
+> **本节为增量挂载点**(同 §二十一 / §二十四 / §二十六~§三十一 / §三十二 约定):状态 / 末见回写与补记先挂本节,**即时生效**;待合表时并入 §19.1 主表 / §19.2 规则表 / §19.3 类表。**不重排行号、不改判据列 / 误判边界列、不新增事件计数**。
+> **本批性质**:commander 派单的 6 条 P2 + 1 覆盖缺口 + 四轴判例对照。**6/6 + 1 均命中既有行 / 既有登记面 / 既有判例** ⇒ **零新开行、零新判例号**(下一空号仍 **`TC-19`**)。
+> **本批最需下游读到的三句**:①**`lan-win` / `lan-ubuntu` 本轮均为集 B 延续**(末样本未推进)⇒ **不刷末见、不新增事件计数**;**卡面 P1 ×2 维持**(规则 11 第十四实例);②**`62.234.186.128` 属主档可结 = 在册资产 `tc-bj`**(`21116` = `rustdesk hbbs` / `3478` = 内嵌 DERP STUN)⇒ 派单「二选一 + 属主待钉」**前提不成立**;③**`47.112.201.254:3478` 全库 0 命中 = 无先例、属新面孔**(不因「同属 STUN」即并入基线)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 33.1 本批对既有五行的回写(状态 / 末见;**判据列不动**)
+
+| 卡行(规范键) | 级 | 末见(本批) | **状态回写(本节口径)** |
+| --- | --- | --- | --- |
+| **#8** `host:lan-ubuntu:telemetry-stop-1d`(别名八形,见 §14.1 / §24.1 / §31.2) | **P1**(规则 11 **第十四实例**) | **不刷**(集 B 末回程 `2026-12-12T10:18:01Z` 未推进) | **P1 维持,不降**。①派单记 P2 + 「停报约 5h」⇒ **缺面记账**,非降级裁定。②**集 B 停报现算**:至窗末 `15:37Z` = **`5h18m59s`**;至归档点 `15:40Z` = `5h21m59s`(派单「约 5h」**自洽**,规则 9)。③**两集法继续生效**(§31.2):集 A(`2026-12-10T09:15:55Z` 末样本)连续性已于 `12-12 18:18:01 CST` 前终止;**连续停报 `44h+` 口径继续禁用**。④「停报起点在傍晚(CST `18:18`)与下班关机 / 睡眠假设相容」**可写**;**「已关机 / 已离线」禁写**(本轮未取可达面,TC-16)。⑤集 B 的 `ops.metrics_host` TTL 锚点**待钉**(集 A 锚点 `2026-12-12T09:15:55Z` 已到期)。⑥零处置、不自治重启、不摘 `KNOWN_HOSTS`。 |
+| **#24** `defect:chdb-host-stale:lan-win`(别名七形,见 §14.1 / §32.1) | **P1**(§15.1 落定,**不得回退**) | **不刷**(新锚 `2026-12-12T11:05:20Z` 未推进) | **P1 维持**。①**集 B 停报现算**:至窗末 = **`4h31m40s`**;至归档点 = `4h34m40s` ⇒ **派单「约 5h」对本机偏高**(实 `4h31m40s`)⇒ **两机分开现算、禁合并计时**(规则 9 + §32.2 补记 A)。②「**采集面缺口 / 可达**」形**仍作废**(§21.6.1 实测证伪 + L2 不可达);形态 = **主机侧离线**(根因已定,§22.1),细分「电源 / 链路 / 桌面机睡眠或断电」(§14.1)⇒ **遇深晚时段不额外加级**(TC-05 边界 ⑤)。③影响面**双面记账**维持(遥测面 + 会话面 `herdr-app` / 十项目)。④零处置、不自治重启;`scanNodeListen` 类 `ok` **不得**作恢复证据(假 `ok` 已坐实)。⑤**两机禁合并计数**(形态不同、锚不同,不得互为复发率分母)。 |
+| **#12** `dns-egress:192.168.88.10:mcp-saas`(别名 `dns-newface:mcp-vendor-endpoints:192.168.88.10` · `dns-unattributed-192.168.88.10-mcp-saas`) | P2 观察项(不变) | `2026-12-12T15:37Z` 窗 | **观察项维持(不定性、不升级)**。①**三域 = 同实例复现,非新面孔**:`mcp.honeycomb.io` / `mcp.datadoghq.com` / `api.browser-use.com` 均在**本行域并集内**(并集 5 枚,**本轮未扩容**)。②**主机层已结**(§17.2):`.10` = 宿主 Mac = 资产账 `lan-mac`(MAC `d0:11:e5:b4:13:f1`,Apple OUI)。③**三题分答**:属主 = 已钉;在册 = 三域**均不在登记面**(在册可观测栈 = 自建 `openobserve`,类 SaaS **不重叠**);外联 = `rcode=OK` **只证解析**。④**禁判「新面孔」**(7 天频次 / 熵分布 / `NS`·`SOA` 三面仍缺);两升格闸**均带前置债**(**TC-12** 采样截断 · **TC-09** 面状态 —— 见 §33.3 补记 A)。 |
+| **#11** `dns:192.168.88.12-13:unattributed-src`(别名 `dns-egress:192.168.88.12-13:api.deepseek.com`;本轮派单形 `dns.egress.192.168.88.12-13:llm-api`) | P2 观察项(不变) | `2026-12-12T15:37Z` 窗 | **观察项维持**。①**上游类别名入键**(`llm-api`)= **外观** ⇒ **只作别名**(规则 20 补条:类段写性质不写外观)。②已归档归因(§25.1)继续有效:`.12` = `lan-linux` = **`overcast` LLM 网关宿主**,三域与在册 provider(`bigmodel` / `zyuncs` / `deepseek`)**1:1 对应**。③`.13` **仍归因缺面**(DHCP lease / 交换机 FDB 两面未取,**与 `T1303Z` 轮挂账同一笔**)⇒ **禁据「同窗同域」把 `.13` 并入 `.12`**(规则 27:主机 → 通道 → 身份三层)。④「自家网关上游」**不构成清白**;**`rcode=OK` 不证建连、不证外送**(TC-10)。 |
+| **#10** `cloud:native-audit-not-wired`(别名 `cov-cloud-local-only` · `toolgap:cloud-native-audit-api`;**本轮派单形 `coverage.cloud.native-audit-gap`**) | P2 待升级观察项(不变) | `2026-12-12T15:37Z` 窗 | **P2 维持;措词钉重申**。①派单键形 `coverage.cloud.native-audit-gap` = **别名**(已有规范键在册 ⇒ **不新开行**;`coverage` vs `cloud` 类段归属**本批不重组**)。②缺口内容:`ActionTrail` / `CloudAudit` / CF `Audit Log` / `CloudTrail` **原生审计 API 未接** ⇒ **控制台侧写动作不可见**。③**家数第六次不一致**:**派单列四家**(含 AWS `CloudTrail`),而 [[ccoe-agent/known-blind-windows]] **在册三家**(BW-01~03)⇒ **名单仍待钉;禁据数量判覆盖面**;AWS 若入册按台账 §四 口径补 **BW-05**(需 commander / owner 钉)。④措词钉:只能写「**有限覆盖 / 本地落地链无落地记录 / 不可判**」;**禁写**「云侧无写动作 / 无新凭据 / 未放安全组」(TC-03 边界 1)。⑤**处置升格**:**标记为待 owner 立项决策项**(接线 = 云侧配置 / 工具面改动 ⇒ owner 排期 + 批号),本面零执行。 |
+
+### 33.2 销项归位(规则 20 即生效;**不新开行、不入事件计数**)
+
+| 规范键(候选) | 本轮派单键形 | 归位依据 / 为何销项 |
+| --- | --- | --- |
+| **`egress:lan-mac:tc-bj-rustdesk-21116`**(候选;**未入行号**) | `flows.egress.192.168.88.10:21116` → `62.234.186.128:21116/UDP` | ①源 `.10` = `lan-mac` **已钉**(§17.2);②**目标 `62.234.186.128` = 在册资产 `tc-bj`**,`21116` 落在**登记口段 `rustdesk hbbs 21115-21119`** 内([[ai-ccoe/inventory/services]]);③同口段在**公网防火墙放行清单**内([[herdr-ccoe/tracking/tracking-tailnet-domains]] 八规则)⇒ **在册服务出站,销项级**。④**派单「疑自建中继或 RustDesk」二选一前提不成立**:`21116`(rustdesk hbbs)与 `3478`(headscale 内嵌 DERP STUN)**同机并存**,不是「或」关系。⑤边界:**在册 ≠ 已授权**(规则 12)。 |
+| **并入既有 `egress:wrt:tc-hk-xray-2053`**(§31.1 已销项;**有条件**) | `flows.egress.43.161.248.154:2053` | ①**目标层已销项**:`43.161.248.154` = 在册资产 `tc-hk`,`2053` = 登记在册 `xray`(端口漂移 `8443`→`2053` 已在 [[herdr-ccoe/tracking/tracking-fleet-drift]] 留痕);②**但源层未给** ⇒ **本批不自行销项**:**源 = `wrt`** 则沿用 §31.1(`sing-box` 网关级出站代理,`attributed-benign`)完全同案;**源 ≠ `wrt`** 则构成「目标在册 + 源未归因」**组合新面**(见补记 B)。 |
+| **拆两主体**(不合并) | `flows.stun.47.112.201.254:3478` + `62.234.186.128:3478` | ①`62.234.186.128:3478` = `tc-bj` **内嵌 DERP 的 STUN 口**(容器恢复后实测 `3478` 监听;DERP `region 999`)⇒ **在册基线**,不新行;②**`47.112.201.254:3478` 全库检索 0 命中** ⇒ **无先例、属新面孔**(观察项,不定级);③**不得以「同属 Tailscale 打洞族」把未知 IP 洗进基线** —— 同形不是清白证据(规则 7 反向);④源未给 ⇒ 归属三层**只到目标层**(规则 27)。 |
+
+### 33.3 补记两条(即生效,**不占规则号**)
+
+**补记 A —— 判「外联未归因 / 属主待钉」前,先比在册资产的「登记口段」。** 遇到「`flows` / `dns` 面出现指向某个公网 IP 的流」时,固定三序:①**先查该 IP 在不在资产登记**(`network-ip` 公网 IP 表 / `cloud-resources` / `services` 分布表);②**在册 ⇒ 再比登记口段**(不要只看 IP 对得上就停 —— **端口段才是服务身份**:`tc-bj` = `80 / 443 / 3478 / 8443 / 21115-21119`;`22` 仅 tailnet);③**口段也命中 ⇒ 在册服务销项**,**不新开行、不走「新面孔」分支、不升 P1**。理由:与规则 7(归因缺面 ≠ 可疑)、规则 12(在册 ≠ 授权)**同族但错位不同** —— 那两条管「缺面 / 登记状态怎么读」,**本条管「先查哪一面」**:把「我没查登记面」写成「属主待钉」,会把**既有资产**在台账里重开成新面孔(本轮 `62.234.186.128` 即将被重开,而它自 `2026-12-07` 起就在册)。**附带义务**:云机端口**登记值与实测值不同步时必带两面**(`8443` vs `2053`),否则口段比对会假阴。
+
+**补记 B —— 同目标不同源 = 不同主体,不得以「目标在册」把别源的流并进已销项行。** 一条流的主体是 **(源, 目标, 端口)** 三元组,不是目标单独一项。目标层已销项(如 `tc-hk:2053`)时:**源相同** ⇒ 沿用销项;**源不同 / 源未给** ⇒ 只能记「**目标在册 + 源未归因**」,并**挂待取源**,**禁直接引用销项结论**。理由:与规则 27(归属三层)同根但错位不同 —— 规则 27 管「结论落在哪一层」,**本条管「同一目标上的不同源不得互相洗白」**;出站代理链下,同一上游会被多个源命中,把「目标无害」当「该流无害」等于用目标清白洗源。
+
+### 33.4 下批合并 TODO(记账,防丢)
+
+1. §19.1 主表 **#8 / #24 / #12 / #11 / #10** 五行状态简写并入本节;两机**末见不刷**(末样本未推进)、**级不回退**(P1 维持)。
+2. 三行**别名栏**补入: #10 补 `coverage.cloud.native-audit-gap`;**#11 补 `dns.egress.192.168.88.12-13:llm-api`**;**#12 补 `dns.egress.192.168.88.10:mcp-saas-honeycomb-datadog-browseruse`**。
+3. 补记 A / B 并入 §19.2 规则表备注或 §19.3 错位纪律注(**待 commander 钉后占号**,暂不占);`egress:` 类段下是否立「在册资产销项条目」(`tc-bj` rustdesk / DERP)**待 commander 钉**(本批只作归位)。
+4. 合表时**不得回退** #8 / #24 的 P1,也**不得把集 A / 集 B 时长合并**。
+
+### 33.5 本节关联
+
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]]
+- 命中判例正文:[[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-16-hoststop-attribution-require-live-reachability]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
+- 资产真源(本批实检):[[ai-ccoe/inventory/network-ip]] · [[ai-ccoe/inventory/services]] · [[ai-ccoe/inventory/cloud-resources]] · [[herdr-ccoe/reference/asset-inventory]] · [[herdr-ccoe/tracking/tracking-tailnet-domains]] · [[herdr-ccoe/tracking/tracking-derp-single-point]] · [[herdr-ccoe/tracking/tracking-fleet-drift]]
+- 台账:[[ccoe-agent/known-blind-windows]] **§十**(BW-01~04 状态不变;家数第六次不一致)
+- 同节前序:§31.1(轴2 销项首立)· §31.2(两集法)· §31.4(`egress:` 类段首用)· §32.1 / §32.2(新锚 + 补记 A)
+- 判例索引(本批**未加行**;下一空号仍 `TC-19`):[[ccoe-agent/judgements/threat-cases/README]]
+- 开发记录指针:[[ccoe-agent/devlog]]

@@ -162,3 +162,45 @@ tags: [ledger, coverage, blind-window, cloud-audit, threat, ccoe-agent]
 - 判例面:[[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]
 - 指纹卡:[[ccoe-agent/threat-fingerprints]] **§三十二**(#10 行回写)
 - 前节:§八(核验回写`09:29Z`)· §七(BW-04 登记)
+
+## 十、核验回写批(2026-12-12 `15:37Z` / CST `23:37`)—— **BW-01~04 状态不变(仍 open)/ 0 新条目 / 家数第六次不一致 + 立项决策挂账**
+
+> **本节为增量挂载点**(同 §七 / §八 / §九 约定):**不重排 §一 表**、不新开行、不改判据。零值纪律不变。
+> **本批性质**:威胁巡检轮(窗 `2026-12-12T15:22Z`–`15:37Z` / CST `23:22`–`23:37`)的**核验回写**;该轮**把云原生审计缺口列为待 owner 立项决策项** ⇒ 本节把该挂账正式登记。
+> 证据页:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]] §3.1。
+
+### 10.1 核验结果(四行状态不变)
+
+| # | 面 | 状态 | 本次核验(时点 / 来源) | 变化 |
+| --- | --- | --- | --- | --- |
+| **BW-01** | 阿里云 `ActionTrail` | **open(未接线)** | `2026-12-12T15:37Z` · 2026-12-12 威胁巡检轮(窗 `15:22Z`–`15:37Z`) | **无变化**(不新开条目、不删行) |
+| **BW-02** | 腾讯云 `CloudAudit` | **open(未接线)** | 同上 | 同上 |
+| **BW-03** | Cloudflare `Audit Log` | **open(未接线)** | 同上 | 同上 |
+| **BW-04** | 薄壳探针无独立审计账 | **open(待 owner 批)** | 同上 | 同上(本轮主体为 `flows` / `dns` 面,形③未触发) |
+
+### 10.2 家数口径(第六次不一致,仍待钉)
+
+- **本轮派单列四家**:阿里 `ActionTrail` / 腾讯 `CloudAudit` / Cloudflare `Audit Log` / **AWS `CloudTrail`**。
+- **本册在册三家**(BW-01~03;§一 注、§五 #1、§9.2 早已标注「四云」表述未结)⇒ **名单仍待钉,禁据数量判覆盖面**。
+- **本批不动编号**:AWS 若正式入册,按 §四 维护口径 1 **补一行 BW-05**(需 commander / owner 钉),**本批不自加行**。
+
+### 10.3 立项决策挂账(本节新增;本面零执行)
+
+| # | 项 | 内容 / 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **云原生审计接线 = 待 owner 立项决策项** | 本册 BW-01~03 均未接线 ⇒ 云控制面**建 / 改 / 删、accesskey 变更、安全组·白名单放开、根账号登录**一律不可判;本轮巡检已将该项**正式列为待 owner 立项决策**(非一般观察项)| **owner**(需批号 + 排期);执行面 operator / threatman |
+| 2 | **未接期间的替代取证面** | 仍 **待评估**(§五 #3 未结):云侧账单 / 登录通知 / 边缘日志导出三候选 | commander / threatman |
+
+### 10.4 措词重申(本轮适用,即生效)
+
+1. 只能写「**本地落地链本窗无落地记录 / 有限覆盖 / 不可判**」;**禁写**「云侧无写动作 / 无新凭据 / 未放安全组 / 云面无异常」(TC-03 边界 1)。
+2. **不拿盲面凑「三无」**(TC-09 / TC-05 边界 4);「三路数据面均可达」**只证链路通**,不外推「覆盖完整」。
+3. **本册不做判据**:升级只认新增证据(凭据面 / 安全组·白名单放开 / 根账号登录),缺面**不自动升 P1**(§三 口径 2 不变)。
+4. **盲窗登记 ≠ 事件**:本册条目的级别口径仍为 **P2 待升级观察项**(能力轴),不进 P 级事件计数。
+
+### 10.5 本节关联
+
+- 证据页:[[ccoe-agent/patrol-2026-12-12T1522Z-threatman-p2-archive]] §3.1(覆盖缺口逐条)· §一(禁用措词)
+- 判例面:[[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]]
+- 指纹卡:[[ccoe-agent/threat-fingerprints]] **§三十三**(#10 行回写)
+- 前节:§九(核验 `13:24Z`)· §八(核验 `09:29Z`)· §七(BW-04 登记)
