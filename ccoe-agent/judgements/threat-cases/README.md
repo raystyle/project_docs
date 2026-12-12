@@ -288,3 +288,54 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 - 同判例:[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]]
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](缺面 ≠ 干净)
 - 上批:§八(TC-15 新立批)
+
+## 十、威胁巡检轮归档批(窗 `2026-12-12T04:02:22Z`→`04:17:22Z` / CST `2026-12-12 12:02:22`–`12:17:22`;归档 `04:19Z`)—— **0 新立 / 3 同指纹对照 / 号位不变**
+
+> **本节为增量挂载点**(同 §五~§九 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 派单的「威胁巡检短报 + 三 P2 指纹归档」工单。派单口径 P0 = 0 / P1 = 0 / P2 = 3,并称「均 24h 新增、无去重压制」。
+> **本面重校结果**:**3/3 全部命中既有行 / 既有判例** ⇒ **本批不新立档、不新占号**;**下一空号仍为 `TC-16`**(库口径 3:本库不自行占号)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 10.1 三指纹 × 先例对照(派单键形 → 规范键 → 判例 → 结论)
+
+| # | 派单键形(原样保留) | 规范键 / 判例 | 对照结论 |
+| --- | --- | --- | --- |
+| 1 | **`host-stopreport:lan-win:chdb-metrics`** | `defect:chdb-host-stale:lan-win` / **TC-08**(半活形)· TC-01(整机不可达形) | **「节点可达 ⇒ agent 侧停报、非主机下线」不采纳**。`11:25` CST(`03:25Z`)`scanNodeListen` `ok` / `8014ms` **三重失效**:①**假 `ok`**(`8011`/`8013`/`8014` 常量带,**第 4 例**)②**与同晨 `11:27` CST sysops 实测(整机 L2 不可达)仅差 2 分钟即冲突**③`target` 面未标(规则 29,疑同 TC-14 回执 `lan-linux`)。⇒ 维持**主机侧离线 · 根因已定**;**P1 维持**(§15.1 落定不得回退);派单「核采集器」保留为**独立面**作业,**与「主机是否在线」禁互证** |
+| 2 | **`host-stopreport:lan-ubuntu:chdb-metrics`** | `host:lan-ubuntu:telemetry-stop-1d` / **TC-01** | **接受同向结论;P1 维持(规则 11 第十一实例)**。停报现算 `43h01m27s`(至窗末);`ops.metrics_host` **2 天 TTL 余量 `4h58m33s` ≈ `5h`** ⇒ 派单「约 5h 后掉出遥测面」**数值自洽、锚点面仍待钉**;**禁因 TTL 到期降级 / 结案**;资产核查归 sysops(核销 / key 吊销 / IP 漂移三选一),**禁自行摘 `KNOWN_HOSTS`**(摘 = 改差集分母) |
+| 3 | **`dataplane:telemetry-count-mismatch:hunt_analysis-vs-patrol`** | `tool:hunt-analysis-telemetry-schema-mismatch` / **TC-04**(引擎级别须人工过校)· 规则 21 / 23 / 26 | **口径一致、维持 P2**。`telemetryCount=0` vs `hostMetricRows=76` / 10 台 ⇒ 定性不变 = **构造性恒盲**(字段集无 `count`);派单「勿按引擎口径直判盲窗」= 既有口径的正向确认。**新发现**:`76`/`10` 与 `2026-12-12T00:04:50.778Z` 运行末行**逐值相同** ⇒ **疑同一读数复述**,不作趋势 |
+
+### 10.2 别名归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本轮派单键形 | 归位依据 |
+| --- | --- | --- |
+| `defect:chdb-host-stale:lan-win` | `host-stopreport:lan-win:chdb-metrics` | 同主体、同末样本 `19:29:01Z`;类段写**面名 + 数据源** = 外观 ⇒ 规范类段 = 性质 `defect` |
+| `host:lan-ubuntu:telemetry-stop-1d` | `host-stopreport:lan-ubuntu:chdb-metrics` | 同上(同末样本 `2026-12-10T09:15:55Z`) |
+| `tool:hunt-analysis-telemetry-schema-mismatch` | `dataplane:telemetry-count-mismatch:hunt_analysis-vs-patrol` | 同面(聚合计数 vs 直采行数);`dataplane` 已入「不合规 / 别名类段」行 ⇒ **只作别名** |
+
+### 10.3 本批两处口径补充(不新立判例;待 commander 钉后归并)
+
+| # | 口径 | 内容 | 与现有条款关系 |
+| --- | --- | --- | --- |
+| 1 | **降级为「参考面」的指纹仍不结案** | `cc_telemetry`(openobserve)降为**应用异常参考面、不进 P 级判级主链** ⇒ 但该行 `coverage:telemetry-org-stop:cc_telemetry` 的**覆盖缺口本身仍 open**、仍待认领 | 规则 22(干净只能写在已接线的面上)+「不同面禁互相消解」;**禁**用「已降为参考面」消掉覆盖缺口 |
+| 2 | **`suppressed = 0` 先验键形再读计数** | 本轮两条停报键形比台账既有键形**多出 `:chdb-metrics` 尾段** ⇒ 去重面**结构上不命中** ⇒ `0` 是**键形缺陷的特征读法**,不是「无复现」 | 卡 §6.6.1 / §13.3 附注条 / **规则 20**(首个实例已由 `credread` 簇立;本轮为**第二实例**) |同样适用:若判同一事件 ⇒ 本轮 `recorded=3` 中 2 条属双计(污染复发率分母),**待 threatman 对拍** |
+| 3 | **「落地链干净」只能写在本地面** | 派单口径「落地链干净」**未附 `ssh-audit` 尾条时点 / 窗内条数** ⇒ 连「是否盲窗」都未排除 ⇒ 记「**派单口径,本面不代判**」 | **TC-02**(尾条对时)+ 规则 22(结论作用域) |
+
+> **号位与 J 号面**:下一空号 **`TC-16`**;若日后要为威胁判例正式占 J 号,**新号从 `J-18` 起且待 owner 钉**(同 [[ccoe-agent/judgements/README]] 口径)。**J-15 在 vault 无档、无索引行**(真源仓内 `ccoe-agent/docs/judgements.md`)⇒ 本批**只按派单口径转记,未引其正文、未据其立行**。
+
+### 10.4 本批待钉 / 待批(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **停报键形漂移**(`<host>:chdb-metrics` vs `<host>`)是否同事件 | **待对拍**(影响复发率分母,不影响判级) | threatman |
+| 2 | 计数读数 `76`/`10` 是否复述 `00:04:50.778Z` 末行 | **待钉** | threatman / debugman |
+| 3 | **派单级别 vs 卡面级别两套口径**是否统一 | **待 commander 钉**;未钉前 **卡面 P1 为准,派单 P2 记缺面记账** | commander |
+| 4 | `ops.metrics_host` **TTL 锚点** + 是否延长 | **待钉 + 待 owner 批** | owner / operator |
+| 5 | `scanNodeListen` **fail-loud 修复优先级** | **待 owner 批**;本批为**第 3 次坐实误判源** ⇒ 建议上调(本面只提议) | commander 自修改流程 + owner |
+
+### 10.5 本节关联
+
+- 判例正文(本批**未新增**,全部命中):[[ccoe-agent/judgements/threat-cases/tc-08-host-silent-short-window-slow-response]] · [[ccoe-agent/judgements/threat-cases/tc-01-host-telemetry-gap-owner-trace]] · [[ccoe-agent/judgements/threat-cases/tc-04-engine-autograde-needs-review]]
+- 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-14-connectivity-receipt-target-mismatch]](`target`)· [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](时区)· [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]](云面「无记录」)· [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]](缺面 ≠ 干净)
+- 证据页(本批唯一):[[ccoe-agent/patrol-2026-12-12T0402Z-threatman-p2-archive]]
+- 指纹卡(本批回写):[[ccoe-agent/threat-fingerprints]] **§二十三**
+- 上批:§九(sysops 复核回写批)· §八(TC-15 新立批)
