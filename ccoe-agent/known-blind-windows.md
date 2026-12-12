@@ -128,3 +128,37 @@ tags: [ledger, coverage, blind-window, cloud-audit, threat, ccoe-agent]
 - 判例面:[[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · 索引 [[ccoe-agent/judgements/threat-cases/README]] **§十五**
 - 指纹卡:[[ccoe-agent/threat-fingerprints]] **§三十**(#10 行回写)
 - 首次录入页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]] §四
+
+
+## 九、核验回写批(2026-12-12 `13:24Z` / CST `21:24`)—— **BW-01~03 状态不变(仍 open)/ 0 新条目 / 家数口径第五次不一致**
+
+> **本节为增量挂载点**(同 §七 / §八 约定):**不重排 §一 表**、不新开行、不改判据。零值纪律不变。
+> **本批性质**:威胁巡检轮(窗 `2026-12-12T13:09Z`–`13:24Z`)的**核验回写** —— 云审计链路仍**仅覆盖云岗本地落地 JSONL**(`cloud-audit` 尾条 `10:27:13Z`,当日 `38` 条,窗内 `0` 条),原生面**仍未接入**。
+
+### 9.1 核验结果(三行状态不变)
+
+| # | 面 | 状态 | 本次核验(时点 / 来源) | 变化 |
+| --- | --- | --- | --- | --- |
+| **BW-01** | 阿里云 `ActionTrail` | **open(未接线)** | `2026-12-12T13:24Z` · 2026-12-12 威胁巡检轮(窗 `13:09Z`–`13:24Z`) | **无变化**(不新开条目、不删行) |
+| **BW-02** | 腾讯云 `CloudAudit` | **open(未接线)** | 同上 | 同上 |
+| **BW-03** | Cloudflare `Audit Log` | **open(未接线)** | 同上 | 同上 |
+| **BW-04** | 薄壳探针无独立审计账 | **open(待 owner 批)** | 同上 | 同上(本轮主体为 sysops 审计账,形③未触发) |
+
+### 9.2 家数口径(第五次不一致,仍待钉)
+
+- **本轮派单列四家**:阿里 `ActionTrail` / 腾讯 `CloudAudit` / Cloudflare `Audit Log` / **AWS `CloudTrail`**。
+- **本册在册三家**(BW-01~03;§一 注与 §五 #1 早已标注「四云」表述未结)⇒ **名单仍待钉**,**禁据数量判覆盖面**(家数不改变「未接 = 不可判」的结论,但会让补面清单漏一家)。
+- **本批不动编号**:AWS 若正式入册,按§四 维护口径 1 **补一行 BW-05**(需 commander / owner 钉),不在本批自行加行。
+
+### 9.3 措词重申(本轮适用,即生效)
+
+1. **只能写**「**本地落地链本窗无落地记录 / 有限覆盖 / 不可判**」;**禁写**「云侧无写动作 / 无新凭据 / 未放安全组 / 云面无异常」(TC-03 边界 1)。
+2. **不拿盲面凑「三无」**(TC-09 / TC-05 边界 4);「本轮三路数据面均可达」**只证链路通**,不外推「覆盖完整」。
+3. **本册不做判据**:升级只认新增证据(凭据面 / 安全组·白名单放开 / 根账号登录),缺面**不自动升 P1**(§三 口径 2 不变)。
+
+### 9.4 本节关联
+
+- 证据页:[[ccoe-agent/patrol-2026-12-12T1309Z-threatman-p2-archive]] §2.2(本地审计路窗内静默)· §三(附注措词边界)
+- 判例面:[[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]]
+- 指纹卡:[[ccoe-agent/threat-fingerprints]] **§三十二**(#10 行回写)
+- 前节:§八(核验回写`09:29Z`)· §七(BW-04 登记)
