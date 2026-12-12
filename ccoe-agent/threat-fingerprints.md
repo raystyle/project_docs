@@ -1789,3 +1789,48 @@ threatman 岗内台账 `state.json`(及 `findings.jsonl` / `runs.jsonl`)在**工
 - 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] **§十三**(下一空号仍 `TC-17`)
 - 禁互代同族:[[ccoe-agent/judgements/threat-cases/tc-12-dns-aggregation-cap-sample-truncation]] · [[ccoe-agent/judgements/threat-cases/tc-09-dataplane-flows-no-output-blind-face]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]]
 - 上批:§二十六(W11 轮)
+
+
+## 二十八、威胁巡检轮回写批(窗 `2026-12-12T08:17:20Z`–`08:32:20Z` / CST `16:17:20`–`16:32:20`;归档 `08:36Z`)—— **0 新行 / 3 行末见回写 / 1 补条 / 1 新台账指针**
+
+> **本节为增量挂载点**(同 §二十一 / §二十四 / §二十六 / §二十七 约定):新行 / 回写 / 补条先挂本节,**即时生效**;待合表时并入 §19.1 主表。**不重排行号、不改历史行、不新增事件计数**。
+> **本批性质**:commander 派单的「巡检收尾三件事」中的档案面回写。P0/P1 = 0 / P2 = 3,**三条均命中既有行 / 既有判例正文** ⇒ **本节零新行、零新判例号**。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 指纹串 / 判例号**。
+
+### 28.1 末见回写(3 行;末见 = 本轮窗,**行级时点派单未给,待补**)
+
+| 卡行(规范键) | 派单键形(原样,作别名) | 本轮形态 | 级别 | 判例指针 | 末见(本轮窗) | 状态变动 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `coverage:ssh-audit-tail-stale`(TC-02 首立键) | `ssh-audit-gap:lan-linux-sshd-unlogged-20261212` | **`sshd` 有 `Accepted` × `ssh-audit` JSONL 不落盘**(主机面 `lan-linux`);已派 sysops 核查落盘链路 | **P2 维持**(能力轴) | **TC-02**(形②盲窗**候选** + §9.2 前置判属补条) | `2026-12-12T08:17:20Z`–`08:32:20Z` | 无升降;新增「待补三件」(是否经审计通道 / 尾条三件 / 尾条对时) |
+| `policy:destructive-auto-approval`(#19;P2 open) | `ssh-newface-cmds:model-deploy-destructive-20261212` | **`destructive` × `approval=auto`**;形态 = `ollama` / `llama.cpp` / `embeddinggemma` 部署;事件窗 `03:53Z`–`07:29Z`(**窗外近因带入**,CST `11:53`–`15:29`) | **P2 维持**;治理轴 **open 不变** | **TC-05 + TC-06**;`TC-17` 立判建议仍待裁 | 同上(事件窗另计,见左) | 无升降;属主归因按**四序**走(作业锚 → 运行形态 → 传输形态 → 属主) |
+| `dns:high-entropy-label:baseline-pending`(行 17)| `telemetry-dns:vercel-aigateway-egress-192.168.88.10` | **`192.168.88.10` 解析 `ai-gateway.vercel.sh`**;建基线观察项 | **P2 观察维持** | **TC-15**(归因排除)+ **TC-10**(三题分答);**与 `dns-egress:192.168.88.10:mcp-saas` 同族不同面** | 同上 | 无升降;**域并集新增一枚**(`vercel.sh` 基域,与 `*.vercel-dns-013.com` 实例**不同基域** ⇒ 不并入 TC-15 实例);**禁写「新面孔」** |
+
+### 28.2 补条(即生效;规则号未钉)
+
+| # | 补条 | 内容 | 关联条款 |
+| --- | --- | --- | --- |
+| A | **审计链「前置判属」(序⓪,先于三形判别)** | 命中「`sshd` 有认证 × 审计面零行」时,**第一步判该认证是否经 agent 审计通道**(可答面 = 传输形态 / `profile` / 通道字段):经 ⇒ 进三形判别;不经 ⇒ **形③ / 异面,零行是预期行为,不构成盲窗证据**;判属不明 ⇒ **只记「不可判」**,双禁(禁定盲窗、禁定安静) | **TC-02** §9.2 · 规则 16 / 19(探针不写账)· 规则 10(合法安静)· 规则 22(结论作用域) |
+
+### 28.3 新台账指针(本节只挂指针,不在卡面建第二真源)
+
+| 台账 | 条目 | 说明 |
+| --- | --- | --- |
+| [[ccoe-agent/known-blind-windows]](新建) | **BW-01** 阿里云 `ActionTrail` / **BW-02** 腾讯云 `CloudAudit` / **BW-03** Cloudflare `Audit Log` —— 均**未接入** | 本行 `cloud:native-audit-not-wired` **状态不变**(P2 待升级观察项);盲窗**登记在册** ≠ 事件,不入 P 级计数;拟录入时点 `2026-12-12T08:34:09Z`(来源:2026-12-12 threatman 巡检轮发现) |
+
+### 28.4 待钉 / 待批(本节零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | 上三行的**行级末见时点**(只在窗粒度) | **待补** | threatman |
+| 2 | `ssh-audit` 与 `sshd` 是否**同写入者** | **待补**(决定形② / 形③) | sysops / threatman |
+| 3 | 补条 A 的**规则号** | **待 commander 钉**(本节已即时生效) | commander |
+| 4 | 云原生审计 **API 名单**(三家 / 四家;含 AWS `CloudTrail` 与否) | **待钉**(§5.4 #1 未结;禁据数量判覆盖面) | threatman / operator |
+| 5 | 域并集枚数的**口径**(按基域还是按全串) | **待钉**(影响 7 天基线分母) | threatman / commander |
+
+### 28.5 本节关联
+
+- 证据页:[[ccoe-agent/patrol-2026-12-12T0817Z-threatman-p2-archive]]
+- 判例库挂载:[[ccoe-agent/judgements/threat-cases/README]] **§十四**(下一空号仍 `TC-17`)
+- 判例正文:[[ccoe-agent/judgements/threat-cases/tc-02-audit-tail-stale-means-blind-window]](补条 A 母本)· [[ccoe-agent/judgements/threat-cases/tc-05-wrt-netdiag-destructive-auto-approval]] · [[ccoe-agent/judgements/threat-cases/tc-06-destructive-credkeys-attribution-order]] · [[ccoe-agent/judgements/threat-cases/tc-03-cloud-audit-no-records-not-no-action]] · [[ccoe-agent/judgements/threat-cases/tc-10-dns-egress-external-mcp-saas]] · [[ccoe-agent/judgements/threat-cases/tc-15-dns-hex-subdomain-dga-attribution-exclusion]]
+- **新建台账**:[[ccoe-agent/known-blind-windows]]
+- 上批:§二十七(窗 `07:48Z`–`08:03Z`)· §二十六(W11 轮)
