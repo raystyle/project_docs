@@ -117,3 +117,44 @@ tags: [judgement, index, threat-case, fingerprint, threat, ccoe-agent]
 ### 5.5 下一空号
 
 **`TC-13`**(本批已占至 TC-12;新立仍须 commander 派单,本库不自行占号)。
+
+## 六、判例 TC-13 归档批(2026-12-12 威胁巡检轮 commander 复核;归档时点 `2026-12-12T00:38Z` / CST `08:38`)—— **1 新立 + 1 附带判据候选 + 1 同指纹对照**
+
+> **本节为增量挂载点**(同 §五 约定):新档 / 映射 / 缺口先挂本节,**即时生效**;待下一批整理时并入 §一 对照表。**不重排历史行、不改历史事实**。
+> **本批性质**:commander 复核两项误报的归档①审计 `ts` 时区口径误读 → 深夜写误报 P1(→ **新立 TC-13**)②`lan-win` / `lan-ubuntu` 停报 = 主机离线(→ **同指纹存 TC-08,不新开**)。
+> **号位**:§5.5 记「下一空号 `TC-13`」⇒ **本批占用**;**下一空号改为 `TC-14`**(§5.5 原文不改,号位以本节为准,同 §9.7 覆盖法)。
+> **零值纪律**:只出**键名 / 路径 / 资产标识 / 计数 / 时点 / 判例号**。
+
+### 6.1 新增判例(1 条,等效入 §一 对照表)
+
+| # | 指纹键(唯一真键) | 一句话判据 | 级 | 升级条件(要点) | 首见 | 档 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **TC-13** | `misjudge:audit-ts-utc-as-cst`(**本库首立**;新类段 `misjudge:`) | 审计 JSONL 的 `ts` **一律 UTC(`Z`)**;判「深夜(CST `00:00`–`07:59`)」前**必须先 +8**;**报头窗口时间一律写 CST**;「深夜 + 高危写」类 P1 定性前**先对拍 mission 图工序留痕**(ADR-0013 = 变更单真源) | **P1 误报 → 撤回(closed)** | ①+8 后真落 CST `00–07` ②mission 图留痕找不到 / 对不上 ③伴新 accesskey / 安全组放开 / 出站证据 ⇒ **真 P1**;工具面回退(`tsCst` 缺失 / 落盘改 CST)⇒ 记「口径回退」且期间深夜判定不可采信 | 2026-12-12 巡检轮(复核归档同日) | [[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]] |
+
+### 6.2 别名 / 键形归位(规则 20 即生效;不新增事件计数)
+
+| 规范键 | 本批别名键形 | 归位依据 |
+| --- | --- | --- |
+| `misjudge:audit-ts-utc-as-cst` | `false-night-p1:audit-ts-utc` · `ts-caliber:audit-ts-utc` | 类段写**判定性质**(人工判读口径错);后两者写的是**外观**(`false-night-p1` = 结论形、`ts-caliber` = 面名)⇒ 只作别名;三者均无时间戳 / 窗次 ⇒ 合规则 20 |
+
+### 6.3 同指纹对照(不新开档、不新增事件计数)
+
+| 判例 / 卡行 | 本批内容 | 落法 |
+| --- | --- | --- |
+| **TC-08** / `defect:chdb-host-stale:lan-win` · `host:lan-ubuntu:telemetry-stop-1d` | 同轮第二项误报(`lan-win` / `lan-ubuntu` 停报)**复核为主机离线**:LAN `ping` **100% 丢包** + `tailscale` **offline**;起点 `lan-win` **12-12 `03:29` CST**(=`19:29:01Z`,同毫秒)· `lan-ubuntu` **12-10 `17:16` CST**(末样本 `09:15:55Z`) | 已由 TC-08「补记 / 边界补条」节 + 卡面 §14.1 承载 ⇒ 本批**只对照引用**,TC-13 §6.1 只留指针;**两机禁合并计数** |
+
+### 6.4 待 commander 批 / 待钉(本面零执行)
+
+| # | 项 | 现状 | 归属 |
+| --- | --- | --- | --- |
+| 1 | **回执 `target` 核对判据**的规则号(候选 **规则 29**) | 判据**已即时生效**(TC-13 §6.2 + 卡面 §18.2),**号未钉** | commander |
+| 2 | 该判据**是否独立成判例**(取 `TC-14`) | **未占号**;本批不自行占(口径 3) | commander 派单 |
+| 3 | 新类段 `misjudge:` 入类表 | 档案侧首用;类表按需长(规则 20 补条) | 档案侧(已记) |
+
+### 6.5 本节关联
+
+- 判例正文:[[ccoe-agent/judgements/threat-cases/tc-13-audit-ts-utc-misread-false-night-p1]](裁定 / 判据 / 落地 / 纠正条件 / 边界 / 附带记录)
+- 指纹卡(本批行 + 判据补条):[[ccoe-agent/threat-fingerprints]] §十八
+- ts 书写侧判据卡(与本档互补:书写侧 vs 读数侧):[[ccoe-agent/ts-writing-utc-z-card]]
+- 变更单真源:[[ccoe-agent/adr/adr-0013-orchestration-engine-mission-run-workflow]](mission 图 = 多节点派单图真源)
+- 同窗既有读数(本误报的直接矛盾面):[[ccoe-agent/threat-fingerprints]] §8.1
