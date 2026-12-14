@@ -53,3 +53,24 @@ K8s 方案讨论(2026-12-12~14)后拍板。原绿地方案(新建 3CP VM + NUC �
 - Windows authorized_keys 双文件面(administrators 组判定走 ProgramData),排错先看生效文件
 
 关联:[[ai-ccoe/inventory/machines]] [[ai-ccoe/inventory/services]]
+
+
+
+## T0 收官(2026-12-14 04:40)
+
+全部备份落 E:\fleet-backup-20261214,共 **26.65GB / 11 件,全 MD5 对拍一致**:
+
+| 文件 | 内容 | 大小 |
+|---|---|---|
+| lan-linux/chdata-bundle | CH 27G 数据 | 16.7G |
+| lan-linux/ll-configs-bundle | opengist/gist-mcp/servo-mcp/context-gateway/gh-mcp/pier/ch-gateway/vuln-db + chdb 配置 | 2.3G |
+| lan-linux/o2-bundle | OpenObserve(WAL 近一致) | 520M |
+| lan-linux/ll-docker-volumes | qh/rdg×4/vuln-db pg×2/gh-mcp 命名卷 | 295M |
+| lan-linux/overcast-{bundle,image} | 归档双保险 | 74M |
+| lan-linux2/rustfs-bundle | rustfs 12G | 7.2G |
+| lan-linux2/ll2-bundle | brain/fleet-proxy/registry 配置 | 118M |
+| lan-linux2/vault-bundle + ll2-vault-dup | vault 双保险 | 3.8M |
+| lan-linux2/ll2-registry | registry 卷(实测空) | — |
+
+**T0 状态:完成。** 唯一挂起项:vault unseal(owner 亲手,3 把 key)。
+三台(lan-linux2 → lan-linux → lan-pve)自此刻起随时可重装 Talos;源机 /tmp 的 bundle 中转件在确认 E: 可读后可清。
